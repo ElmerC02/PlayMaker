@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PlayMaker - Make your stat pick to earn packs." />
+  <meta name="author" content="Elmer Castellanos" />
+  <title>PlayMaker | Make a Pick</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <h1>PlayMaker</h1>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="picks.html" aria-current="page">Picks</a></li>
+        <li><a href="locker.html">Locker</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h2>Make Your Pick</h2>
+
+    <!-- Status region (populated later by JS) -->
+    <div id="form-status" aria-live="polite" role="status"></div>
+
+    <form id="pick-form" action="#" method="post" novalidate>
+      <fieldset>
+        <legend>Select Player & Stat Goal</legend>
+
+        <!-- Game select -->
+        <div class="field">
+          <label for="game">Game</label>
+          <select id="game" name="game" required>
+            <option value="" selected disabled>Select a game</option>
+            <option value="G123">Team A vs Team B — 7:30 PM</option>
+            <option value="G456">Team C vs Team D — 5:00 PM</option>
+          </select>
+          <p class="hint" id="game-hint">Choose the game for your pick.</p>
+        </div>
+
+        <!-- Player select -->
+        <div class="field">
+          <label for="player">Player</label>
+          <select id="player" name="player" required>
+            <option value="" selected disabled>Select a player</option>
+            <option value="P101">Player One</option>
+            <option value="P202">Player Two</option>
+          </select>
+          <p class="hint" id="player-hint">Pick the athlete you’re backing.</p>
+        </div>
+
+        <!-- Stat type -->
+        <div class="field">
+          <label for="stat">Stat Type</label>
+          <select id="stat" name="stat" required>
+            <option value="" selected disabled>Select a stat</option>
+            <option value="pts">Points (PTS)</option>
+            <option value="reb">Rebounds (REB)</option>
+            <option value="ast">Assists (AST)</option>
+            <option value="fg3m">3PT Made (3PM)</option>
+            <option value="stl">Steals (STL)</option>
+            <option value="blk">Blocks (BLK)</option>
+          </select>
+          <p class="hint" id="stat-hint">This is the stat you’re targeting.</p>
+        </div>
+
+        <!-- Target value -->
+        <div class="field">
+          <label for="target">Target Value</label>
+          <input
+            id="target"
+            name="target"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="120"
+            step="1"
+            placeholder="e.g., 25"
+            required
+            aria-describedby="target-hint target-err"
+          />
+          <p class="hint" id="target-hint">Enter an integer (0–120; we’ll fine-tune per stat later).</p>
+          <p class="error" id="target-err" role="alert" aria-live="polite" hidden></p>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button type="submit" disabled>Submit Pick</button>
+          <button type="reset">Clear</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <!-- Future: list active picks -->
+    <section aria-label="Your Active Picks">
+      <h3>Active Picks (Placeholder)</h3>
+      <ul>
+        <li>No active picks yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>This project is for educational purposes only. All names, logos, and images belong to their respective owners.</p>
+    <p>&copy; 2025 PlayMaker</p>
+  </footer>
+</body>
+</html>
