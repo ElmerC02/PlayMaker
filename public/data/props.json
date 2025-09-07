@@ -1,0 +1,23 @@
+[
+  {
+    "id": "PR001",
+    "playerId": "P101",
+    "stat": "points",
+    "line": 26.5,
+    "type": "Over/Under"
+  },
+  {
+    "id": "PR002",
+    "playerId": "P102",
+    "stat": "threes",
+    "line": 4.5,
+    "type": "Over/Under"
+  },
+  {
+    "id": "PR003",
+    "playerId": "P103",
+    "stat": "rebounds",
+    "line": 9.5,
+    "type": "Over/Under"
+  }
+]

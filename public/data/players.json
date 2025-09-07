@@ -1,0 +1,53 @@
+[
+  {
+    "gameId": "game1",
+    "players": [
+      {
+        "id": "p1",
+        "name": "Stephen Curry",
+        "team": "GSW",
+        "lines": { "points": 27.5, "assists": 6.0, "threes": 4.5 }
+      },
+      {
+        "id": "p2",
+        "name": "LeBron James",
+        "team": "LAL",
+        "lines": { "points": 25.0, "rebounds": 8.5, "assists": 7.0 }
+      }
+    ]
+  },
+  {
+    "gameId": "game2",
+    "players": [
+      {
+        "id": "p3",
+        "name": "Giannis Antetokounmpo",
+        "team": "MIL",
+        "lines": { "points": 28.0, "rebounds": 11.5, "assists": 5.5 }
+      },
+      {
+        "id": "p4",
+        "name": "Zach LaVine",
+        "team": "CHI",
+        "lines": { "points": 23.0, "threes": 3.5, "assists": 4.0 }
+      }
+    ]
+  },
+  {
+    "gameId": "game3",
+    "players": [
+      {
+        "id": "p5",
+        "name": "Anthony Davis",
+        "team": "LAL",
+        "lines": { "points": 26.0, "rebounds": 12.0 }
+      },
+      {
+        "id": "p6",
+        "name": "Devin Booker",
+        "team": "PHX",
+        "lines": { "points": 29.0, "assists": 6.5 }
+      }
+    ]
+  }
+]

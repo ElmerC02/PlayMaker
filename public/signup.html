@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayMaker | Sign Up</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>PlayMaker</h1>
+  </header>
+
+  <main class="container">
+    <!-- Global status -->
+    <div id="form-status" role="status" aria-live="polite" class="section"></div>
+
+    <section aria-label="Sign Up">
+      <h2>Create Your Account</h2>
+      <form id="signup-form" novalidate>
+        <!-- Username -->
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required aria-describedby="username-error" />
+          <p id="username-error" class="error" hidden></p>
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required aria-describedby="email-error" />
+          <p id="email-error" class="error" hidden></p>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required aria-describedby="password-error" />
+          <p id="password-error" class="error" hidden></p>
+          <small class="hint">Must be at least 8 characters and contain a number.</small>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="field">
+          <label for="confirm">Confirm Password</label>
+          <input type="password" id="confirm" name="confirm" required aria-describedby="confirm-error" />
+          <p id="confirm-error" class="error" hidden></p>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button type="submit" class="btn">Sign Up</button>
+          <button type="reset" class="btn-link">Clear</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 PlayMaker — Educational Project</p>
+  </footer>
+
+  <!-- JS -->
+  <script src="signup.js" defer></script>
+</body>
+</html>

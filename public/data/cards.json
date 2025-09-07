@@ -1,0 +1,26 @@
+[
+  {
+    "id": "C001",
+    "player": "LeBron James",
+    "team": "Los Angeles Lakers",
+    "rarity": "legendary"
+  },
+  {
+    "id": "C002",
+    "player": "Stephen Curry",
+    "team": "Golden State Warriors",
+    "rarity": "epic"
+  },
+  {
+    "id": "C003",
+    "player": "Jayson Tatum",
+    "team": "Boston Celtics",
+    "rarity": "rare"
+  },
+  {
+    "id": "C004",
+    "player": "Nikola Jokic",
+    "team": "Denver Nuggets",
+    "rarity": "common"
+  }
+]

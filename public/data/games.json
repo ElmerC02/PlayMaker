@@ -1,0 +1,20 @@
+[
+  {
+    "id": "game1",
+    "date": "2025-04-05",
+    "home": { "team": "ATL", "logo": "assets/img/atl.svg" },
+    "away": { "team": "CHA", "logo": "assets/img/cha.svg" }
+  },
+  {
+    "id": "game2",
+    "date": "2025-04-05",
+    "home": { "team": "CHI", "logo": "assets/img/bulls.svg" },
+    "away": { "team": "MIL", "logo": "assets/img/bucks.svg" }
+  },
+  {
+    "id": "game3",
+    "date": "2025-04-05",
+    "home": { "team": "PHX", "logo": "assets/img/phx.svg" },
+    "away": { "team": "LAL", "logo": "assets/img/lal.svg" }
+  }
+]
