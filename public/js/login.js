@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // ✅ Simulate login success
+    // Simulate login success
     localStorage.setItem("playmaker:loggedIn", "true");
     statusBox.textContent = "Login successful!";
     statusBox.className = "success";

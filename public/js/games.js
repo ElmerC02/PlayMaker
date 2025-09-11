@@ -1,43 +1,51 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  const gamesContainer = document.getElementById("games");
+  const container = document.getElementById("games");
 
   try {
-    const res = await fetch("data/games.json");
-    if (!res.ok) throw new Error("Failed to load dummy games");
+    // Pick a test date or use today's date dynamically
+    const testDate = "2024-12-25"; 
+    // const testDate = new Date().toISOString().split("T")[0]; // <-- uncomment for today's date
+
+    const res = await fetch(`http://localhost:5000/games/${testDate}`);
+    if (!res.ok) throw new Error("Failed to fetch games");
+
     const games = await res.json();
+    container.innerHTML = ""; // Clear section
 
-    // Clear old content
-    gamesContainer.innerHTML = "";
+    if (!games.length) {
+      container.innerHTML = `<p>No games scheduled for ${testDate}.</p>`;
+      return;
+    }
 
-    games.forEach((game) => {
-      const card = document.createElement("article");
-      card.className = "slate-card";
+    games.forEach(game => {
+      const article = document.createElement("article");
+      article.className = "slate-card";
 
-      card.innerHTML = `
+      article.innerHTML = `
         <header class="slate-head">
-          <span class="slate-date">${new Date(game.date).toLocaleDateString()}</span>
+          <span class="slate-date">${new Date(game.DateTime).toDateString()}</span>
         </header>
         <div class="slate-match">
           <div class="team">
-            <img src="${game.away.logo}" alt="${game.away.team}"
-                 onerror="this.src='assets/img/placeholder.svg';">
-            <span class="abbr">${game.away.team}</span>
+            <img src="assets/img/${game.AwayTeam.toLowerCase()}.svg" alt="${game.AwayTeam}"
+                 onerror="this.src='assets/img/${game.AwayTeam.toLowerCase()}.png';">
+            <span class="abbr">${game.AwayTeam}</span>
           </div>
           <span class="at">AT</span>
           <div class="team">
-            <img src="${game.home.logo}" alt="${game.home.team}"
-                 onerror="this.src='assets/img/placeholder.svg';">
-            <span class="abbr">${game.home.team}</span>
+            <img src="assets/img/${game.HomeTeam.toLowerCase()}.svg" alt="${game.HomeTeam}"
+                 onerror="this.src='assets/img/${game.HomeTeam.toLowerCase()}.png';">
+            <span class="abbr">${game.HomeTeam}</span>
           </div>
         </div>
         <div class="slate-actions">
-          <a href="game.html?id=${game.id}" class="btn slate-primary">Make Picks</a>
+          <a href="game.html?id=${game.GameID}" class="btn slate-primary">Make Picks</a>
         </div>
       `;
 
-      gamesContainer.appendChild(card);
+      container.appendChild(article);
     });
   } catch (err) {
-    gamesContainer.innerHTML = `<p class="error">Error loading games: ${err.message}</p>`;
+    container.innerHTML = `<p class="error">Error loading games: ${err.message}</p>`;
   }
 });

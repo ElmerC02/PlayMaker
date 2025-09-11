@@ -3,10 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="PlayMaker - Review your active picks." />
+  <meta name="description" content="PlayMaker - View your saved picks." />
   <meta name="author" content="Elmer Castellanos" />
   <title>PlayMaker | My Picks</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* optional light styling helpers (safe even without tailwind) */
+    .container { max-width: 960px; margin: 0 auto; padding: 1rem; }
+    .toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+    .muted { color: #666; font-size: .95rem; }
+    .cards { display: grid; gap: 12px; }
+    .card { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; background:#fff; }
+    .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 8px 6px; border-top: 1px solid #eee; text-align: left; }
+    .badge { display:inline-block; padding:.15rem .45rem; border-radius:999px; background:#f2f2f2; font-size:.8rem; }
+    .error { color: #b00020; }
+    .empty { text-align:center; padding:2rem; color:#666; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    header nav ul { list-style:none; display:flex; gap:1rem; padding:0; margin:0; align-items:center; }
+    header { padding: .75rem 1rem; border-bottom:1px solid #eee; }
+    .dropdown.hidden { display:none; }
+    .profile-btn { background:none; border:0; cursor:pointer; }
+    .skip-link { position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
+    .skip-link:focus { position:static; width:auto; height:auto; }
+    footer { border-top:1px solid #eee; padding:1rem; margin-top:2rem; color:#666; font-size:.9rem; }
+  </style>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -32,12 +55,17 @@
     </nav>
   </header>
 
-  <!-- Main Content -->
+  <!-- Main -->
   <main id="main" class="container">
-    <section aria-label="Your Active Picks">
-      <h2>Active Picks</h2>
-      <div id="picks-container">
-        <p>Loading your picks...</p>
+    <section aria-labelledby="picks-title">
+      <div class="toolbar">
+        <h2 id="picks-title" style="margin:0">Your Picks</h2>
+        <button id="refresh-btn" type="button">Refresh</button>
+        <span id="status" class="muted" role="status" aria-live="polite">Loading…</span>
+      </div>
+
+      <div id="picks-root" class="cards" aria-busy="true">
+        <!-- content injected by script -->
       </div>
     </section>
   </main>
@@ -48,48 +76,112 @@
     <p>&copy; 2025 PlayMaker</p>
   </footer>
 
-  <!-- Script -->
+  <!-- Page script (view picks) -->
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const container = document.getElementById("picks-container");
-      const key = "playmaker:picks";
-      const picks = JSON.parse(localStorage.getItem(key) || "[]");
+  (function () {
+    const API_BASE = "http://localhost:5175/api";
+    const USER_ID = 1; // TODO: replace when auth is wired
 
-      if (picks.length === 0) {
-        container.innerHTML = "<p>No active picks yet.</p>";
-        return;
+    const root = document.getElementById("picks-root");
+    const statusEl = document.getElementById("status");
+    const refreshBtn = document.getElementById("refresh-btn");
+
+    if (!root || !statusEl || !refreshBtn) {
+      console.error("Missing expected elements (#picks-root, #status, #refresh-btn).");
+      return;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso + "T00:00:00");
+      return isNaN(d) ? iso : d.toLocaleDateString();
+    }
+    function fmtTs(sec) {
+      if (!sec) return "";
+      const n = Number(sec);
+      if (!Number.isFinite(n)) return "";
+      return new Date(n * 1000).toLocaleString();
+    }
+    function groupBy(arr, key) {
+      return arr.reduce((m, it) => ((m[it[key]] ??= []).push(it), m), {});
+    }
+    function renderEmpty() {
+      root.innerHTML = `
+        <div class="empty">
+          <p>You don’t have any picks yet.</p>
+          <p><a href="game.html">Make your first pick →</a></p>
+        </div>`;
+    }
+    function renderError(msg) {
+      root.innerHTML = `<p class="error">⚠️ ${msg}</p>`;
+    }
+    function renderGroups(rows) {
+      const byDate = groupBy(rows, "game_date");
+      root.innerHTML = "";
+      Object.keys(byDate).sort().forEach(date => {
+        const items = byDate[date];
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${fmtDate(date)} <span class="badge">${items.length} pick${items.length>1?"s":""}</span></h3>
+          <div class="table-wrap">
+            <table class="table" aria-label="Picks on ${fmtDate(date)}">
+              <thead>
+                <tr>
+                  <th>Player</th><th>Team</th><th>Stat</th><th>Line</th><th>Over/Under</th><th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(r => `
+                  <tr>
+                    <td>${r.player ?? ""}</td>
+                    <td>${r.team ?? ""}</td>
+                    <td>${r.stat_type ?? ""}</td>
+                    <td>${r.line ?? ""}</td>
+                    <td>${(r.over_under || "").toString().toUpperCase()}</td>
+                    <td>${fmtTs(r.created_at)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        root.appendChild(card);
+      });
+    }
+
+    async function loadPicks() {
+      root.setAttribute("aria-busy", "true");
+      statusEl.textContent = "Loading…";
+      try {
+        const res = await fetch(`${API_BASE}/picks?userId=${USER_ID}`, { cache: "no-store" });
+        const ct = res.headers.get("content-type") || "";
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!ct.includes("application/json")) throw new Error("Non-JSON response from server");
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) renderEmpty();
+        else renderGroups(rows);
+
+        statusEl.textContent = "Up to date";
+      } catch (err) {
+        console.error("loadPicks error:", err);
+        renderError("Could not load your picks. Is the server running?");
+        statusEl.textContent = "Error";
+      } finally {
+        root.removeAttribute("aria-busy");
       }
+    }
 
-      // Group picks by gameId
-      const grouped = {};
-      picks.forEach(p => {
-        if (!grouped[p.gameId]) grouped[p.gameId] = [];
-        grouped[p.gameId].push(p);
-      });
-
-      container.innerHTML = "";
-
-      Object.entries(grouped).forEach(([gameId, picks]) => {
-        const section = document.createElement("section");
-        section.className = "pick-group";
-
-        const heading = document.createElement("h3");
-        heading.textContent = `Game: ${gameId.toUpperCase()}`;
-        section.appendChild(heading);
-
-        const list = document.createElement("ul");
-        picks.forEach(p => {
-          const li = document.createElement("li");
-          li.textContent = `${p.player} (${p.team}) — ${p.stat.toUpperCase()} line ${p.line} → You chose ${p.pick.toUpperCase()}`;
-          list.appendChild(li);
-        });
-
-        section.appendChild(list);
-        container.appendChild(section);
-      });
+    refreshBtn.addEventListener("click", loadPicks);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadPicks();
     });
-  </script>
-  <script src="js/main.js" defer></script>
+
+    loadPicks();
+  })();
+</script>
+
+<body data-page="picks">
 
 </body>
 </html>

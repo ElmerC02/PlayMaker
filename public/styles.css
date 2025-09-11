@@ -316,3 +316,73 @@ nav > ul {
   display: block;
 }
 
+/* picks page dark theme tweaks */
+.cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.card {
+  background: #1e1e1e;   /* dark background */
+  color: #f1f1f1;        /* light text */
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.card h3 {
+  color: #fff;
+  margin-bottom: .5rem;
+}
+
+.card .badge {
+  background: #333;
+  color: #f1f1f1;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .95rem;
+}
+
+.table th {
+  background: #2a2a2a;
+  color: #ddd;
+  font-weight: 600;
+  padding: .5rem;
+  text-align: left;
+}
+
+.table td {
+  border-top: 1px solid #333;
+  padding: .5rem;
+  color: #f1f1f1;
+}
+
+.empty {
+  color: #bbb;
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+/* Picks page dark overrides (scoped) */
+body[data-page="picks"] .card {
+  background: #1e1e1e !important;
+  color: #f1f1f1 !important;
+  border: 1px solid #333 !important;
+}
+body[data-page="picks"] .card h3 { color: #fff !important; }
+body[data-page="picks"] .card .badge {
+  background: #333 !important;
+  color: #f1f1f1 !important;
+}
+body[data-page="picks"] .table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+body[data-page="picks"] .table th {
+  background: #2a2a2a !important; color: #ddd !important; font-weight: 600; padding: .5rem; text-align: left;
+}
+body[data-page="picks"] .table td { border-top: 1px solid #333 !important; padding: .5rem; color: #f1f1f1 !important; }
+body[data-page="picks"] .empty { color: #bbb !important; }
+body[data-page="picks"] .error { color: #ff6b6b !important; }
