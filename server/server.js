@@ -140,20 +140,30 @@ app.post("/api/register", async (req, res) => {
 
 // LOGIN
 app.post("/api/login", (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password) {
+  const { username, email, password } = req.body;
+  if ((!username && !email) || !password) {
     return res.status(400).json({ error: "Missing required fields" });
   }
 
-  const sql = "SELECT * FROM users WHERE username = ?";
-  db.get(sql, [username], async (err, row) => {
+  // Choose whether to query by username or email
+  const sql = username
+    ? "SELECT * FROM users WHERE username = ?"
+    : "SELECT * FROM users WHERE email = ?";
+  const param = username || email;
+
+  db.get(sql, [param], async (err, row) => {
     if (err) return res.status(500).json({ error: err.message });
-    if (!row) return res.status(401).json({ error: "Invalid username or password" });
+    if (!row) return res.status(401).json({ error: "Invalid username/email or password" });
 
     const match = await bcrypt.compare(password, row.password_hash);
-    if (!match) return res.status(401).json({ error: "Invalid username or password" });
+    if (!match) return res.status(401).json({ error: "Invalid username/email or password" });
 
-    res.json({ ok: true, user_id: row.user_id, username: row.username, email: row.email });
+    res.json({
+      ok: true,
+      user_id: row.user_id,
+      username: row.username,
+      email: row.email
+    });
   });
 });
 
