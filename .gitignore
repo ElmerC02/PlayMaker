@@ -1,1 +1,26 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment
 .env
+
+# AWS Keys
+*.pem
+
+# SQLite database (keep schema, not live DB)
+db/*.db
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor junk
+.vscode/
+*.code-workspace
+
+# Build artifacts
+dist/
+build/
+

@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
+const bcrypt = require("bcrypt"); // 🔹 Added for password hashing
 
 const dbPath = path.resolve(__dirname, "../db/playmaker.db");
 const db = new sqlite3.Database(dbPath);
@@ -10,12 +11,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Health check
+// ===== HEALTH CHECK =====
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 
-// Example: get games
+// ===== GAMES =====
 app.get("/api/games", (req, res) => {
   const date = req.query.date || new Date().toISOString().slice(0, 10);
   db.all(
@@ -36,7 +37,7 @@ app.get("/api/games", (req, res) => {
   );
 });
 
-// Players: by ?gameId=...
+// ===== PLAYERS =====
 app.get("/api/players", (req, res) => {
   const gameId = req.query.gameId;
   if (!gameId) return res.status(400).json({ error: "gameId is required" });
@@ -55,7 +56,7 @@ app.get("/api/players", (req, res) => {
   });
 });
 
-// Save a pick
+// ===== PICKS =====
 app.post("/api/picks", (req, res) => {
   const { user_id, game_id, player_id, stat_type, line, over_under } = req.body || {};
 
@@ -84,21 +85,15 @@ app.post("/api/picks", (req, res) => {
   });
 });
 
-// Get picks for a user
 app.get("/api/picks", (req, res) => {
   const userId = req.query.userId;
-  console.log("GET /api/picks userId=", userId);
   if (!userId) return res.status(400).json({ error: "userId is required" });
 
   const sql = `
-    SELECT pk.pick_id, pk.created_at, pk.stat_type, pk.line, pk.over_under,
-           pl.name AS player, tm.abbrev AS team, g.game_id, g.game_date
-    FROM picks pk
-    JOIN players pl ON pl.player_id = pk.player_id
-    JOIN teams tm   ON tm.team_id = pl.team_id
-    JOIN games g    ON g.game_id = pk.game_id
-    WHERE pk.user_id = ?
-    ORDER BY pk.created_at DESC
+    SELECT pick_id, user_id, game_id, player_id, stat_type, line, over_under, created_at
+    FROM picks
+    WHERE user_id = ?
+    ORDER BY created_at DESC
   `;
 
   db.all(sql, [userId], (err, rows) => {
@@ -107,9 +102,53 @@ app.get("/api/picks", (req, res) => {
   });
 });
 
+// ===== AUTH =====
 
+// REGISTER
+app.post("/api/register", async (req, res) => {
+  const { username, email, password } = req.body;
+  if (!username || !email || !password) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+
+  try {
+    const hash = await bcrypt.hash(password, 10);
+    const sql = "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)";
+    db.run(sql, [username, email, hash], function (err) {
+      if (err) {
+        if (String(err).includes("UNIQUE")) {
+          return res.status(409).json({ error: "Username or email already exists" });
+        }
+        return res.status(500).json({ error: err.message });
+      }
+      res.json({ ok: true, user_id: this.lastID });
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to register user" });
+  }
+});
+
+// LOGIN
+app.post("/api/login", (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+
+  const sql = "SELECT * FROM users WHERE username = ?";
+  db.get(sql, [username], async (err, row) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!row) return res.status(401).json({ error: "Invalid username or password" });
+
+    const match = await bcrypt.compare(password, row.password_hash);
+    if (!match) return res.status(401).json({ error: "Invalid username or password" });
+
+    res.json({ ok: true, user_id: row.user_id, username: row.username });
+  });
+});
+
+// ===== START SERVER =====
 const PORT = process.env.PORT || 5175;
 app.listen(PORT, () => {
   console.log(`✅ PlayMaker API listening on http://localhost:${PORT}`);
 });
-

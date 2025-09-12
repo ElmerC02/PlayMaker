@@ -1,6 +1,6 @@
 // Load games into the select
 async function loadGames() {
-  const res = await fetch("http://localhost:5175/api/games?date=2025-09-07");
+  const res = await fetch("http://23.22.82.68:5175/api/games?date=2025-09-07");
   const games = await res.json();
   const gameSelect = document.getElementById("game");
   games.forEach(g => {
@@ -25,7 +25,7 @@ document.getElementById("picks-form").addEventListener("submit", async (e) => {
   };
 
   try {
-    const res = await fetch("http://localhost:5175/api/picks", {
+    const res = await fetch("http://23.22.82.68:5175/api/picks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)

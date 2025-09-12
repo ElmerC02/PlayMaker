@@ -1,11 +1,12 @@
 // ===== CONFIG =====
-const API = "http://localhost:5000"; // backend proxy
+const API = "http://23.22.82.68:5000";       // SportsDataIO proxy
+const APP_API = "http://23.22.82.68:5175/api";   // Database server
 const USER_ID = 1; // TODO: replace when auth is wired
 
 // ===== UTIL =====
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const fmtTime = (dt) => dt ? new Date(dt).toLocaleString() : "TBD";
+const fmtTime = (dt) => (dt ? new Date(dt).toLocaleString() : "TBD");
 
 function getQueryParam(name) {
   const m = new URLSearchParams(location.search).get(name);
@@ -20,11 +21,11 @@ function setupTabs() {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
       const target = tab.getAttribute("href");
-      tabs.forEach(t => {
+      tabs.forEach((t) => {
         t.classList.toggle("is-active", t === tab);
         t.setAttribute("aria-selected", t === tab ? "true" : "false");
       });
-      panels.forEach(p => p.hidden = "#" + p.id !== target);
+      panels.forEach((p) => (p.hidden = "#" + p.id !== target));
       const panel = document.querySelector(target);
       if (panel) panel.focus();
     });
@@ -38,7 +39,9 @@ async function loadGameHeader(game) {
   const scoreboardTeams = $$(".scoreboard .team");
 
   title.textContent = `${game.away} @ ${game.home}`;
-  subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${game.status || "Scheduled"}`;
+  subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${
+    game.status || "Scheduled"
+  }`;
 
   if (scoreboardTeams[0]) {
     scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
@@ -67,7 +70,9 @@ function renderPlayerLines(players) {
     const underId = `under-${p.player_id}`;
 
     fs.innerHTML = `
-      <legend>${p.name} <span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span></legend>
+      <legend>${p.name} <span class="muted">(${p.team}${
+      p.position ? " · " + p.position : ""
+    })</span></legend>
 
       <div class="field-row">
         <label for="${statId}">Stat</label>
@@ -111,12 +116,15 @@ async function submitPicks(e) {
     const statSel = $("select[id^=stat-]", fs);
     const lineInp = $("input[id^=line-]", fs);
     const playerId = Number(statSel?.dataset.playerId || 0);
-    const ou = $$("input[type=radio]", fs).find(r => r.checked)?.value;
+    const ou = $$("input[type=radio]", fs).find((r) => r.checked)?.value;
     const line = Number(lineInp?.value);
 
     const err = $(`#err-${playerId}`);
     if (!ou && !isNaN(line)) {
-      if (err) { err.textContent = "Please choose Over or Under."; err.hidden = false; }
+      if (err) {
+        err.textContent = "Please choose Over or Under.";
+        err.hidden = false;
+      }
       return;
     }
     if (ou && Number.isFinite(line) && playerId) {
@@ -127,7 +135,7 @@ async function submitPicks(e) {
         player_id: playerId,
         stat_type: statSel.value,
         line,
-        over_under: ou
+        over_under: ou,
       });
     }
   });
@@ -136,13 +144,22 @@ async function submitPicks(e) {
     alert("Select at least one player, choose Over/Under, and enter a line.");
     return;
   }
+
   for (const body of toSend) {
+    console.log("Submitting pick:", body); // 👈 log what’s being sent
     try {
-      await fetch(`${API}/picks`, {
+      const r = await fetch(`${APP_API}/api/picks`, {  // ✅ corrected endpoint
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
       });
+
+      const data = await r.json();
+      console.log("Server response:", data);
+
+      if (!r.ok) {
+        console.error("Failed to save pick:", data);
+      }
     } catch (e) {
       console.error("Failed to save pick:", e);
     }
@@ -171,43 +188,31 @@ async function boot() {
       return;
     }
 
+    window.__GAME_ID__ = gameId;
+
     const gameMeta = {
       home: boxScore.Game.HomeTeam,
       away: boxScore.Game.AwayTeam,
       start_time: boxScore.Game.DateTime,
-      status: boxScore.Game.Status
+      status: boxScore.Game.Status,
     };
     await loadGameHeader(gameMeta);
 
-    const players = (boxScore.PlayerGames || []).map(p => ({
+    const players = (boxScore.PlayerGames || []).map((p) => ({
       player_id: p.PlayerID,
-      name: p.Name || "Unknown Player", 
+      name: p.Name || "Unknown Player",
       team: p.Team,
-      position: p.Position
+      position: p.Position,
     }));
 
     renderPlayerLines(players);
 
-
     $("#pick-form").addEventListener("submit", submitPicks);
   } catch (err) {
     $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
+    console.error("Error loading game:", err);
   }
-
-  const resPlayers = await fetch(`${API}/players`);
-const allPlayers = await resPlayers.json();
-const playerMap = Object.fromEntries(allPlayers.map(p => [p.PlayerID, p]));
-
-// Then when rendering:
-const players = (boxScore.PlayerGames || []).map(p => ({
-  player_id: p.PlayerID,
-  name: playerMap[p.PlayerID]?.Name || "Unknown",
-  team: p.Team,
-  position: p.Position
-}));
-
 }
 
 // start
 document.addEventListener("DOMContentLoaded", boot);
-
