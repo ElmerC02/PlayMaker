@@ -10,11 +10,13 @@ const db = new sqlite3.Database(dbPath);
 const app = express();
 
 // ===== CORS FIX =====
-app.use(cors({
-  origin: "*",  // you can restrict this later (e.g. to your domain only)
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
+app.use(
+  cors({
+    origin: "*", // you can restrict this later (e.g. to your domain only)
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 // Handle preflight OPTIONS explicitly
 app.options("*", cors());
@@ -67,6 +69,7 @@ app.get("/api/players", (req, res) => {
 });
 
 // ===== PICKS =====
+// Save a pick (insert or replace if same user/game/player/stat_type)
 app.post("/api/picks", (req, res) => {
   const { user_id, game_id, player_id, stat_type, line, over_under } = req.body || {};
 
@@ -80,24 +83,21 @@ app.post("/api/picks", (req, res) => {
   }
 
   const sql = `
-    INSERT INTO picks (user_id, game_id, player_id, stat_type, line, over_under)
+    INSERT OR REPLACE INTO picks (user_id, game_id, player_id, stat_type, line, over_under)
     VALUES (?, ?, ?, ?, ?, ?)
   `;
 
   db.run(sql, [user_id, game_id, player_id, stat_type, n, over_under], function (err) {
     if (err) {
-      if (String(err).includes("UNIQUE")) {
-        return res.status(409).json({ error: "Duplicate pick for same user/game/player/stat_type" });
-      }
       return res.status(500).json({ error: err.message });
     }
     res.json({ ok: true, pick_id: this.lastID });
   });
 });
 
-app.get("/api/picks", (req, res) => {
-  const userId = req.query.userId;
-  if (!userId) return res.status(400).json({ error: "userId is required" });
+// Get all picks for a user (new route)
+app.get("/api/picks/:user_id", (req, res) => {
+  const { user_id } = req.params;
 
   const sql = `
     SELECT pick_id, user_id, game_id, player_id, stat_type, line, over_under, created_at
@@ -106,7 +106,7 @@ app.get("/api/picks", (req, res) => {
     ORDER BY created_at DESC
   `;
 
-  db.all(sql, [userId], (err, rows) => {
+  db.all(sql, [user_id], (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(rows);
   });
@@ -162,7 +162,7 @@ app.post("/api/login", (req, res) => {
       ok: true,
       user_id: row.user_id,
       username: row.username,
-      email: row.email
+      email: row.email,
     });
   });
 });
