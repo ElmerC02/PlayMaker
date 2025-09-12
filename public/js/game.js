@@ -148,7 +148,7 @@ async function submitPicks(e) {
   for (const body of toSend) {
     console.log("Submitting pick:", body); // 👈 log what’s being sent
     try {
-      const r = await fetch(`${APP_API}/api/picks`, {  // ✅ corrected endpoint
+      const r = await fetch(`${APP_API}/picks`, {  // ✅ corrected endpoint
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

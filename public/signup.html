@@ -60,7 +60,102 @@
     <p>&copy; 2025 PlayMaker — Educational Project</p>
   </footer>
 
-  <!-- JS -->
-  <script src="js/signup.js" defer></script>
+  <script>
+    const API = "http://23.22.82.68:5175";
+
+    const usernameEl = document.getElementById("username");
+    const emailEl = document.getElementById("email");
+    const passwordEl = document.getElementById("password");
+    const confirmEl = document.getElementById("confirm");
+
+    const usernameErr = document.getElementById("username-error");
+    const emailErr = document.getElementById("email-error");
+    const passwordErr = document.getElementById("password-error");
+    const confirmErr = document.getElementById("confirm-error");
+    const statusEl = document.getElementById("form-status");
+
+    // 🔹 Live validation while typing
+    usernameEl.addEventListener("input", () => {
+      if (!usernameEl.value.trim()) {
+        usernameErr.textContent = "Username is required.";
+        usernameErr.hidden = false;
+      } else {
+        usernameErr.hidden = true;
+      }
+    });
+
+    emailEl.addEventListener("input", () => {
+      const email = emailEl.value.trim();
+      if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+        emailErr.textContent = "Enter a valid email.";
+        emailErr.hidden = false;
+      } else {
+        emailErr.hidden = true;
+      }
+    });
+
+    passwordEl.addEventListener("input", () => {
+      const val = passwordEl.value;
+      if (val.length < 8 || !/\d/.test(val)) {
+        passwordErr.textContent = "Password must be at least 8 characters and contain a number.";
+        passwordErr.hidden = false;
+      } else {
+        passwordErr.hidden = true;
+      }
+    });
+
+    confirmEl.addEventListener("input", () => {
+      if (confirmEl.value !== passwordEl.value) {
+        confirmErr.textContent = "Passwords do not match.";
+        confirmErr.hidden = false;
+      } else {
+        confirmErr.hidden = true;
+      }
+    });
+
+    // 🔹 Submit handler with API call
+    document.getElementById("signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Check if any errors are still visible
+      if (![usernameErr, emailErr, passwordErr, confirmErr].every(el => el.hidden)) {
+        statusEl.textContent = "Fix errors before submitting.";
+        statusEl.className = "error";
+        return;
+      }
+
+      const username = usernameEl.value.trim();
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+
+      try {
+        const res = await fetch(`${API}/api/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          localStorage.setItem("user_id", data.user_id);
+          localStorage.setItem("username", username);
+
+          statusEl.textContent = "✅ Registration successful! Redirecting...";
+          statusEl.className = "success";
+
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1500);
+        } else {
+          statusEl.textContent = data.error || "Registration failed.";
+          statusEl.className = "error";
+        }
+      } catch (err) {
+        statusEl.textContent = "Server error. Please try again.";
+        statusEl.className = "error";
+        console.error(err);
+      }
+    });
+  </script>
 </body>
 </html>

@@ -8,7 +8,6 @@
   <title>PlayMaker | My Picks</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* optional light styling helpers (safe even without tailwind) */
     .container { max-width: 960px; margin: 0 auto; padding: 1rem; }
     .toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1rem; }
     .muted { color: #666; font-size: .95rem; }
@@ -39,8 +38,8 @@
     <h1>PlayMaker</h1>
     <nav aria-label="Primary">
       <ul>
-        <li><a href="index.html" aria-current="page">Home</a></li>
-        <li><a href="picks.html">Picks</a></li>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="picks.html" aria-current="page">Picks</a></li>
         <li><a href="locker.html">Locker</a></li>
         <li class="profile-menu">
           <button id="profile-btn" class="profile-btn" aria-haspopup="true" aria-expanded="false">
@@ -76,20 +75,14 @@
     <p>&copy; 2025 PlayMaker</p>
   </footer>
 
-  <!-- Page script (view picks) -->
+  <!-- Page script -->
   <script>
   (function () {
     const API_BASE = "http://23.22.82.68:5175/api";
-    const USER_ID = 1; // TODO: replace when auth is wired
 
     const root = document.getElementById("picks-root");
     const statusEl = document.getElementById("status");
     const refreshBtn = document.getElementById("refresh-btn");
-
-    if (!root || !statusEl || !refreshBtn) {
-      console.error("Missing expected elements (#picks-root, #status, #refresh-btn).");
-      return;
-    }
 
     function fmtDate(iso) {
       if (!iso) return "";
@@ -109,7 +102,7 @@
       root.innerHTML = `
         <div class="empty">
           <p>You don’t have any picks yet.</p>
-          <p><a href="game.html">Make your first pick →</a></p>
+          <p><a href="index.html">Make your first pick →</a></p>
         </div>`;
     }
     function renderError(msg) {
@@ -150,13 +143,18 @@
     }
 
     async function loadPicks() {
+      const userId = localStorage.getItem("user_id");
+      if (!userId) {
+        renderError("⚠️ You must be logged in to see your picks.");
+        statusEl.textContent = "Not logged in";
+        return;
+      }
+
       root.setAttribute("aria-busy", "true");
       statusEl.textContent = "Loading…";
       try {
-        const res = await fetch(`${API_BASE}/picks?userId=${USER_ID}`, { cache: "no-store" });
-        const ct = res.headers.get("content-type") || "";
+        const res = await fetch(`${API_BASE}/picks?userId=${userId}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        if (!ct.includes("application/json")) throw new Error("Non-JSON response from server");
         const rows = await res.json();
 
         if (!Array.isArray(rows) || rows.length === 0) renderEmpty();
@@ -179,9 +177,6 @@
 
     loadPicks();
   })();
-</script>
-
-<body data-page="picks">
-
+  </script>
 </body>
 </html>

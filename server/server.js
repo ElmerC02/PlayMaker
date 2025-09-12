@@ -8,7 +8,17 @@ const dbPath = path.resolve(__dirname, "../db/playmaker.db");
 const db = new sqlite3.Database(dbPath);
 
 const app = express();
-app.use(cors());
+
+// ===== CORS FIX =====
+app.use(cors({
+  origin: "*",  // you can restrict this later (e.g. to your domain only)
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+// Handle preflight OPTIONS explicitly
+app.options("*", cors());
+
 app.use(express.json());
 
 // ===== HEALTH CHECK =====
@@ -121,7 +131,7 @@ app.post("/api/register", async (req, res) => {
         }
         return res.status(500).json({ error: err.message });
       }
-      res.json({ ok: true, user_id: this.lastID });
+      res.json({ ok: true, user_id: this.lastID, username, email });
     });
   } catch (err) {
     res.status(500).json({ error: "Failed to register user" });
@@ -143,7 +153,7 @@ app.post("/api/login", (req, res) => {
     const match = await bcrypt.compare(password, row.password_hash);
     if (!match) return res.status(401).json({ error: "Invalid username or password" });
 
-    res.json({ ok: true, user_id: row.user_id, username: row.username });
+    res.json({ ok: true, user_id: row.user_id, username: row.username, email: row.email });
   });
 });
 
