@@ -1,37 +1,25 @@
-name: Deploy backend to Azure Web App - playmaker-proxy
-
+name: Deploy site+backend (root)
 on:
   push:
     branches: [ main ]
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-proxy.yml"
+    paths: [ "backend/**", "public/**", ".github/workflows/deploy-root.yml" ]
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      # Lockfile mismatch fix: use install (not ci)
-      - name: Install / build / prune
-        run: |
+        with: { node-version: "20" }
+      - run: |
+          cd backend
           npm install
           npm run build --if-present
           npm prune --production
-
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v3
+      - uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: backend
+          package: .   # deploys whole repo (backend + public)
