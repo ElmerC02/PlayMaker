@@ -1,25 +1,22 @@
+name: Deploy backend to Azure Web App - playmaker-proxy
+on:
+  push:
+    branches: [ main ]
+    paths: [ "backend/**", ".github/workflows/deploy-proxy.yml" ]
+  workflow_dispatch:
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # ⬇️ this is REQUIRED for azure/login@v2 (OIDC)
-    permissions:
-      id-token: write
-      contents: read
-    defaults:
-      run:
-        working-directory: backend
+    defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with: { node-version: "20" }
       - run: npm ci && npm run build --if-present && npm prune --production
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_AB02388A55C946F28836EDBDE3230E46 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_8FCED9F69B074B3885FE64BE87FC1253 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_BE9A237A0C5D4D889B85769DD4B9D06D }}
       - uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
           slot-name: Production
-          package: backend   # deploy the backend folder directly
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
+          package: backend
