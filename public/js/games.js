@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const testDate = "2024-12-25"; 
     // const testDate = new Date().toISOString().split("T")[0]; // <-- uncomment for today's date
 
-    const res = await fetch(`http://23.22.82.68:5000/games/${testDate}`);
+    const res = await fetch(`/games/${testDate}`);
     if (!res.ok) throw new Error("Failed to fetch games");
 
     const games = await res.json();

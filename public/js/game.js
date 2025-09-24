@@ -1,5 +1,5 @@
 // ===== CONFIG =====
-const API = "http://23.22.82.68:5000";       // SportsDataIO proxy
+const API = "";       // SportsDataIO proxy
 const APP_API = "http://23.22.82.68:5175/api";   // Database server
 const USER_ID = 1; // TODO: replace when auth is wired
 
