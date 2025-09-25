@@ -9,6 +9,11 @@ const db = new sqlite3.Database(dbPath);
 
 const app = express();
 
+paths:
+  - "backend/**"
+  - "public/**"
+  - ".github/workflows/main_playmaker-proxy.yml"
+
 // ===== CORS FIX =====
 app.use(
   cors({
