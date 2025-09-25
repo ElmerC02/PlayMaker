@@ -1,47 +1,117 @@
-name: Deploy site + backend (root) - playmaker-proxy
+// ===== IMPORTS =====
+import express from "express";
+import fetch from "node-fetch";
+import dotenv from "dotenv";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-on:
-  push:
-    branches: [ main ]
-    paths:
-      - "backend/**"
-      - "public/**"
-      - ".github/workflows/deploy-root.yml"
-  workflow_dispatch:
+// ===== INIT =====
+dotenv.config();
+const app = express();
+app.use(cors());
+app.use(express.json());
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+// Trust Azure’s front proxy so the limiter sees real client IPs
+app.set("trust proxy", 1);
 
-      # Debug: confirm folders exist
-      - name: Show repo layout
-        run: |
-          pwd
-          ls -la
-          echo "---- backend ----"
-          ls -la backend || true
-          echo "---- public ----"
-          ls -la public || true
+// Global rate limit: 120 req/min/IP (skip health)
+const limiter = rateLimit({
+  windowMs: 60_000,
+  max: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (req) => req.path === "/api/health",
+});
+app.use(limiter);
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+// Resolve __dirname for ESM
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-      # IMPORTANT: run npm in backend/
-      - name: Install / build / prune (backend)
-        working-directory: backend
-        run: |
-          npm install
-          npm run build --if-present
-          npm prune --production
+// ===== STATIC SITE (served from ../public) =====
+// Because public/ is at the repo root, one level up from backend/
+const PUBLIC_DIR = path.join(__dirname, "..", "public");
+app.use(express.static(PUBLIC_DIR));
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+});
 
-      # Deploy the WHOLE repo (root) because server serves ../public
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: playmaker-proxy
-          slot-name: Production
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: .
+// ===== CONFIG =====
+const API_KEY = process.env.SPORTSDATA_API_KEY;
+const BASE_URL = "https://api.sportsdata.io/v3/nba/scores/json";
+
+// Helper to call SportsDataIO with header + simple logging
+async function sdioFetch(url) {
+  if (!API_KEY) {
+    return { ok: false, status: 500, json: async () => ({ error: "SPORTSDATA_API_KEY is not set" }) };
+  }
+  const resp = await fetch(url, {
+    headers: { "Ocp-Apim-Subscription-Key": API_KEY },
+  });
+  console.log("[SportsDataIO]", resp.status, url);
+  return resp;
+}
+
+// ===== HEALTH =====
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
+// ===== PROXY ROUTES =====
+
+// GET /games/:date
+app.get("/games/:date", async (req, res) => {
+  try {
+    const date = req.params.date;
+    const response = await sdioFetch(`${BASE_URL}/GamesByDate/${date}`);
+    const data = await response.json();
+    res.status(response.ok ? 200 : response.status).json(data);
+  } catch {
+    res.status(500).json({ error: "Failed to fetch games" });
+  }
+});
+
+// GET /player-stats/:date
+app.get("/player-stats/:date", async (req, res) => {
+  try {
+    const date = req.params.date;
+    const response = await sdioFetch(`${BASE_URL}/PlayerGameStatsByDate/${date}`);
+    const data = await response.json();
+    res.status(response.ok ? 200 : response.status).json(data);
+  } catch {
+    res.status(500).json({ error: "Failed to fetch player stats" });
+  }
+});
+
+// GET /boxscore/:id
+app.get("/boxscore/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const response = await sdioFetch(
+      `https://api.sportsdata.io/v3/nba/stats/json/BoxScore/${id}`
+    );
+    const data = await response.json();
+    res.status(response.ok ? 200 : response.status).json(data);
+  } catch {
+    res.status(500).json({ error: "Failed to fetch box score" });
+  }
+});
+
+// GET /players
+app.get("/players", async (_req, res) => {
+  try {
+    const response = await sdioFetch(
+      "https://api.sportsdata.io/v3/nba/scores/json/Players"
+    );
+    const data = await response.json();
+    res.status(response.ok ? 200 : response.status).json(data);
+  } catch {
+    res.status(500).json({ error: "Failed to fetch players" });
+  }
+});
+
+// ===== START (Azure-friendly) =====
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Proxy + static site (../public) running on :${PORT}`);
+});
