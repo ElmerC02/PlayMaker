@@ -33,9 +33,9 @@ const __dirname = path.dirname(__filename);
 // ===== STATIC SITE (served from ./public) =====
 // In CI we copy repo-root /public into backend/public before deploy.
 // This serves your index.html and assets at "/".
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, "..", "public")));
 app.get("/", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
 // ===== CONFIG =====
