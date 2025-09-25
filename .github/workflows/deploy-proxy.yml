@@ -21,14 +21,14 @@ jobs:
         with:
           node-version: "20"
 
-      # Copy repo-root public/ into backend/public/ so Express can serve it
+      # Copy repo-root public/ into backend/public/
       - name: Include static site
         run: |
           rm -rf public
           mkdir -p public
           cp -R ../public/. ./public/
 
-      # Use npm install (you don't have a lockfile yet)
+      # NOTE: use npm install (no lockfile yet)
       - name: Install / build / prune
         run: |
           npm install
