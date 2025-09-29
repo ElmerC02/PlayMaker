@@ -1,29 +1,91 @@
+// server/server.js
 const express = require("express");
 const cors = require("cors");
 const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
-const bcrypt = require("bcryptjs"); 
-
-const dbPath = path.resolve(__dirname, "../db/playmaker.db");
-const db = new sqlite3.Database(dbPath);
+const fs = require("fs");
+const bcrypt = require("bcryptjs");
 
 const app = express();
 
-// ===== CORS FIX =====
+// ===== CORS =====
 app.use(
   cors({
-    origin: "*", // you can restrict this later (e.g. to your domain only)
+    origin: "*", // tighten later if you want
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
-
-// Handle preflight OPTIONS explicitly
 app.options("*", cors());
-
 app.use(express.json());
 
-// ===== HEALTH CHECK =====
+// ===== SQLITE: use Azure's persistent, writable folder =====
+const dataDir = "/home/site/data"; // persisted on Azure App Service Linux
+fs.mkdirSync(dataDir, { recursive: true });
+const dbPath = path.join(dataDir, "playmaker.db");
+
+// If you shipped a seed DB in the repo (optional), copy it once
+const seedPath = path.resolve(__dirname, "../db/playmaker.db");
+if (fs.existsSync(seedPath) && !fs.existsSync(dbPath)) {
+  fs.copyFileSync(seedPath, dbPath);
+}
+
+const db = new sqlite3.Database(
+  dbPath,
+  sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
+  (err) => {
+    if (err) {
+      console.error("SQLite open error:", err);
+    } else {
+      console.log("SQLite DB ready at", dbPath);
+    }
+  }
+);
+
+// Create tables if DB is new (idempotent)
+db.serialize(() => {
+  db.run(`CREATE TABLE IF NOT EXISTS users (
+    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE,
+    email TEXT UNIQUE,
+    password_hash TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS picks (
+    pick_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    game_id TEXT NOT NULL,
+    player_id TEXT NOT NULL,
+    stat_type TEXT NOT NULL,
+    line REAL NOT NULL,
+    over_under TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS teams (
+    team_id INTEGER PRIMARY KEY,
+    abbrev TEXT
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS games (
+    game_id TEXT PRIMARY KEY,
+    game_date TEXT,
+    start_time TEXT,
+    home_team INTEGER,
+    away_team INTEGER,
+    status TEXT
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS players (
+    player_id TEXT PRIMARY KEY,
+    name TEXT,
+    position TEXT,
+    team_id INTEGER
+  )`);
+});
+
+// ===== HEALTH =====
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
@@ -69,10 +131,8 @@ app.get("/api/players", (req, res) => {
 });
 
 // ===== PICKS =====
-// Save a pick (insert or replace if same user/game/player/stat_type)
 app.post("/api/picks", (req, res) => {
   const { user_id, game_id, player_id, stat_type, line, over_under } = req.body || {};
-
   if (!user_id || !game_id || !player_id || !stat_type || !over_under) {
     return res.status(400).json({ error: "Missing required fields" });
   }
@@ -88,24 +148,19 @@ app.post("/api/picks", (req, res) => {
   `;
 
   db.run(sql, [user_id, game_id, player_id, stat_type, n, over_under], function (err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
+    if (err) return res.status(500).json({ error: err.message });
     res.json({ ok: true, pick_id: this.lastID });
   });
 });
 
-// Get all picks for a user (new route)
 app.get("/api/picks/:user_id", (req, res) => {
   const { user_id } = req.params;
-
   const sql = `
     SELECT pick_id, user_id, game_id, player_id, stat_type, line, over_under, created_at
     FROM picks
     WHERE user_id = ?
     ORDER BY created_at DESC
   `;
-
   db.all(sql, [user_id], (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(rows);
@@ -113,14 +168,11 @@ app.get("/api/picks/:user_id", (req, res) => {
 });
 
 // ===== AUTH =====
-
-// REGISTER
 app.post("/api/register", async (req, res) => {
   const { username, email, password } = req.body;
   if (!username || !email || !password) {
     return res.status(400).json({ error: "Missing required fields" });
   }
-
   try {
     const hash = await bcrypt.hash(password, 10);
     const sql = "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)";
@@ -138,14 +190,11 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
-// LOGIN
 app.post("/api/login", (req, res) => {
   const { username, email, password } = req.body;
   if ((!username && !email) || !password) {
     return res.status(400).json({ error: "Missing required fields" });
   }
-
-  // Choose whether to query by username or email
   const sql = username
     ? "SELECT * FROM users WHERE username = ?"
     : "SELECT * FROM users WHERE email = ?";
@@ -172,4 +221,3 @@ const PORT = process.env.PORT || 5175;
 app.listen(PORT, () => {
   console.log(`✅ PlayMaker API listening on http://localhost:${PORT}`);
 });
-
