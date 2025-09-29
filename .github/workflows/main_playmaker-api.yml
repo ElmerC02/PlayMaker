@@ -8,16 +8,9 @@ on:
       - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
-concurrency:
-  group: playmaker-api-deploy
-  cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +19,7 @@ jobs:
         with:
           node-version: "20.x"
           cache: "npm"
-          cache-dependency-path: "server/package.json"
+          cache-dependency-path: "server/package-lock.json"
 
       - name: Install API deps
         working-directory: server
@@ -38,10 +31,9 @@ jobs:
         working-directory: server
         run: zip -qr ../app.zip .
 
-      # ⚠️ Add a repo secret named AZUREAPPSERVICE_PUBLISH_PROFILE with the Web App's publish profile XML
-      - name: Deploy to Azure Web App
+      - name: Deploy to Azure Web App (publish profile)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "playmaker-api"              # Azure resource name
+          app-name: "playmaker-api"   # Azure resource name
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISH_PROFILE }}
           package: "app.zip"
