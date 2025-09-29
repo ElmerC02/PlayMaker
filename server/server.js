@@ -2,17 +2,12 @@ const express = require("express");
 const cors = require("cors");
 const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
-const bcrypt = require("bcrypt"); // 🔹 Added for password hashing
+const bcrypt = require("bcryptjs"); 
 
 const dbPath = path.resolve(__dirname, "../db/playmaker.db");
 const db = new sqlite3.Database(dbPath);
 
 const app = express();
-
-paths:
-  - "backend/**"
-  - "public/**"
-  - ".github/workflows/main_playmaker-proxy.yml"
 
 // ===== CORS FIX =====
 app.use(
