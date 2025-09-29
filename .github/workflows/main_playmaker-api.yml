@@ -1,61 +1,47 @@
-name: Deploy PlayMaker API
+name: Deploy PlayMaker API (server/) to Azure Web App
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - "server/**"
+      - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
+concurrency:
+  group: playmaker-api-deploy
+  cancel-in-progress: true
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Use Node 20
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: "20.x"
+          cache: "npm"
+          cache-dependency-path: "server/package.json"
 
-      - name: Install API deps (server/)
+      - name: Install API deps
         working-directory: server
         run: |
           npm ci
           npm prune --omit=dev
 
-      # Zip ONLY the server folder so package.json is at web root on Azure
-      - name: Create app archive
+      - name: Create app archive (server/)
         working-directory: server
         run: zip -qr ../app.zip .
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-zip
-          path: app.zip
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: app-zip
-          path: .
-
-      - name: Azure login
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_CDB4B0A872AF4FAC838A6E49D12002A7 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_7F0343E4A0A948BC948146CF7560B56B }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_F579DEC8CA6644C181D24E281E05A039 }}
-
-      - name: Deploy to playmaker-api
+      # ⚠️ Add a repo secret named AZUREAPPSERVICE_PUBLISH_PROFILE with the Web App's publish profile XML
+      - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
-          app-name: playmaker-api-f2b3bfe7ehguguga
-          package: app.zip
-
+          app-name: "playmaker-api"              # Azure resource name
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISH_PROFILE }}
+          package: "app.zip"
