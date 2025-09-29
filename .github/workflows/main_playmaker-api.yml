@@ -1,4 +1,4 @@
-name: Deploy PlayMaker API (server/) to Azure Web App
+name: Deploy PlayMaker API (server/) via Publish Profile
 
 on:
   push:
@@ -15,10 +15,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-
     steps:
       - uses: actions/checkout@v4
 
@@ -39,15 +35,9 @@ jobs:
         working-directory: server
         run: zip -qr ../app.zip .
 
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Deploy to Azure Web App
+      - name: Deploy to Azure Web App (Publish Profile)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "playmaker-api"   # <-- exact Azure resource name
+          app-name: "playmaker-api"   # Azure resource name (not the hostname)
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISH_PROFILE }}
           package: "app.zip"
