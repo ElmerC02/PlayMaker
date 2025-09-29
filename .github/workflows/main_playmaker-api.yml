@@ -3,7 +3,9 @@ name: Deploy API (server/)
 on:
   push:
     branches: [ main ]
-    paths: [ "server/**", ".github/workflows/deploy-api.yml" ]
+    paths:
+      - "server/**"
+      - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
 jobs:
@@ -15,17 +17,27 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
 
+      # Debug: prove where we are and that /server has package.json
+      - name: Debug listing
+        run: |
+          pwd
+          ls -la
+          echo "---- server ----"
+          ls -la server
+
+      # ✅ Install in /server (not root)
       - name: Install & build (server/)
         working-directory: server
         run: |
-          npm install
+          npm ci
           npm run build --if-present
           npm prune --production
 
+      # Deploy ONLY the /server folder
       - name: Deploy to Azure Web App (API)
         uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-api
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
-          package: ./server   # deploy ONLY the server folder
+          package: ./server
