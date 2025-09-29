@@ -11,33 +11,39 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "server/package-lock.json"
 
-      # Debug: prove where we are and that /server has package.json
+      # Prove what's where
       - name: Debug listing
         run: |
-          pwd
-          ls -la
-          echo "---- server ----"
-          ls -la server
+          echo "pwd:" && pwd
+          echo "root:" && ls -la
+          echo "server:" && ls -la server
 
-      # ✅ Install in /server (not root)
-      - name: Install & build (server/)
-        working-directory: server
+      # ✅ Install in /server regardless of cwd
+      - name: Install deps (server/)
         run: |
-          npm ci
-          npm run build --if-present
-          npm prune --production
+          test -f server/package.json
+          npm ci --prefix server
+          npm prune --omit=dev --prefix server
+
+      # (optional) build step if you ever add one in /server
+      - name: Build (server/) -- if present
+        run: |
+          npm run build --if-present --prefix server
 
       # Deploy ONLY the /server folder
-      - name: Deploy to Azure Web App (API)
+      - name: Deploy to Azure Web App (Publish Profile)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: playmaker-api
-          slot-name: Production
+          app-name: "playmaker-api"   # Azure resource name
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
-          package: ./server
+          package: "server"
