@@ -1,49 +1,32 @@
 name: Deploy API (server/)
-
 on:
   push:
     branches: [ main ]
-    paths:
-      - "server/**"
-      - ".github/workflows/deploy-api.yml"
+    paths: [ "server/**", ".github/workflows/deploy-api.yml" ]
+    paths-ignore: [ "backend/**", "public/**" ]   # ⬅️ ignore proxy changes
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-          cache-dependency-path: "server/package-lock.json"
+        with: { node-version: "20" }
 
-      # Prove what's where
-      - name: Debug listing
+      # Install/build ONLY inside /server (never touches repo root)
+      - name: Install & build (server/)
         run: |
-          echo "pwd:" && pwd
-          echo "root:" && ls -la
-          echo "server:" && ls -la server
-
-      # ✅ Install in /server regardless of cwd
-      - name: Install deps (server/)
-        run: |
-          test -f server/package.json
           npm ci --prefix server
+          npm run build --if-present --prefix server
           npm prune --omit=dev --prefix server
 
-      # (optional) build step if you ever add one in /server
-      - name: Build (server/) -- if present
-        run: |
-          npm run build --if-present --prefix server
-
-      # Deploy ONLY the /server folder
-      - name: Deploy to Azure Web App (Publish Profile)
+      # Deploy ONLY /server so wwwroot contains server.js at top-level
+      - name: Deploy to Azure Web App (API)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "playmaker-api"   # Azure resource name
+          app-name: playmaker-api
+          slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
-          package: "server"
+          package: server
