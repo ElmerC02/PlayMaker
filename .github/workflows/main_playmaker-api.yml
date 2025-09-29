@@ -38,6 +38,6 @@ jobs:
       - name: Deploy to Azure Web App (Publish Profile)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "playmaker-api"   # Azure resource name (not the hostname)
+          app-name: "playmaker-api"                         # Azure resource name
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISH_PROFILE }}
           package: "app.zip"
