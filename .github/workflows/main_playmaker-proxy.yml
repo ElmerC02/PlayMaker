@@ -2,8 +2,10 @@ name: Deploy site+backend (root)
 on:
   push:
     branches: [ main ]
-    paths: [ "backend/**", "public/**", ".github/workflows/deploy-root.yml" ]
-    paths-ignore: [ "server/**" ]     # ⬅️ added: ignore API changes
+    paths:
+      - "backend/**"
+      - "public/**"
+      - ".github/workflows/deploy-root.yml"
   workflow_dispatch:
 
 jobs:
