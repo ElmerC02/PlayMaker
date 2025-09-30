@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PlayMaker | Sign Up</title>
   <link rel="stylesheet" href="styles.css" />
+  <!-- Load API base FIRST -->
+  <script src="/js/config.js"></script>
 </head>
 <body>
   <header>
@@ -18,11 +20,11 @@
     <section aria-label="Sign Up">
       <h2>Create Your Account</h2>
       <form id="signup-form" novalidate>
-        <!-- Username -->
+        <!-- Display Name (optional) -->
         <div class="field">
-          <label for="username">Username</label>
-          <input type="text" id="username" name="username" required aria-describedby="username-error" />
-          <p id="username-error" class="error" hidden></p>
+          <label for="display_name">Display Name <span class="muted">(optional)</span></label>
+          <input type="text" id="display_name" name="display_name" aria-describedby="display-name-hint" />
+          <small id="display-name-hint" class="hint">Shown next to your picks.</small>
         </div>
 
         <!-- Email -->
@@ -37,7 +39,7 @@
           <label for="password">Password</label>
           <input type="password" id="password" name="password" required aria-describedby="password-error" />
           <p id="password-error" class="error" hidden></p>
-          <small class="hint">Must be at least 8 characters and contain a number.</small>
+          <small class="hint">At least 8 characters and contains a number.</small>
         </div>
 
         <!-- Confirm Password -->
@@ -53,6 +55,7 @@
           <button type="reset" class="btn-link">Clear</button>
         </div>
       </form>
+      <p class="muted" style="margin-top:.75rem">Already have an account? <a href="login.html">Log in</a>.</p>
     </section>
   </main>
 
@@ -61,29 +64,17 @@
   </footer>
 
   <script>
-    const API = "";
-
-    const usernameEl = document.getElementById("username");
     const emailEl = document.getElementById("email");
     const passwordEl = document.getElementById("password");
     const confirmEl = document.getElementById("confirm");
+    const displayNameEl = document.getElementById("display_name");
 
-    const usernameErr = document.getElementById("username-error");
     const emailErr = document.getElementById("email-error");
     const passwordErr = document.getElementById("password-error");
     const confirmErr = document.getElementById("confirm-error");
     const statusEl = document.getElementById("form-status");
 
-    // 🔹 Live validation while typing
-    usernameEl.addEventListener("input", () => {
-      if (!usernameEl.value.trim()) {
-        usernameErr.textContent = "Username is required.";
-        usernameErr.hidden = false;
-      } else {
-        usernameErr.hidden = true;
-      }
-    });
-
+    // Live validation
     emailEl.addEventListener("input", () => {
       const email = emailEl.value.trim();
       if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
@@ -95,8 +86,8 @@
     });
 
     passwordEl.addEventListener("input", () => {
-      const val = passwordEl.value;
-      if (val.length < 8 || !/\d/.test(val)) {
+      const v = passwordEl.value;
+      if (v.length < 8 || !/\d/.test(v)) {
         passwordErr.textContent = "Password must be at least 8 characters and contain a number.";
         passwordErr.hidden = false;
       } else {
@@ -113,47 +104,71 @@
       }
     });
 
-    // 🔹 Submit handler with API call
+    // Submit
     document.getElementById("signup-form").addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      // Check if any errors are still visible
-      if (![usernameErr, emailErr, passwordErr, confirmErr].every(el => el.hidden)) {
+      // Stop if errors showing
+      if (!emailErr.hidden || !passwordErr.hidden || !confirmErr.hidden) {
         statusEl.textContent = "Fix errors before submitting.";
         statusEl.className = "error";
         return;
       }
 
-      const username = usernameEl.value.trim();
       const email = emailEl.value.trim();
       const password = passwordEl.value;
+      const display_name = displayNameEl.value.trim() || null;
+
+      const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "https://api.eocyber.net";
+
+      statusEl.textContent = "Creating your account…";
+      statusEl.className = "muted";
 
       try {
-        const res = await fetch(`${window.API_BASE}/api/login`, {
+        const rsp = await fetch(`${API}/api/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, email, password })
+          body: JSON.stringify({ email, password, display_name })
         });
-        const data = await res.json();
 
-        if (res.ok && data.ok) {
-          localStorage.setItem("user_id", data.user_id);
-          localStorage.setItem("username", username);
-
-          statusEl.textContent = "✅ Registration successful! Redirecting...";
-          statusEl.className = "success";
-
-          setTimeout(() => {
-            window.location.href = "login.html";
-          }, 1500);
-        } else {
-          statusEl.textContent = data.error || "Registration failed.";
-          statusEl.className = "error";
+        // Handle non-OK (e.g., 409 duplicate email)
+        if (!rsp.ok) {
+          let msg = `HTTP ${rsp.status}`;
+          try {
+            const j = await rsp.json();
+            if (j?.error) msg = j.error;
+          } catch {
+            const t = await rsp.text();
+            msg = t || msg;
+          }
+          throw new Error(msg);
         }
+
+        const data = await rsp.json();
+        if (!data?.ok || !data?.user_id) {
+          throw new Error("Unexpected response from server.");
+        }
+
+        statusEl.textContent = "✅ Registration successful! Redirecting to login…";
+        statusEl.className = "success";
+
+        // Option A: redirect to login (simple)
+        setTimeout(() => { window.location.href = "login.html"; }, 900);
+
+        // Option B (commented): auto sign-in then go to picks
+        // const login = await fetch(`${API}/api/login`, {
+        //   method: "POST", headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify({ email, password })
+        // });
+        // if (login.ok) {
+        //   const { user } = await login.json();
+        //   localStorage.setItem("pm_user", JSON.stringify(user));
+        //   location.href = "picks.html";
+        // }
       } catch (err) {
-        statusEl.textContent = "Server error. Please try again.";
-        statusEl.className = "error";
         console.error(err);
+        statusEl.textContent = err.message || "Server error. Please try again.";
+        statusEl.className = "error";
       }
     });
   </script>
