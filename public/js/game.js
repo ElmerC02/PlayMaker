@@ -132,43 +132,50 @@ async function submitPicks(e) {
 
   for (const fs of fieldsets) {
     const statSel = fs.querySelector("select[id^=stat-]");
-    const lineInp = fs.querySelector("input[id^=line-]");
+    const lineInp = fs.querySelector("input[id^=line-]"); // may be blank now
     const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
 
-    // If this player wasn’t selected, skip it silently
+    // Only include players where user actually chose Over/Under
     if (!ouRadio) continue;
 
     const playerId = Number(statSel?.dataset.playerId || 0);
-    const line = Number(lineInp?.value);
+    const market   = statSel?.value || "points";
 
-    // If user selected OU but didn’t give a valid line, show error for THIS player and skip
+    // line is OPTIONAL now — may be blank or non-numeric
+    const rawLine = lineInp?.value;
+    const lineVal = Number(rawLine);
+    const hasNumericLine = Number.isFinite(lineVal);
+
+    // clear per-player error if any
     const err = fs.querySelector(".error[id^=err-]");
-    if (!playerId || !Number.isFinite(line)) {
+    if (err) err.hidden = true;
+
+    if (!playerId) {
       if (err) {
-        err.textContent = "Please enter a numeric line for this player.";
+        err.textContent = "Missing player id.";
         err.hidden = false;
       }
       continue;
-    } else if (err) {
-      err.hidden = true;
     }
 
-    outgoing.push({
+    const body = {
       user_id: userId,
-      game_id: window.__GAME_ID__,              // numeric external game id
-      player_id: playerId,                      // numeric external player id
-      stat_type: statSel.value,                 // SAME key as before
-      line,                                     // SAME key as before
-      over_under: ouRadio.value.toLowerCase(),  // SAME key as before
-    });
+      game_id: window.__GAME_ID__,                  // numeric external game id (unchanged)
+      player_id: playerId,                          // numeric external player id (unchanged)
+      stat_type: market,                            // SAME key as before
+      over_under: ouRadio.value.toLowerCase(),      // SAME key as before
+    };
+    // Include line ONLY if numeric; otherwise omit (server may default/fill later)
+    if (hasNumericLine) body.line = lineVal;
+
+    outgoing.push(body);
   }
 
   if (!outgoing.length) {
-    alert("Pick at least one player (choose Over/Under and enter a line), then submit.");
+    alert("Pick at least one player by choosing Over or Under, then submit.");
     return;
   }
 
-  // Disable submit during network calls
   const submitBtn = document.querySelector('#pick-form button[type="submit"]');
   if (submitBtn) submitBtn.disabled = true;
 
@@ -185,11 +192,11 @@ async function submitPicks(e) {
       if (r.ok) {
         saved++;
       } else if (r.status === 409) {
-        // duplicate pick — not fatal; continue to save others
+        // duplicate pick — not fatal
         console.warn("Duplicate pick skipped:", data?.error || body);
       } else {
-        // hard fail this one but continue; you can change this to abort-all if preferred
         console.error("Failed to save a pick:", r.status, data);
+        // don't abort others; keep going
       }
     }
   } catch (err) {
@@ -204,10 +211,9 @@ async function submitPicks(e) {
     alert(`✅ Saved ${saved} pick${saved > 1 ? "s" : ""}!`);
     if (confirm("View your picks now?")) location.href = "picks.html";
   } else {
-    alert("Nothing was saved. Make sure each chosen player has a numeric line.");
+    alert("Nothing was saved. (If your server requires a line, we’ll wire in auto-lines next.)");
   }
 }
-
 // ===== BOOTSTRAP =====
 async function boot() {
   setupTabs();
