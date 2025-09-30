@@ -55,26 +55,6 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-/* ============== DIAG (TEMP) ============== */
-// Remove this route after verifying DB/table wiring
-app.get("/api/diag/db", async (_req, res) => {
-  try {
-    const { rows } = await pool.query(`
-      SELECT
-        current_database() AS db,
-        current_schema()   AS schema,
-        to_regclass('public.users')   AS users_table,
-        to_regclass('public.picks')   AS picks_table,
-        to_regclass('public.games')   AS games_table,
-        to_regclass('public.players') AS players_table,
-        to_regclass('public.teams')   AS teams_table
-    `);
-    res.json(rows[0]);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
 /* ================ GAMES ================== */
 // GET /api/games?date=YYYY-MM-DD
 // Schema: games(id, external_id, home_team_id, away_team_id, game_time, status)
