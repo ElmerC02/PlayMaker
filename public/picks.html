@@ -79,6 +79,7 @@
   <script src="/js/config.js"></script>
   <script>
   (function () {
+    // Use your API host from config.js (https://api.eocyber.net); fall back to relative /api
     const API_BASE = window.API_BASE || "/api";
 
     const root = document.getElementById("picks-root");
@@ -90,15 +91,19 @@
       const d = new Date(iso + "T00:00:00");
       return isNaN(d) ? iso : d.toLocaleDateString();
     }
-    function fmtTs(sec) {
-      if (!sec) return "";
-      const n = Number(sec);
-      if (!Number.isFinite(n)) return "";
-      return new Date(n * 1000).toLocaleString();
+
+    // Accept either ISO timestamps (Postgres) or epoch seconds (legacy)
+    function fmtTs(v) {
+      if (!v) return "";
+      const asNum = Number(v);
+      const d = Number.isFinite(asNum) ? new Date(asNum * 1000) : new Date(v);
+      return isNaN(d) ? String(v) : d.toLocaleString();
     }
+
     function groupBy(arr, key) {
       return arr.reduce((m, it) => ((m[it[key]] ??= []).push(it), m), {});
     }
+
     function renderEmpty() {
       root.innerHTML = `
         <div class="empty">
@@ -106,11 +111,19 @@
           <p><a href="index.html">Make your first pick →</a></p>
         </div>`;
     }
+
     function renderError(msg) {
       root.innerHTML = `<p class="error">⚠️ ${msg}</p>`;
     }
+
     function renderGroups(rows) {
-      const byDate = groupBy(rows, "game_date");
+      // Prefer game_date; otherwise bucket by created_at (YYYY-MM-DD)
+      const keyed = rows.map(r => ({
+        ...r,
+        __day: r.game_date || (r.created_at ? String(r.created_at).slice(0, 10) : "Unknown")
+      }));
+      const byDate = groupBy(keyed, "__day");
+
       root.innerHTML = "";
       Object.keys(byDate).sort().forEach(date => {
         const items = byDate[date];
@@ -148,14 +161,15 @@
       if (!userId) {
         renderError("⚠️ You must be logged in to see your picks.");
         statusEl.textContent = "Not logged in";
+        root.removeAttribute("aria-busy");
         return;
       }
 
       root.setAttribute("aria-busy", "true");
       statusEl.textContent = "Loading…";
       try {
-        // ✅ updated to use new route
-        const res = await fetch(`${API_BASE}/picks/${userId}`, { cache: "no-store" });
+        // Call your Postgres API host
+        const res = await fetch(`${API_BASE}/api/picks/${userId}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
 
