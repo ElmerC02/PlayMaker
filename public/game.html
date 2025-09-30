@@ -2,60 +2,109 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PlayMaker - Track stats, earn rewards, and collect cards." />
+  <meta name="author" content="Elmer Castellanos" />
   <title>PlayMaker | Game</title>
   <link rel="stylesheet" href="styles.css" />
-
-  <!-- API bases (must be first so game.js sees them) -->
-  <script src="/js/config.js"></script>
-
-  <!-- Global site JS (menus, auth helpers, etc.) -->
-  <script src="js/main.js" defer></script>
-
-  <!-- DETAIL PAGE logic ONLY (do NOT include js/games.js here) -->
-  <script src="js/game.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
+  <!-- Header -->
   <header>
     <h1>PlayMaker</h1>
     <nav aria-label="Primary">
       <ul>
-        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="picks.html">Picks</a></li>
         <li><a href="locker.html">Locker</a></li>
         <li class="profile-menu">
-          <button id="logout-btn" class="logout">Sign Out</button>
+          <button id="profile-btn" class="profile-btn" aria-haspopup="true" aria-expanded="false">
+            <img src="assets/img/profile-default.svg" alt="Profile" />
+          </button>
+          <ul id="profile-dropdown" class="dropdown hidden">
+            <li><a href="account.html">My Account</a></li>
+            <li><button id="logout-btn" class="logout">Sign Out</button></li>
+          </ul>
         </li>
       </ul>
     </nav>
   </header>
 
+  <!-- Main Content -->
   <main id="main" class="container">
+    <!-- Game header -->
     <header class="page-header">
       <h2 id="game-title">Game</h2>
-      <p id="page-status" class="muted" role="status" aria-live="polite">Loading…</p>
+      <p class="subtitle">Tipoff: TBD • Status: Scheduled</p>
     </header>
 
-    <section aria-labelledby="picks-title">
-      <h3 id="picks-title">Make Your Picks</h3>
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Game sections">
+      <ul>
+        <li role="presentation">
+          <a role="tab" href="#tab-overview" aria-selected="true" class="is-active">Overview</a>
+        </li>
+        <li role="presentation">
+          <a role="tab" href="#tab-shots">Shot Chart</a>
+        </li>
+        <li role="presentation">
+          <a role="tab" href="#tab-trends">Trends</a>
+        </li>
+        <li role="presentation">
+          <a role="tab" href="#tab-news">News</a>
+        </li>
+      </ul>
+    </nav>
 
-      <!-- game.js will render players + lines into this -->
+    <!-- Panels -->
+    <section id="tab-overview" role="tabpanel" tabindex="0">
+      <h3>Overview</h3>
+
+      <!-- Scoreboard -->
+      <div class="scoreboard">
+        <div class="team"><strong>Home Team</strong><div class="score">—</div></div>
+        <div class="team"><strong>Away Team</strong><div class="score">—</div></div>
+      </div>
+
+      <!-- Picks Form -->
+      <h4>Make Your Picks</h4>
       <form id="pick-form" novalidate>
-        <div id="player-lines" class="cards" aria-busy="true">Loading players…</div>
-
-        <!-- If your game.js submits per-player via buttons, you can hide this submit.
-             If you’re batching via the form submit, keep a button here. -->
-        <!-- <div class="actions" style="margin-top:12px">
+        <div id="player-lines">Loading players...</div>
+        <div class="actions">
           <button type="submit" class="btn">Submit Picks</button>
-        </div> -->
+        </div>
       </form>
+    </section>
+
+    <section id="tab-shots" role="tabpanel" hidden tabindex="0">
+      <h3>Shot Chart</h3>
+      <div class="skeleton"></div>
+    </section>
+
+    <section id="tab-trends" role="tabpanel" hidden tabindex="0">
+      <h3>Trends</h3>
+      <div class="skeleton"></div>
+    </section>
+
+    <section id="tab-news" role="tabpanel" hidden tabindex="0">
+      <h3>News</h3>
+      <ul class="news-list">
+        <li class="skeleton">Headline placeholder</li>
+        <li class="skeleton">Headline placeholder</li>
+      </ul>
     </section>
   </main>
 
+  <!-- Footer -->
   <footer>
     <p>&copy; 2025 PlayMaker</p>
   </footer>
+
+  <!-- Scripts -->
+  <script src="js/game.js" defer></script>
+  <script src="js/main.js" defer></script>
+
 </body>
 </html>
