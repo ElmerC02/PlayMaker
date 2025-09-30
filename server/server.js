@@ -86,13 +86,30 @@ app.get("/api/games", async (req, res) => {
 });
 
 /* ================ PLAYERS ================ */
-// GET /api/players?gameId=<UUID of games.id>
+// GET /api/players?gameId=<UUID or external numeric id>
 app.get("/api/players", async (req, res) => {
-  const gameId = req.query.gameId;
+  const gameId = (req.query.gameId || "").trim();
   if (!gameId) return res.status(400).json({ error: "gameId is required" });
+
+  // Quick UUID check
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(gameId);
+  const isInt  = /^[0-9]+$/.test(gameId);
+
   try {
     const { rows } = await pool.query(
       `
+      WITH g AS (
+        -- prefer UUID id match
+        SELECT id, home_team_id, away_team_id
+        FROM games
+        WHERE ($1::text <> '' AND $2::boolean AND id = $1::uuid)
+        UNION ALL
+        -- else fall back to external_id match (numeric)
+        SELECT id, home_team_id, away_team_id
+        FROM games
+        WHERE ($3::boolean AND external_id = $1::int)
+        LIMIT 1
+      )
       SELECT
         p.id AS player_id,
         (p.first_name || ' ' || p.last_name) AS name,
@@ -102,19 +119,25 @@ app.get("/api/players", async (req, res) => {
       FROM players p
       JOIN teams t ON t.id = p.team_id
       WHERE p.team_id IN (
-        SELECT home_team_id FROM games WHERE id = $1::uuid
+        SELECT home_team_id FROM g
         UNION
-        SELECT away_team_id FROM games WHERE id = $1::uuid
+        SELECT away_team_id FROM g
       )
       ORDER BY t.abbreviation, p.last_name, p.first_name
       `,
-      [gameId]
+      [gameId, isUuid, isInt]
     );
+
+    // If no game match, be explicit
+    if (!rows.length && !(isUuid || isInt)) {
+      return res.status(400).json({ error: "gameId must be a UUID or numeric external_id" });
+    }
     res.json(rows);
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
 });
+
 
 
 /* ================= PICKS ================= */
