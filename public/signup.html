@@ -129,7 +129,7 @@
       const password = passwordEl.value;
 
       try {
-        const res = await fetch(`${API}/api/register`, {
+        const res = await fetch(`${window.API_BASE}/api/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username, email, password })
