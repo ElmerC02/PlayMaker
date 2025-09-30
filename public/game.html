@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="PlayMaker - Track stats, earn rewards, and collect cards." />
-  <meta name="author" content="Elmer Castellanos" />
   <title>PlayMaker | Game</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="/js/config.js"></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/game.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <!-- Header -->
   <header>
     <h1>PlayMaker</h1>
     <nav aria-label="Primary">
@@ -20,92 +20,39 @@
         <li><a href="picks.html">Picks</a></li>
         <li><a href="locker.html">Locker</a></li>
         <li class="profile-menu">
-          <button id="profile-btn" class="profile-btn" aria-haspopup="true" aria-expanded="false">
-            <img src="assets/img/profile-default.svg" alt="Profile" />
-          </button>
-          <ul id="profile-dropdown" class="dropdown hidden">
-            <li><a href="account.html">My Account</a></li>
-            <li><button id="logout-btn" class="logout">Sign Out</button></li>
-          </ul>
+          <button id="logout-btn" class="logout">Sign Out</button>
         </li>
       </ul>
     </nav>
   </header>
 
-  <!-- Main Content -->
   <main id="main" class="container">
-    <!-- Game header -->
     <header class="page-header">
       <h2 id="game-title">Game</h2>
       <p class="subtitle">Tipoff: TBD • Status: Scheduled</p>
+      <p id="page-status" class="muted" role="status" aria-live="polite"></p>
     </header>
 
-    <!-- Tabs -->
-    <nav class="tabs" role="tablist" aria-label="Game sections">
-      <ul>
-        <li role="presentation">
-          <a role="tab" href="#tab-overview" aria-selected="true" class="is-active">Overview</a>
-        </li>
-        <li role="presentation">
-          <a role="tab" href="#tab-shots">Shot Chart</a>
-        </li>
-        <li role="presentation">
-          <a role="tab" href="#tab-trends">Trends</a>
-        </li>
-        <li role="presentation">
-          <a role="tab" href="#tab-news">News</a>
-        </li>
-      </ul>
-    </nav>
-
-    <!-- Panels -->
     <section id="tab-overview" role="tabpanel" tabindex="0">
       <h3>Overview</h3>
 
-      <!-- Scoreboard -->
       <div class="scoreboard">
-        <div class="team"><strong>Home Team</strong><div class="score">—</div></div>
-        <div class="team"><strong>Away Team</strong><div class="score">—</div></div>
+        <div class="team"><strong id="home-name">Home Team</strong><div class="score" id="home-score">—</div></div>
+        <div class="team"><strong id="away-name">Away Team</strong><div class="score" id="away-score">—</div></div>
       </div>
 
-      <!-- Picks Form -->
       <h4>Make Your Picks</h4>
       <form id="pick-form" novalidate>
-        <div id="player-lines">Loading players...</div>
-        <div class="actions">
+        <div id="player-lines" class="cards" aria-busy="true">Loading players…</div>
+        <div class="actions" style="margin-top:12px">
           <button type="submit" class="btn">Submit Picks</button>
         </div>
       </form>
     </section>
-
-    <section id="tab-shots" role="tabpanel" hidden tabindex="0">
-      <h3>Shot Chart</h3>
-      <div class="skeleton"></div>
-    </section>
-
-    <section id="tab-trends" role="tabpanel" hidden tabindex="0">
-      <h3>Trends</h3>
-      <div class="skeleton"></div>
-    </section>
-
-    <section id="tab-news" role="tabpanel" hidden tabindex="0">
-      <h3>News</h3>
-      <ul class="news-list">
-        <li class="skeleton">Headline placeholder</li>
-        <li class="skeleton">Headline placeholder</li>
-      </ul>
-    </section>
   </main>
 
-  <!-- Footer -->
   <footer>
     <p>&copy; 2025 PlayMaker</p>
   </footer>
-
-  <!-- Scripts -->
-  <script src="/js/config.js"></script>
-  <script src="js/game.js" defer></script>
-  <script src="js/main.js" defer></script>
-
 </body>
 </html>
