@@ -1,14 +1,13 @@
-// js/game.js — proxy for players, DB for picks
+// js/game.js — players from proxy by GAME, picks to DB
 
 // ===== BASES =====
-// DATA: SportsDataIO proxy (backend/). DB: your Postgres API (server/).
 const DATA = (typeof window !== "undefined" && window.API_BASE_DATA)
   ? window.API_BASE_DATA
-  : "https://proxy.eocyber.net";
+  : "https://proxy.eocyber.net";         // SportsDataIO proxy (games/players)
 
 const DB = (typeof window !== "undefined" && window.API_BASE_DB)
   ? window.API_BASE_DB
-  : "https://api.eocyber.net";
+  : "https://api.eocyber.net";           // Your Postgres API (users/picks)
 
 // ===== UTIL =====
 const $  = (sel, root = document) => root.querySelector(sel);
@@ -42,15 +41,14 @@ function setupTabs() {
 }
 
 // ===== HEADER (optional pretties) =====
-function loadGameHeaderFromPlayers(players) {
-  if (!players || !players.length) return;
+function loadGameHeaderFromTeams(homeAbbr, awayAbbr, whenText = "TBD") {
   const title = $("#game-title");
   const subtitle = $(".page-header .subtitle") || $(".subtitle");
-  if (title) title.textContent = "Game";
-  if (subtitle) subtitle.textContent = "Tipoff: TBD • Status: Scheduled";
+  if (title) title.textContent = `${awayAbbr || "Away"} @ ${homeAbbr || "Home"}`;
+  if (subtitle) subtitle.textContent = `Tipoff: ${whenText} • Status: Scheduled`;
   const teams = $$(".scoreboard .team");
-  if (teams[0]) teams[0].querySelector("strong").textContent = "Home Team";
-  if (teams[1]) teams[1].querySelector("strong").textContent = "Away Team";
+  if (teams[0]) teams[0].querySelector("strong").textContent = homeAbbr || "Home Team";
+  if (teams[1]) teams[1].querySelector("strong").textContent = awayAbbr || "Away Team";
 }
 
 // ===== RENDER =====
@@ -64,10 +62,12 @@ function renderPlayerLines(players) {
   const frag = document.createDocumentFragment();
 
   players.forEach((p) => {
-    // Prefer external numeric id from SportsDataIO; keep UUID if your proxy happens to include it
+    // Prefer external numeric id from SportsDataIO
     const extId = p.PlayerID ?? p.playerId ?? p.id ?? p.player_id;
     const playerExt = Number(extId);
-    const playerUUID = isUUID(extId) ? String(extId) : (isUUID(p.id) ? String(p.id) : (isUUID(p.player_id) ? String(p.player_id) : null));
+    const playerUUID = isUUID(extId) ? String(extId)
+      : (isUUID(p.id) ? String(p.id)
+      : (isUUID(p.player_id) ? String(p.player_id) : null));
 
     const first = p.FirstName ?? p.firstName ?? "";
     const last  = p.LastName  ?? p.lastName  ?? "";
@@ -75,10 +75,10 @@ function renderPlayerLines(players) {
     const team  = p.Team ?? p.team ?? p.TeamAbbr ?? p.team_abbrev ?? "";
     const pos   = p.Position ?? p.position ?? "";
 
-    // If you have a lines endpoint later, replace defaultLine with real value
+    // TODO: replace with real market line from your lines endpoint
     const defaultLine = 22.5;
 
-    const key = playerUUID || playerExt; // stable key for input ids
+    const key = playerUUID || playerExt; // stable key for inputs
     const fs = document.createElement("fieldset");
     fs.className = "field";
     fs.innerHTML = `
@@ -109,8 +109,9 @@ function renderPlayerLines(players) {
     frag.appendChild(fs);
   });
 
-  wrap.innerHTML = "";
-  wrap.appendChild(frag);
+  const root = $("#player-lines");
+  root.innerHTML = "";
+  root.appendChild(frag);
 }
 
 // ===== SAVE PICKS =====
@@ -177,21 +178,16 @@ async function submitPicks(e) {
     }
     if (err) err.hidden = true;
 
-    // Build a body that includes BOTH sets when available.
-    // Your DB API can accept external ids once enabled; until then it may require UUIDs.
+    // Include both internal (uuid) and external (numeric) ids when available
     outgoing.push({
       user_id: user.id,
-      // internal (UUID) if present
       game_id: gameUUID || null,
       player_id: playerUUID || null,
-      // external (numeric) always included for decoupling
       game_external_id: gameExt,
       player_external_id: playerExt,
-      // pick data
       market,
       value: line,
       direction: String(ou).toLowerCase(),
-      // denormalized for display (lets picks.html work even without joins)
       player_name: playerName,
       team_abbrev: teamAbbrev
     });
@@ -202,14 +198,12 @@ async function submitPicks(e) {
     return;
   }
 
-  // POST each pick (stop on first failure)
   for (const body of outgoing) {
     const { status, data } = await saveOnePick(body);
     if (!(status === 201 && data?.ok)) {
       console.error("Failed to save pick:", status, data);
-      // Helpful guidance if your server still requires UUIDs only:
       if (status === 400 && data?.error?.toLowerCase().includes("missing required fields")) {
-        alert("Your DB API likely still requires internal UUIDs. We sent external ids. Enable external-id support on the server or open this game via a UUID link.");
+        alert("Your DB API likely still requires internal UUIDs. We sent external ids too. Enable external-id support on the server or open this game via a UUID link.");
       } else {
         alert(data?.error || `Failed to save pick (HTTP ${status}).`);
       }
@@ -221,42 +215,90 @@ async function submitPicks(e) {
   if (confirm("View your picks now?")) location.href = "picks.html";
 }
 
-// ===== PROXY FETCH =====
-async function fetchPlayersFromProxy(id) {
+// ===== PROXY HELPERS =====
+async function fetchJSON(url) {
+  const rsp = await fetch(url, { cache: "no-store" });
+  const txt = await rsp.text();
+  if (!rsp.ok) throw new Error(`${rsp.status}: ${txt.slice(0, 240)}`);
+  try { return JSON.parse(txt); } catch { throw new Error("Invalid JSON from proxy"); }
+}
+
+// Get game meta → { HomeTeam, AwayTeam, DateTime } (tries common shapes)
+async function fetchGameMetaById(gameId) {
   const urls = [
-    `${DATA}/players?gameId=${encodeURIComponent(id)}`,
-    `${DATA}/players/${encodeURIComponent(id)}`
+    `${DATA}/game/${encodeURIComponent(gameId)}`,         // e.g. /game/21367
+    `${DATA}/games/${encodeURIComponent(gameId)}`,        // e.g. /games/21367
+    `${DATA}/games/by-id/${encodeURIComponent(gameId)}`,  // e.g. /games/by-id/21367
   ];
-  let lastErr;
   for (const url of urls) {
-    console.log("[game] fetching players:", url);
     try {
-      const rsp = await fetch(url, { cache: "no-store" });
-      const text = await rsp.text();
-      if (!rsp.ok) {
-        if (rsp.status === 404) continue; // try next shape
-        throw new Error(`Proxy ${rsp.status}: ${text.slice(0, 240)}`);
-      }
-      try { return JSON.parse(text); }
-      catch { throw new Error("Invalid JSON from proxy"); }
+      console.log("[game] fetching game meta:", url);
+      const obj = await fetchJSON(url);
+      // Accept either a single object or an array with one element
+      const g = Array.isArray(obj) ? obj[0] : obj;
+      if (!g) continue;
+      const home = g.HomeTeam || g.home || g.homeTeam;
+      const away = g.AwayTeam || g.away || g.awayTeam;
+      const dt   = g.DateTime || g.game_time || g.start_time || null;
+      if (home && away) return { home, away, when: dt ? new Date(dt).toLocaleString() : "TBD" };
     } catch (e) {
-      lastErr = e;
+      // try next shape
     }
   }
-  throw lastErr || new Error("Players endpoint not found on proxy.");
+  throw new Error("Could not resolve game meta on proxy (need HomeTeam/AwayTeam).");
+}
+
+// Get active players for a team abbr (tries common shapes)
+async function fetchPlayersByTeam(teamAbbr) {
+  const urls = [
+    `${DATA}/players?team=${encodeURIComponent(teamAbbr)}`,   // /players?team=LAL
+    `${DATA}/players/team/${encodeURIComponent(teamAbbr)}`,   // /players/team/LAL
+    `${DATA}/players/${encodeURIComponent(teamAbbr)}`,        // /players/LAL
+  ];
+  for (const url of urls) {
+    try {
+      console.log("[game] fetching players by team:", url);
+      const arr = await fetchJSON(url);
+      if (Array.isArray(arr)) return arr;
+    } catch (e) {
+      // try next
+    }
+  }
+  throw new Error(`No players endpoint found for team ${teamAbbr}.`);
+}
+
+// Main: given external numeric game id, return combined home+away active players
+async function fetchPlayersForGame(gameId) {
+  // First, resolve which teams are playing
+  const meta = await fetchGameMetaById(gameId);
+  loadGameHeaderFromTeams(meta.home, meta.away, meta.when);
+
+  // Fetch rosters for both teams
+  const [homePlayers, awayPlayers] = await Promise.all([
+    fetchPlayersByTeam(meta.home),
+    fetchPlayersByTeam(meta.away),
+  ]);
+
+  // Merge and de-duplicate by PlayerID
+  const map = new Map();
+  [...homePlayers, ...awayPlayers].forEach(p => {
+    const key = p.PlayerID ?? p.playerId ?? p.id;
+    if (!map.has(key)) map.set(key, p);
+  });
+  return [...map.values()];
 }
 
 // ===== BOOT =====
 async function boot() {
   setupTabs();
 
-  // Support old (?id=) and new (?gameId=)
+  // Expect numeric external game id in ?id= (fallback to ?gameId=)
   const gid = getQueryParam("id") || getQueryParam("gameId");
   if (!gid) {
     $("#player-lines").textContent = "No game selected. Open via games list.";
     return;
   }
-  window.__GAME_ID__ = gid; // may be numeric (external) or UUID
+  window.__GAME_ID__ = gid; // numeric external id (or uuid if you ever pass one)
 
   const statusEl = $("#page-status");
   const container = $("#player-lines");
@@ -264,12 +306,9 @@ async function boot() {
   if (statusEl) statusEl.textContent = "Loading players…";
 
   try {
-    const players = await fetchPlayersFromProxy(gid);
-    loadGameHeaderFromPlayers(players);
+    const players = await fetchPlayersForGame(gid);
     renderPlayerLines(players);
 
-    // If your flow is per-player button saves instead of the form submit,
-    // you can wire click handlers here. Otherwise, keep the form submit.
     const form = $("#pick-form");
     if (form) form.addEventListener("submit", submitPicks);
 
