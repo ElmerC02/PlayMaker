@@ -4,8 +4,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
 
   // Use today's date (YYYY-MM-DD). Change if you want to test a specific day.
-  const date = new Date().toISOString().slice(0, 10);
-  // const date = "2024-12-25"; // <- optional fixed test date (YYYY-MM-DD)
+  // const date = new Date().toISOString().slice(0, 10);
+  const date = "2024-12-25"; // <- optional fixed test date (YYYY-MM-DD)
 
   try {
     // Your proxy route must expose /games/:date and return SportsDataIO-style objects
