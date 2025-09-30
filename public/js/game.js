@@ -1,4 +1,4 @@
-// js/game.js — players from proxy by GAME, picks to DB
+// js/game.js — players from proxy by GAME (via date+GameID), picks to DB
 
 // ===== BASES =====
 const DATA = (typeof window !== "undefined" && window.API_BASE_DATA)
@@ -12,13 +12,19 @@ const DB = (typeof window !== "undefined" && window.API_BASE_DB)
 // ===== UTIL =====
 const $  = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const getQueryParam = (name) => {
-  const v = new URLSearchParams(location.search).get(name);
+const getQP = (k) => {
+  const v = new URLSearchParams(location.search).get(k);
   return v && v.trim() ? v.trim() : null;
 };
 const isUUID = (s) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s));
 const isInt = (s) => /^\d+$/.test(String(s));
+
+const ymd = (d) => new Date(d).toISOString().slice(0, 10);
+const today = ymd(new Date());
+const plusDays = (n) => {
+  const d = new Date(); d.setDate(d.getDate() + n); return ymd(d);
+};
 
 // ===== TABS (if present) =====
 function setupTabs() {
@@ -41,14 +47,14 @@ function setupTabs() {
 }
 
 // ===== HEADER (optional pretties) =====
-function loadGameHeaderFromTeams(homeAbbr, awayAbbr, whenText = "TBD") {
+function loadHeader(home, away, whenText = "TBD") {
   const title = $("#game-title");
   const subtitle = $(".page-header .subtitle") || $(".subtitle");
-  if (title) title.textContent = `${awayAbbr || "Away"} @ ${homeAbbr || "Home"}`;
+  if (title) title.textContent = `${away || "Away"} @ ${home || "Home"}`;
   if (subtitle) subtitle.textContent = `Tipoff: ${whenText} • Status: Scheduled`;
   const teams = $$(".scoreboard .team");
-  if (teams[0]) teams[0].querySelector("strong").textContent = homeAbbr || "Home Team";
-  if (teams[1]) teams[1].querySelector("strong").textContent = awayAbbr || "Away Team";
+  if (teams[0]) teams[0].querySelector("strong").textContent = home || "Home Team";
+  if (teams[1]) teams[1].querySelector("strong").textContent = away || "Away Team";
 }
 
 // ===== RENDER =====
@@ -62,7 +68,6 @@ function renderPlayerLines(players) {
   const frag = document.createDocumentFragment();
 
   players.forEach((p) => {
-    // Prefer external numeric id from SportsDataIO
     const extId = p.PlayerID ?? p.playerId ?? p.id ?? p.player_id;
     const playerExt = Number(extId);
     const playerUUID = isUUID(extId) ? String(extId)
@@ -75,8 +80,7 @@ function renderPlayerLines(players) {
     const team  = p.Team ?? p.team ?? p.TeamAbbr ?? p.team_abbrev ?? "";
     const pos   = p.Position ?? p.position ?? "";
 
-    // TODO: replace with real market line from your lines endpoint
-    const defaultLine = 22.5;
+    const defaultLine = 22.5; // TODO: wire to your lines endpoint
 
     const key = playerUUID || playerExt; // stable key for inputs
     const fs = document.createElement("fieldset");
@@ -166,7 +170,6 @@ async function submitPicks(e) {
     const key = (playerUUID || playerExt || "unknown");
     const err = $(`#err-${key}`);
 
-    // validate
     if (!market || !Number.isFinite(line) || !ou || (!playerUUID && !Number.isFinite(playerExt))) {
       if (err) {
         err.textContent = !ou
@@ -178,7 +181,6 @@ async function submitPicks(e) {
     }
     if (err) err.hidden = true;
 
-    // Include both internal (uuid) and external (numeric) ids when available
     outgoing.push({
       user_id: user.id,
       game_id: gameUUID || null,
@@ -220,35 +222,25 @@ async function fetchJSON(url) {
   const rsp = await fetch(url, { cache: "no-store" });
   const txt = await rsp.text();
   if (!rsp.ok) throw new Error(`${rsp.status}: ${txt.slice(0, 240)}`);
-  try { return JSON.parse(txt); } catch { throw new Error("Invalid JSON from proxy"); }
+  try { return JSON.parse(txt); } catch { throw new Error("Invalid JSON"); }
 }
 
-// Get game meta → { HomeTeam, AwayTeam, DateTime } (tries common shapes)
-async function fetchGameMetaById(gameId) {
-  const urls = [
-    `${DATA}/game/${encodeURIComponent(gameId)}`,         // e.g. /game/21367
-    `${DATA}/games/${encodeURIComponent(gameId)}`,        // e.g. /games/21367
-    `${DATA}/games/by-id/${encodeURIComponent(gameId)}`,  // e.g. /games/by-id/21367
-  ];
-  for (const url of urls) {
-    try {
-      console.log("[game] fetching game meta:", url);
-      const obj = await fetchJSON(url);
-      // Accept either a single object or an array with one element
-      const g = Array.isArray(obj) ? obj[0] : obj;
-      if (!g) continue;
-      const home = g.HomeTeam || g.home || g.homeTeam;
-      const away = g.AwayTeam || g.away || g.awayTeam;
-      const dt   = g.DateTime || g.game_time || g.start_time || null;
-      if (home && away) return { home, away, when: dt ? new Date(dt).toLocaleString() : "TBD" };
-    } catch (e) {
-      // try next shape
-    }
-  }
-  throw new Error("Could not resolve game meta on proxy (need HomeTeam/AwayTeam).");
+// Find the game (HomeTeam/AwayTeam) by date + GameID using your working list route
+async function resolveGameViaDateAndId(gameId, dateCand) {
+  const url = `${DATA}/games/${encodeURIComponent(dateCand)}`;
+  console.log("[game] fetching games list:", url);
+  const list = await fetchJSON(url);
+  if (!Array.isArray(list)) throw new Error("Unexpected games list shape");
+  const match = list.find(g => String(g.GameID) === String(gameId));
+  if (!match) return null;
+  const home = match.HomeTeam || match.home || match.homeTeam;
+  const away = match.AwayTeam || match.away || match.awayTeam;
+  const when = match.DateTime ? new Date(match.DateTime).toLocaleString() : dateCand;
+  if (!home || !away) return null;
+  return { home, away, when };
 }
 
-// Get active players for a team abbr (tries common shapes)
+// Get active players for a team abbr (tries a few common shapes)
 async function fetchPlayersByTeam(teamAbbr) {
   const urls = [
     `${DATA}/players?team=${encodeURIComponent(teamAbbr)}`,   // /players?team=LAL
@@ -260,45 +252,68 @@ async function fetchPlayersByTeam(teamAbbr) {
       console.log("[game] fetching players by team:", url);
       const arr = await fetchJSON(url);
       if (Array.isArray(arr)) return arr;
-    } catch (e) {
-      // try next
-    }
+    } catch {}
   }
   throw new Error(`No players endpoint found for team ${teamAbbr}.`);
 }
 
-// Main: given external numeric game id, return combined home+away active players
-async function fetchPlayersForGame(gameId) {
-  // First, resolve which teams are playing
-  const meta = await fetchGameMetaById(gameId);
-  loadGameHeaderFromTeams(meta.home, meta.away, meta.when);
+// Try direct players-by-game first; if not, resolve teams and fetch rosters
+async function fetchPlayersForGame(gameId, dateParam) {
+  // 1) If proxy supports players-by-game, use it
+  const byGameUrls = [
+    `${DATA}/players?gameId=${encodeURIComponent(gameId)}`,
+    `${DATA}/players/${encodeURIComponent(gameId)}`
+  ];
+  for (const url of byGameUrls) {
+    try {
+      console.log("[game] fetching players by game:", url);
+      const arr = await fetchJSON(url);
+      if (Array.isArray(arr) && arr.length) return { players: arr, meta: null };
+    } catch {}
+  }
 
-  // Fetch rosters for both teams
+  // 2) Fallback: resolve Home/Away via list by date, then fetch rosters
+  const dateCandidates = Array.from(
+    new Set([dateParam, today, plusDays(1), plusDays(-1)].filter(Boolean))
+  );
+
+  let meta = null;
+  for (const d of dateCandidates) {
+    try {
+      const m = await resolveGameViaDateAndId(gameId, d);
+      if (m) { meta = m; break; }
+    } catch {}
+  }
+  if (!meta) throw new Error("Could not resolve game (need HomeTeam/AwayTeam).");
+
+  loadHeader(meta.home, meta.away, meta.when);
+
   const [homePlayers, awayPlayers] = await Promise.all([
     fetchPlayersByTeam(meta.home),
     fetchPlayersByTeam(meta.away),
   ]);
 
-  // Merge and de-duplicate by PlayerID
+  // Merge & de-dupe by PlayerID
   const map = new Map();
   [...homePlayers, ...awayPlayers].forEach(p => {
     const key = p.PlayerID ?? p.playerId ?? p.id;
     if (!map.has(key)) map.set(key, p);
   });
-  return [...map.values()];
+  return { players: [...map.values()], meta };
 }
 
 // ===== BOOT =====
 async function boot() {
   setupTabs();
 
-  // Expect numeric external game id in ?id= (fallback to ?gameId=)
-  const gid = getQueryParam("id") || getQueryParam("gameId");
+  // Expect numeric external game id in ?id= (fallback to ?gameId=); optional ?date=YYYY-MM-DD
+  const gid = getQP("id") || getQP("gameId");
+  const dateParam = getQP("date"); // recommended to pass from index links
   if (!gid) {
     $("#player-lines").textContent = "No game selected. Open via games list.";
     return;
   }
-  window.__GAME_ID__ = gid; // numeric external id (or uuid if you ever pass one)
+  window.__GAME_ID__ = gid;
 
   const statusEl = $("#page-status");
   const container = $("#player-lines");
@@ -306,7 +321,8 @@ async function boot() {
   if (statusEl) statusEl.textContent = "Loading players…";
 
   try {
-    const players = await fetchPlayersForGame(gid);
+    const { players, meta } = await fetchPlayersForGame(gid, dateParam);
+    if (meta) loadHeader(meta.home, meta.away, meta.when);
     renderPlayerLines(players);
 
     const form = $("#pick-form");

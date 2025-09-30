@@ -51,7 +51,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         <div class="slate-actions">
           <!-- Pass NUMERIC id to the detail page -->
-          <a href="game.html?id=${encodeURIComponent(gameId)}" class="btn slate-primary">Make Picks</a>
+          // you already have date in scope there
+          <a href="game.html?id=${encodeURIComponent(game.GameID)}&date=${encodeURIComponent(date)}" class="btn slate-primary">Make Picks</a>
         </div>
       `;
 
