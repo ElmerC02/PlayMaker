@@ -1,7 +1,19 @@
 // ===== CONFIG =====
-const API = "";       // SportsDataIO proxy
-const APP_API = "http://23.22.82.68:5175/api";   // Database server
-const USER_ID = 1; // TODO: replace when auth is wired
+// SportsDataIO proxy — leave blank to use relative calls like /boxscore/:id from the proxy app host.
+const API = "";
+
+// Database API base (App Service). Keeping the same endpoint path shape: `${APP_API}/picks`
+const APP_API = "https://api.eocyber.net/api";
+
+// Logged-in user (prefer pm_user set by your login flow; fallback to legacy user_id)
+function getUserId() {
+  try {
+    const u = JSON.parse(localStorage.getItem("pm_user") || "null");
+    if (u && u.id) return u.id;
+  } catch {}
+  const id = localStorage.getItem("user_id");
+  return id || null;
+}
 
 // ===== UTIL =====
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -17,6 +29,7 @@ function getQueryParam(name) {
 function setupTabs() {
   const tabs = $$(".tabs [role=tab]");
   const panels = $$("[role=tabpanel]");
+  if (!tabs.length || !panels.length) return;
   tabs.forEach((tab) => {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
@@ -70,9 +83,7 @@ function renderPlayerLines(players) {
     const underId = `under-${p.player_id}`;
 
     fs.innerHTML = `
-      <legend>${p.name} <span class="muted">(${p.team}${
-      p.position ? " · " + p.position : ""
-    })</span></legend>
+      <legend>${p.name} <span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span></legend>
 
       <div class="field-row">
         <label for="${statId}">Stat</label>
@@ -106,6 +117,14 @@ function renderPlayerLines(players) {
 // ===== SUBMIT HANDLER =====
 async function submitPicks(e) {
   e.preventDefault();
+
+  const userId = getUserId();
+  if (!userId) {
+    alert("Please log in first.");
+    location.href = "login.html";
+    return;
+  }
+
   const root = $("#player-lines");
   const fieldsets = $$(".field", root);
   if (!fieldsets.length) return;
@@ -120,24 +139,26 @@ async function submitPicks(e) {
     const line = Number(lineInp?.value);
 
     const err = $(`#err-${playerId}`);
-    if (!ou && !isNaN(line)) {
+    if ((!ou || !Number.isFinite(line)) || !playerId) {
       if (err) {
-        err.textContent = "Please choose Over or Under.";
+        err.textContent = !ou
+          ? "Please choose Over or Under."
+          : "Please enter a numeric line.";
         err.hidden = false;
       }
       return;
     }
-    if (ou && Number.isFinite(line) && playerId) {
-      if (err) err.hidden = true;
-      toSend.push({
-        user_id: USER_ID,
-        game_id: window.__GAME_ID__,
-        player_id: playerId,
-        stat_type: statSel.value,
-        line,
-        over_under: ou,
-      });
-    }
+    if (err) err.hidden = true;
+
+    // Keep the SAME payload keys your server expects (no API shape changes)
+    toSend.push({
+      user_id: userId,
+      game_id: window.__GAME_ID__,   // numeric external game id, as before
+      player_id: playerId,           // numeric external player id, as before
+      stat_type: statSel.value,      // SAME key as before
+      line,                          // SAME key as before
+      over_under: ou,                // SAME key as before
+    });
   });
 
   if (!toSend.length) {
@@ -146,26 +167,32 @@ async function submitPicks(e) {
   }
 
   for (const body of toSend) {
-    console.log("Submitting pick:", body); // 👈 log what’s being sent
+    console.log("Submitting pick:", body);
     try {
-      const r = await fetch(`${APP_API}/picks`, {  // ✅ corrected endpoint
+      const r = await fetch(`${APP_API}/picks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
 
-      const data = await r.json();
+      let data = null;
+      try { data = await r.json(); } catch {}
+
       console.log("Server response:", data);
 
       if (!r.ok) {
-        console.error("Failed to save pick:", data);
+        console.error("Failed to save pick:", r.status, data);
+        alert(data?.error || `Failed to save pick (HTTP ${r.status}).`);
+        return; // stop at first failure
       }
     } catch (e) {
       console.error("Failed to save pick:", e);
+      alert("Network error while saving pick.");
+      return;
     }
   }
 
-  alert("Your picks were saved!");
+  alert("✅ Your picks were saved!");
   if (confirm("View your picks now?")) location.href = "picks.html";
 }
 
@@ -180,7 +207,9 @@ async function boot() {
   }
 
   try {
-    const res = await fetch(`${API}/boxscore/${gameId}`);
+    // Keep the SAME proxy call you had before
+    const res = await fetch(`${API}/boxscore/${gameId}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const boxScore = await res.json();
 
     if (!boxScore || !boxScore.Game) {
@@ -188,7 +217,7 @@ async function boot() {
       return;
     }
 
-    window.__GAME_ID__ = gameId;
+    window.__GAME_ID__ = gameId; // external numeric id (unchanged)
 
     const gameMeta = {
       home: boxScore.Game.HomeTeam,
@@ -214,5 +243,4 @@ async function boot() {
   }
 }
 
-// start
 document.addEventListener("DOMContentLoaded", boot);
