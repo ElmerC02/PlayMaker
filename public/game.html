@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PlayMaker | Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PlayMaker | Games</title>
   <link rel="stylesheet" href="styles.css" />
+  <!-- Define API base for all pages -->
   <script src="/js/config.js"></script>
+  <!-- Your global site scripts (optional) -->
   <script src="js/main.js" defer></script>
-  <script src="js/game.js" defer></script>
+  <!-- Schedule/list logic: fetches /api/games and builds links to game.html?gameId=... -->
+  <script src="js/games.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,7 +19,7 @@
     <h1>PlayMaker</h1>
     <nav aria-label="Primary">
       <ul>
-        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="games.html" aria-current="page">Games</a></li>
         <li><a href="picks.html">Picks</a></li>
         <li><a href="locker.html">Locker</a></li>
         <li class="profile-menu">
@@ -28,26 +31,12 @@
 
   <main id="main" class="container">
     <header class="page-header">
-      <h2 id="game-title">Game</h2>
-      <p class="subtitle">Tipoff: TBD • Status: Scheduled</p>
-      <p id="page-status" class="muted" role="status" aria-live="polite"></p>
+      <h2>Games</h2>
+      <p class="muted" id="page-status" aria-live="polite">Loading…</p>
     </header>
 
-    <section id="tab-overview" role="tabpanel" tabindex="0">
-      <h3>Overview</h3>
-      <div class="scoreboard">
-        <div class="team"><strong id="home-name">Home Team</strong><div class="score" id="home-score">—</div></div>
-        <div class="team"><strong id="away-name">Away Team</strong><div class="score" id="away-score">—</div></div>
-      </div>
-
-      <h4>Make Your Picks</h4>
-      <form id="pick-form" novalidate>
-        <div id="player-lines" class="cards" aria-busy="true">Loading players…</div>
-        <div class="actions" style="margin-top:12px">
-          <button type="submit" class="btn">Submit Picks</button>
-        </div>
-      </form>
-    </section>
+    <!-- This is where js/games.js will inject the slate cards -->
+    <section id="games">Loading…</section>
   </main>
 
   <footer>
