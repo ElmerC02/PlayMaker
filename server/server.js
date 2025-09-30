@@ -6,22 +6,27 @@ const bcrypt = require("bcryptjs");
 
 const app = express();
 
-/* ================ CORS (tight) ================ */
+/* ================ CORS (fixed) ================ */
 const ALLOWED_ORIGINS = new Set([
   "https://proxy.eocyber.net",
   "https://api.eocyber.net",
 ]);
+
 app.use(
   cors({
     origin(origin, cb) {
-      if (!origin) return cb(null, true); // allow curl/Postman
-      return cb(ALLOWED_ORIGINS.has(origin) ? null : new Error("Not allowed by CORS"));
+      // Allow server-to-server (no Origin) and allowed browser origins
+      if (!origin) return cb(null, true);
+      if (ALLOWED_ORIGINS.has(origin)) return cb(null, true);
+      return cb(new Error("CORS: origin not allowed"), false);
     },
-    credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: false, // set true only if you use cookies/HTTP auth
   })
 );
+
+// Preflight (let cors handle headers)
 app.options("*", cors());
 
 // Parse JSON + forms
