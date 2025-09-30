@@ -102,11 +102,11 @@ app.get("/api/players", async (req, res) => {
       FROM players p
       JOIN teams t ON t.id = p.team_id
       WHERE p.team_id IN (
-        SELECT home_team_id FROM games WHERE id = $1
+        SELECT home_team_id FROM games WHERE id = $1::uuid
         UNION
-        SELECT away_team_id FROM games WHERE id = $1
+        SELECT away_team_id FROM games WHERE id = $1::uuid
       )
-      ORDER BY t.abbreviation, name
+      ORDER BY t.abbreviation, p.last_name, p.first_name
       `,
       [gameId]
     );
@@ -115,6 +115,7 @@ app.get("/api/players", async (req, res) => {
     res.status(500).json({ error: e.message });
   }
 });
+
 
 /* ================= PICKS ================= */
 // POST /api/picks { user_id, game_id, player_id, market, value, direction }
