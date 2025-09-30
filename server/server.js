@@ -138,35 +138,149 @@ app.get("/api/players", async (req, res) => {
   }
 });
 
-
-
 /* ================= PICKS ================= */
-// POST /api/picks { user_id, game_id, player_id, market, value, direction }
-app.post("/api/picks", async (req, res) => {
-  const { user_id, game_id, player_id, market, value, direction } = req.body || {};
-  if (!user_id || !game_id || !player_id || !market || !direction) {
-    return res.status(400).json({ error: "Missing required fields" });
+// helper to detect UUIDs
+const looksUUID = (s) =>
+  typeof s === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
+
+// Resolve a game/player UUID from possible inputs (UUID or external numeric id)
+async function resolveIds({ game_id, player_id, game_external_id, player_external_id }) {
+  let gameUUID = null;
+  let playerUUID = null;
+
+  // Game: if looks like UUID, use it; else if numeric/parsable, resolve via external_id
+  if (looksUUID(game_id)) {
+    gameUUID = game_id;
+  } else if (Number.isFinite(Number(game_external_id ?? game_id))) {
+    const { rows } = await pool.query(
+      "SELECT id FROM games WHERE external_id = $1::bigint LIMIT 1",
+      [Number(game_external_id ?? game_id)]
+    );
+    if (rows.length) gameUUID = rows[0].id;
   }
-  const n = Number(value);
-  if (!Number.isFinite(n)) return res.status(400).json({ error: "Invalid value (number required)" });
-  if (!["over", "under"].includes(String(direction).toLowerCase())) {
-    return res.status(400).json({ error: "direction must be 'over' or 'under'" });
+
+  // Player: if looks like UUID, use it; else if numeric/parsable, resolve via external_id
+  if (looksUUID(player_id)) {
+    playerUUID = player_id;
+  } else if (Number.isFinite(Number(player_external_id ?? player_id))) {
+    const { rows } = await pool.query(
+      "SELECT id FROM players WHERE external_id = $1::bigint LIMIT 1",
+      [Number(player_external_id ?? player_id)]
+    );
+    if (rows.length) playerUUID = rows[0].id;
+  }
+
+  return { gameUUID, playerUUID };
+}
+
+// POST /api/picks
+// Accepts either:
+//   - internal UUIDs: { game_id, player_id }
+//   - or external numerics: { game_external_id, player_external_id }  (also tolerates game_id/player_id numeric)
+// Also tolerates both payload shapes for pick fields:
+//   - { stat_type, over_under, line }  OR  { market, direction, value }
+// Line is optional (nullable).
+app.post("/api/picks", async (req, res) => {
+  const {
+    user_id,
+
+    // ids (may be UUIDs or numerics depending on caller)
+    game_id,
+    player_id,
+    game_external_id,
+    player_external_id,
+
+    // old shape
+    stat_type,
+    over_under,
+    line,
+
+    // new shape
+    market,
+    direction,
+    value,
+
+    // optional denormalized
+    player_name,
+    team_abbrev,
+  } = req.body || {};
+
+  // Normalize pick fields
+  const stat = stat_type || market;
+  const dir  = String(over_under || direction || "").toLowerCase();
+
+  // Make "line" optional; use numeric if provided under either name
+  const numFrom = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  const lineNum = numFrom(line) ?? numFrom(value);
+
+  if (!user_id) {
+    return res.status(400).json({ error: "Missing required fields: user_id" });
+  }
+  if (!stat) {
+    return res.status(400).json({ error: "Missing required fields: stat_type/market" });
+  }
+  if (!["over", "under"].includes(dir)) {
+    return res.status(400).json({ error: "direction/over_under must be 'over' or 'under'" });
+  }
+
+  // Resolve game/player UUIDs from whatever was sent
+  let gameUUID, playerUUID;
+  try {
+    ({ gameUUID, playerUUID } = await resolveIds({
+      game_id,
+      player_id,
+      game_external_id,
+      player_external_id,
+    }));
+  } catch (e) {
+    return res.status(500).json({ error: "Failed to resolve ids" });
+  }
+
+  if (!gameUUID || !playerUUID) {
+    return res.status(400).json({
+      error:
+        "Could not resolve game_id/player_id. Ensure the game and player exist in DB (match external_id).",
+    });
   }
 
   try {
+    // Insert using your existing columns. We store both shapes for compatibility if columns exist.
+    // Adjust the column list to match your current table (these columns were present in your version).
     const { rows } = await pool.query(
       `
-      INSERT INTO picks (user_id, game_id, player_id, market, value, direction)
-      VALUES ($1,$2,$3,$4,$5,$6)
+      INSERT INTO picks (
+        user_id,
+        game_id, player_id,
+        market, value, direction,
+        stat_type, over_under, line,
+        player_name, team_abbrev
+      )
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
       RETURNING id
       `,
-      [user_id, game_id, player_id, market, n, direction.toLowerCase()]
+      [
+        user_id,
+        gameUUID,
+        playerUUID,
+        stat,                          // market
+        lineNum,                       // value (nullable)
+        dir,                           // direction
+        stat,                          // stat_type (compat)
+        dir,                           // over_under (compat)
+        lineNum,                       // line (compat, nullable)
+        player_name || null,
+        team_abbrev || null,
+      ]
     );
+
     res.status(201).json({ ok: true, pick_id: rows[0].id });
   } catch (e) {
     if (e.code === "23505") {
-      // likely unique(user_id, game_id, market)
-      return res.status(409).json({ error: "Pick already exists for this market" });
+      return res.status(409).json({ error: "Pick already exists for this selection" });
     }
     res.status(500).json({ error: e.message });
   }
