@@ -28,6 +28,10 @@
     .skip-link:focus { position:static; width:auto; height:auto; }
     footer { border-top:1px solid #eee; padding:1rem; margin-top:2rem; color:#666; font-size:.9rem; }
   </style>
+
+  <!-- Load API base FIRST -->
+  <script src="/js/config.js"></script>
+  <!-- (Optional) your global JS -->
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -76,122 +80,94 @@
   </footer>
 
   <!-- Page script -->
-  <script src="/js/config.js"></script>
   <script>
   (function () {
-    // Use your API host from config.js (https://api.eocyber.net); fall back to relative /api
-    const API_BASE = window.API_BASE || "/api";
+    const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "https://api.eocyber.net";
 
     const root = document.getElementById("picks-root");
     const statusEl = document.getElementById("status");
     const refreshBtn = document.getElementById("refresh-btn");
 
-    function fmtDate(iso) {
-      if (!iso) return "";
-      const d = new Date(iso + "T00:00:00");
-      return isNaN(d) ? iso : d.toLocaleDateString();
-    }
+    // Back-compat: migrate legacy storage if present
+    (function migrateLegacyStorage(){
+      const legacyId = localStorage.getItem("user_id");
+      const legacyName = localStorage.getItem("username");
+      if (legacyId && !localStorage.getItem("pm_user")) {
+        localStorage.setItem("pm_user", JSON.stringify({ id: legacyId, display_name: legacyName || "User" }));
+      }
+    })();
 
-    // Accept either ISO timestamps (Postgres) or epoch seconds (legacy)
+    function out(html) { root.innerHTML = html; }
     function fmtTs(v) {
       if (!v) return "";
-      const asNum = Number(v);
-      const d = Number.isFinite(asNum) ? new Date(asNum * 1000) : new Date(v);
+      const d = new Date(v);
       return isNaN(d) ? String(v) : d.toLocaleString();
     }
 
-    function groupBy(arr, key) {
-      return arr.reduce((m, it) => ((m[it[key]] ??= []).push(it), m), {});
-    }
-
     function renderEmpty() {
-      root.innerHTML = `
+      out(`
         <div class="empty">
           <p>You don’t have any picks yet.</p>
           <p><a href="index.html">Make your first pick →</a></p>
-        </div>`;
+        </div>
+      `);
     }
 
-    function renderError(msg) {
-      root.innerHTML = `<p class="error">⚠️ ${msg}</p>`;
+    function renderList(picks) {
+      out(picks.map(p => {
+        const when = fmtTs(p.created_at);
+        const name = p.player_full_name || "—";
+        return `
+          <div class="card">
+            <h3>${p.market.toUpperCase()} • ${String(p.direction).toUpperCase()} ${p.value}</h3>
+            <p>${name}</p>
+            <p class="muted">Game: ${String(p.game_id).slice(0,8)} • ${when}</p>
+          </div>
+        `;
+      }).join(""));
     }
 
-    function renderGroups(rows) {
-      // Prefer game_date; otherwise bucket by created_at (YYYY-MM-DD)
-      const keyed = rows.map(r => ({
-        ...r,
-        __day: r.game_date || (r.created_at ? String(r.created_at).slice(0, 10) : "Unknown")
-      }));
-      const byDate = groupBy(keyed, "__day");
-
-      root.innerHTML = "";
-      Object.keys(byDate).sort().forEach(date => {
-        const items = byDate[date];
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <h3>${fmtDate(date)} <span class="badge">${items.length} pick${items.length>1?"s":""}</span></h3>
-          <div class="table-wrap">
-            <table class="table" aria-label="Picks on ${fmtDate(date)}">
-              <thead>
-                <tr>
-                  <th>Player</th><th>Team</th><th>Stat</th><th>Line</th><th>Over/Under</th><th>Created</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${items.map(r => `
-                  <tr>
-                    <td>${r.player ?? ""}</td>
-                    <td>${r.team ?? ""}</td>
-                    <td>${r.stat_type ?? ""}</td>
-                    <td>${r.line ?? ""}</td>
-                    <td>${(r.over_under || "").toString().toUpperCase()}</td>
-                    <td>${fmtTs(r.created_at)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>`;
-        root.appendChild(card);
-      });
-    }
-
-    async function loadPicks() {
-      const userId = localStorage.getItem("user_id");
-      if (!userId) {
-        renderError("⚠️ You must be logged in to see your picks.");
+    async function load() {
+      const user = JSON.parse(localStorage.getItem("pm_user") || "null");
+      if (!user?.id) {
+        out('<p class="error">⚠️ You must be logged in to see your picks. <a href="login.html">Log in</a>.</p>');
         statusEl.textContent = "Not logged in";
-        root.removeAttribute("aria-busy");
         return;
       }
 
       root.setAttribute("aria-busy", "true");
       statusEl.textContent = "Loading…";
       try {
-        // Call your Postgres API host
-        const res = await fetch(`${API_BASE}/api/picks/${userId}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-
-        if (!Array.isArray(rows) || rows.length === 0) renderEmpty();
-        else renderGroups(rows);
-
+        const rsp = await fetch(`${API}/api/picks/${user.id}`, { cache: "no-store" });
+        if (!rsp.ok) throw new Error(`HTTP ${rsp.status}`);
+        const picks = await rsp.json();
+        if (!Array.isArray(picks) || picks.length === 0) renderEmpty();
+        else renderList(picks);
         statusEl.textContent = "Up to date";
-      } catch (err) {
-        console.error("loadPicks error:", err);
-        renderError("Could not load your picks. Is the server running?");
+      } catch (e) {
+        console.error("load picks:", e);
+        out('<p class="error">Failed to load picks.</p>');
         statusEl.textContent = "Error";
       } finally {
         root.removeAttribute("aria-busy");
       }
     }
 
-    refreshBtn.addEventListener("click", loadPicks);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") loadPicks();
-    });
+    // Refresh & visibility re-load
+    refreshBtn.addEventListener("click", load);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
 
-    loadPicks();
+    // Optional: Sign out button in menu
+    const logoutBtn = document.getElementById("logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("pm_user");
+        localStorage.removeItem("pm_token");
+        location.href = "login.html";
+      });
+    }
+
+    load();
   })();
   </script>
 </body>
