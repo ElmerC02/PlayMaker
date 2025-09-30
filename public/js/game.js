@@ -115,6 +115,10 @@ function renderPlayerLines(players) {
 }
 
 // ===== SUBMIT HANDLER =====
+function isUUID(s){
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s||""));
+}
+
 async function submitPicks(e) {
   e.preventDefault();
 
@@ -134,49 +138,44 @@ async function submitPicks(e) {
     const statSel = fs.querySelector("select[id^=stat-]");
     const lineInp = fs.querySelector("input[id^=line-]");
     const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
+    if (!ouRadio) continue; // only save the ones the user picked
 
-    // Only include players you actually picked (OU chosen)
-    if (!ouRadio) continue;
+    // external ids (numbers from SportsDataIO)
+    const gameExternal = window.__GAME_ID__;
+    const playerExternal = Number(statSel?.dataset.playerId || 0);
 
-    const playerId = Number(statSel?.dataset.playerId || 0);
-    const market   = statSel?.value || "points";
-
-    // Line can be blank; if present, accept comma or dot
+    // optional line (accept comma)
     const raw = (lineInp?.value ?? "").trim();
     const parsed = raw ? parseFloat(raw.replace(',', '.')) : null;
     const hasNumericLine = Number.isFinite(parsed);
 
-    if (!playerId) continue;
+    const dir = String(ouRadio.value).toLowerCase();
+    const market = statSel?.value || "points";
 
-    const dir = ouRadio.value.toLowerCase();
-
-    // Build a body that includes BOTH naming styles so either server version accepts it
+    // Build body:
     const body = {
       user_id: userId,
+      // always include external numeric ids
+      game_external_id: Number(gameExternal),
+      player_external_id: Number(playerExternal),
 
-      // External numeric ids you have from SportsDataIO
-      game_id: window.__GAME_ID__,          // legacy external numeric (keep for your rolled-back setup)
-      player_id: playerId,
+      // include internal UUIDs *only if* they look like UUIDs
+      ...(isUUID(gameExternal) ? { game_id: gameExternal } : {}),
+      ...(isUUID(playerExternal) ? { player_id: playerExternal } : {}),
 
-      // “Old” payload (your rolled-back frontend)
+      // support both naming styles to satisfy either server version
       stat_type: market,
       over_under: dir,
-      ...(hasNumericLine ? { line: parsed } : {}),
-
-      // “New” payload (if server expects this)
       market,
       direction: dir,
-      ...(hasNumericLine ? { value: parsed } : {}),
-
-      // Optional denormalized (harmless if server ignores)
-      // player_name: ..., team_abbrev: ...
+      ...(hasNumericLine ? { line: parsed, value: parsed } : {}),
     };
 
     outgoing.push(body);
   }
 
   if (!outgoing.length) {
-    alert("Pick at least one player by choosing Over or Under, then submit.");
+    alert("Pick at least one player (choose Over or Under), then submit.");
     return;
   }
 
@@ -193,14 +192,9 @@ async function submitPicks(e) {
       });
       const data = await r.json().catch(() => ({}));
 
-      if (r.ok) {
-        saved++;
-      } else if (r.status === 409) {
-        console.warn("Duplicate pick:", data?.error || body);
-      } else {
-        console.error("Failed to save a pick:", r.status, data, body);
-        // keep going to attempt saving others
-      }
+      if (r.ok) saved++;
+      else if (r.status === 409) console.warn("Duplicate pick:", data?.error || body);
+      else console.error("Failed to save a pick:", r.status, data, body);
     }
   } catch (err) {
     console.error("Network error while saving picks:", err);
@@ -214,7 +208,7 @@ async function submitPicks(e) {
     alert(`✅ Saved ${saved} pick${saved > 1 ? "s" : ""}!`);
     if (confirm("View your picks now?")) location.href = "picks.html";
   } else {
-    alert("Nothing was saved. If this persists, your server probably requires internal UUIDs—we can enable external-id support with a 5-line server patch.");
+    alert("Nothing was saved. If this persists, we’ll enable external-id support on the server.");
   }
 }
 // ===== BOOTSTRAP =====
