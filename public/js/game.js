@@ -125,75 +125,87 @@ async function submitPicks(e) {
     return;
   }
 
-  const root = $("#player-lines");
-  const fieldsets = $$(".field", root);
+  const fieldsets = [...document.querySelectorAll("#player-lines .field")];
   if (!fieldsets.length) return;
 
-  const toSend = [];
+  const outgoing = [];
 
-  fieldsets.forEach((fs) => {
-    const statSel = $("select[id^=stat-]", fs);
-    const lineInp = $("input[id^=line-]", fs);
+  for (const fs of fieldsets) {
+    const statSel = fs.querySelector("select[id^=stat-]");
+    const lineInp = fs.querySelector("input[id^=line-]");
+    const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
+
+    // If this player wasn’t selected, skip it silently
+    if (!ouRadio) continue;
+
     const playerId = Number(statSel?.dataset.playerId || 0);
-    const ou = $$("input[type=radio]", fs).find((r) => r.checked)?.value;
     const line = Number(lineInp?.value);
 
-    const err = $(`#err-${playerId}`);
-    if ((!ou || !Number.isFinite(line)) || !playerId) {
+    // If user selected OU but didn’t give a valid line, show error for THIS player and skip
+    const err = fs.querySelector(".error[id^=err-]");
+    if (!playerId || !Number.isFinite(line)) {
       if (err) {
-        err.textContent = !ou
-          ? "Please choose Over or Under."
-          : "Please enter a numeric line.";
+        err.textContent = "Please enter a numeric line for this player.";
         err.hidden = false;
       }
-      return;
+      continue;
+    } else if (err) {
+      err.hidden = true;
     }
-    if (err) err.hidden = true;
 
-    // Keep the SAME payload keys your server expects (no API shape changes)
-    toSend.push({
+    outgoing.push({
       user_id: userId,
-      game_id: window.__GAME_ID__,   // numeric external game id, as before
-      player_id: playerId,           // numeric external player id, as before
-      stat_type: statSel.value,      // SAME key as before
-      line,                          // SAME key as before
-      over_under: ou,                // SAME key as before
+      game_id: window.__GAME_ID__,              // numeric external game id
+      player_id: playerId,                      // numeric external player id
+      stat_type: statSel.value,                 // SAME key as before
+      line,                                     // SAME key as before
+      over_under: ouRadio.value.toLowerCase(),  // SAME key as before
     });
-  });
+  }
 
-  if (!toSend.length) {
-    alert("Select at least one player, choose Over/Under, and enter a line.");
+  if (!outgoing.length) {
+    alert("Pick at least one player (choose Over/Under and enter a line), then submit.");
     return;
   }
 
-  for (const body of toSend) {
-    console.log("Submitting pick:", body);
-    try {
+  // Disable submit during network calls
+  const submitBtn = document.querySelector('#pick-form button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
+
+  let saved = 0;
+  try {
+    for (const body of outgoing) {
       const r = await fetch(`${APP_API}/picks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      const data = await r.json().catch(() => ({}));
 
-      let data = null;
-      try { data = await r.json(); } catch {}
-
-      console.log("Server response:", data);
-
-      if (!r.ok) {
-        console.error("Failed to save pick:", r.status, data);
-        alert(data?.error || `Failed to save pick (HTTP ${r.status}).`);
-        return; // stop at first failure
+      if (r.ok) {
+        saved++;
+      } else if (r.status === 409) {
+        // duplicate pick — not fatal; continue to save others
+        console.warn("Duplicate pick skipped:", data?.error || body);
+      } else {
+        // hard fail this one but continue; you can change this to abort-all if preferred
+        console.error("Failed to save a pick:", r.status, data);
       }
-    } catch (e) {
-      console.error("Failed to save pick:", e);
-      alert("Network error while saving pick.");
-      return;
     }
+  } catch (err) {
+    console.error("Network error while saving picks:", err);
+    alert("Network error while saving picks. Please try again.");
+    return;
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 
-  alert("✅ Your picks were saved!");
-  if (confirm("View your picks now?")) location.href = "picks.html";
+  if (saved > 0) {
+    alert(`✅ Saved ${saved} pick${saved > 1 ? "s" : ""}!`);
+    if (confirm("View your picks now?")) location.href = "picks.html";
+  } else {
+    alert("Nothing was saved. Make sure each chosen player has a numeric line.");
+  }
 }
 
 // ===== BOOTSTRAP =====
