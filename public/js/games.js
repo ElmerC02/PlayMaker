@@ -4,8 +4,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
 
   // pick a date: use today by default (YYYY-MM-DD)
-  const date = new Date().toISOString().slice(0, 10); // e.g., 2025-09-30
-  // const date = "2024-12-25"; // <-- uncomment for a fixed test date
+  // const date = new Date().toISOString().slice(0, 10); // e.g., 2025-09-30
+  const date = "2024-12-25"; // <-- uncomment for a fixed test date
 
   try {
     // New API: /api/games?date=YYYY-MM-DD returns [{ game_id, game_date, start_time, home, away, status }]
