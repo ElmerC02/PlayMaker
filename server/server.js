@@ -6,60 +6,91 @@ const bcrypt = require("bcryptjs");
 
 const app = express();
 
-/* ================= CORS ================= */
+/* ================ CORS (tight) ================ */
+const ALLOWED_ORIGINS = new Set([
+  "https://proxy.eocyber.net",
+  "https://api.eocyber.net",
+]);
 app.use(
   cors({
-    // tighten later to your domains
-    origin: "*",
+    origin(origin, cb) {
+      if (!origin) return cb(null, true); // allow curl/Postman
+      return cb(ALLOWED_ORIGINS.has(origin) ? null : new Error("Not allowed by CORS"));
+    },
+    credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 app.options("*", cors());
+
+// Parse JSON + forms
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 /* ================ POSTGRES ================ */
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL, // e.g. postgres://user:pass@host:5432/playmaker?sslmode=require
-  ssl: { rejectUnauthorized: false }, // required on Azure PG
+  ssl: { rejectUnauthorized: false }, // Azure PG
 });
 
-// optional: simple connection test on boot
+// optional: connection test on boot
 pool
   .query("SELECT 1")
   .then(() => console.log("✅ Connected to Postgres"))
-  .catch((e) => {
-    console.error("❌ Postgres connection failed:", e.message);
-  });
+  .catch((e) => console.error("❌ Postgres connection failed:", e.message));
 
 /* ================ HEALTH ================= */
 app.get("/api/health", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
     res.json({ ok: true });
-  } catch (e) {
+  } catch {
     res.status(500).json({ ok: false, error: "db_unreachable" });
+  }
+});
+
+/* ============== DIAG (TEMP) ============== */
+// Remove this route after verifying DB/table wiring
+app.get("/api/diag/db", async (_req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT
+        current_database() AS db,
+        current_schema()   AS schema,
+        to_regclass('public.users')   AS users_table,
+        to_regclass('public.picks')   AS picks_table,
+        to_regclass('public.games')   AS games_table,
+        to_regclass('public.players') AS players_table,
+        to_regclass('public.teams')   AS teams_table
+    `);
+    res.json(rows[0]);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
 /* ================ GAMES ================== */
 // GET /api/games?date=YYYY-MM-DD
+// Schema: games(id, external_id, home_team_id, away_team_id, game_time, status)
+//         teams(id, name, abbreviation)
 app.get("/api/games", async (req, res) => {
   const date = req.query.date || new Date().toISOString().slice(0, 10);
   try {
     const { rows } = await pool.query(
       `
-      SELECT g.game_id,
-             to_char(g.game_date, 'YYYY-MM-DD') AS game_date,
-             g.start_time,
-             ht.abbrev AS home,
-             at.abbrev AS away,
-             g.status
+      SELECT
+        g.id AS game_id,
+        to_char(g.game_time, 'YYYY-MM-DD') AS game_date,
+        g.game_time AS start_time,
+        ht.abbreviation AS home,
+        at.abbreviation AS away,
+        g.status
       FROM games g
-      JOIN teams ht ON ht.team_id = g.home_team
-      JOIN teams at ON at.team_id = g.away_team
-      WHERE g.game_date = $1::date
-      ORDER BY g.start_time
+      JOIN teams ht ON ht.id = g.home_team_id
+      JOIN teams at ON at.id = g.away_team_id
+      WHERE g.game_time::date = $1::date
+      ORDER BY g.game_time
       `,
       [date]
     );
@@ -70,19 +101,27 @@ app.get("/api/games", async (req, res) => {
 });
 
 /* ================ PLAYERS ================ */
-// GET /api/players?gameId=XYZ
+// GET /api/players?gameId=<UUID of games.id>
 app.get("/api/players", async (req, res) => {
   const gameId = req.query.gameId;
   if (!gameId) return res.status(400).json({ error: "gameId is required" });
   try {
     const { rows } = await pool.query(
       `
-      SELECT p.player_id, p.name, p.position, p.team_id, t.abbrev AS team
+      SELECT
+        p.id AS player_id,
+        (p.first_name || ' ' || p.last_name) AS name,
+        p.position,
+        p.team_id,
+        t.abbreviation AS team
       FROM players p
-      JOIN teams t ON t.team_id = p.team_id
-      JOIN games g ON p.team_id IN (g.home_team, g.away_team)
-      WHERE g.game_id = $1
-      ORDER BY t.abbrev, p.name
+      JOIN teams t ON t.id = p.team_id
+      WHERE p.team_id IN (
+        SELECT home_team_id FROM games WHERE id = $1
+        UNION
+        SELECT away_team_id FROM games WHERE id = $1
+      )
+      ORDER BY t.abbreviation, name
       `,
       [gameId]
     );
@@ -93,26 +132,33 @@ app.get("/api/players", async (req, res) => {
 });
 
 /* ================= PICKS ================= */
-// POST /api/picks { user_id, game_id, player_id, stat_type, line, over_under }
+// POST /api/picks { user_id, game_id, player_id, market, value, direction }
 app.post("/api/picks", async (req, res) => {
-  const { user_id, game_id, player_id, stat_type, line, over_under } = req.body || {};
-  if (!user_id || !game_id || !player_id || !stat_type || !over_under) {
+  const { user_id, game_id, player_id, market, value, direction } = req.body || {};
+  if (!user_id || !game_id || !player_id || !market || !direction) {
     return res.status(400).json({ error: "Missing required fields" });
   }
-  const n = Number(line);
-  if (!Number.isFinite(n)) return res.status(400).json({ error: "Invalid line value" });
+  const n = Number(value);
+  if (!Number.isFinite(n)) return res.status(400).json({ error: "Invalid value (number required)" });
+  if (!["over", "under"].includes(String(direction).toLowerCase())) {
+    return res.status(400).json({ error: "direction must be 'over' or 'under'" });
+  }
 
   try {
     const { rows } = await pool.query(
       `
-      INSERT INTO picks (user_id, game_id, player_id, stat_type, line, over_under)
+      INSERT INTO picks (user_id, game_id, player_id, market, value, direction)
       VALUES ($1,$2,$3,$4,$5,$6)
       RETURNING id
       `,
-      [user_id, game_id, player_id, stat_type, n, over_under]
+      [user_id, game_id, player_id, market, n, direction.toLowerCase()]
     );
     res.status(201).json({ ok: true, pick_id: rows[0].id });
   } catch (e) {
+    if (e.code === "23505") {
+      // likely unique(user_id, game_id, market)
+      return res.status(409).json({ error: "Pick already exists for this market" });
+    }
     res.status(500).json({ error: e.message });
   }
 });
@@ -122,10 +168,20 @@ app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
-      SELECT id AS pick_id, user_id, game_id, player_id, stat_type, line, over_under, created_at
-      FROM picks
-      WHERE user_id = $1
-      ORDER BY created_at DESC
+      SELECT
+        p.id AS pick_id,
+        p.user_id,
+        p.game_id,
+        p.player_id,
+        p.market,
+        p.value,
+        p.direction,
+        p.created_at,
+        (pl.first_name || ' ' || pl.last_name) AS player_full_name
+      FROM picks p
+      LEFT JOIN players pl ON pl.id = p.player_id
+      WHERE p.user_id = $1
+      ORDER BY p.created_at DESC
       `,
       [req.params.user_id]
     );
@@ -136,50 +192,68 @@ app.get("/api/picks/:user_id", async (req, res) => {
 });
 
 /* ================= AUTH ================== */
-// POST /api/register { username, email, password }
+// POST /api/register { email, password, display_name }  (also accepts {username,email,password})
 app.post("/api/register", async (req, res) => {
-  const { username, email, password } = req.body || {};
-  if (!username || !email || !password) {
+  const { email, password, display_name, username } = req.body || {};
+  if (!email || !password) {
     return res.status(400).json({ error: "Missing required fields" });
   }
+  const name = display_name || username || null;
+
   try {
     const hash = await bcrypt.hash(password, 10);
     const { rows } = await pool.query(
       `
-      INSERT INTO users (username, email, password_hash)
+      INSERT INTO users (email, password_hash, display_name)
       VALUES ($1,$2,$3)
-      RETURNING id, username, email, created_at
+      RETURNING id, email, display_name, created_at
       `,
-      [username, email, hash]
+      [email, hash, name]
     );
-    res.json({ ok: true, user_id: rows[0].id, username: rows[0].username, email: rows[0].email });
+    res.json({
+      ok: true,
+      user_id: rows[0].id,
+      email: rows[0].email,
+      display_name: rows[0].display_name,
+      created_at: rows[0].created_at,
+    });
   } catch (e) {
-    // unique violation code in Postgres
     if (e.code === "23505") {
-      return res.status(409).json({ error: "Username or email already exists" });
+      return res.status(409).json({ error: "Email already exists" });
     }
     res.status(500).json({ error: e.message });
   }
 });
 
-// POST /api/login { username? email?, password }
+// POST /api/login { email, password }  (also accepts {username,password})
 app.post("/api/login", async (req, res) => {
-  const { username, email, password } = req.body || {};
-  if ((!username && !email) || !password) {
+  const { email, username, password } = req.body || {};
+  if ((!email && !username) || !password) {
     return res.status(400).json({ error: "Missing required fields" });
   }
-  const field = username ? "username" : "email";
+  const field = email ? "email" : "display_name"; // support legacy "username" via display_name
+  const value = email || username;
+
   try {
     const { rows } = await pool.query(
-      `SELECT id, username, email, password_hash FROM users WHERE ${field} = $1`,
-      [username || email]
+      `SELECT id, email, display_name, password_hash FROM users WHERE ${field} = $1`,
+      [value]
     );
-    if (!rows.length) return res.status(401).json({ error: "Invalid username/email or password" });
+    if (!rows.length) return res.status(401).json({ error: "Invalid credentials" });
 
     const ok = await bcrypt.compare(password, rows[0].password_hash);
-    if (!ok) return res.status(401).json({ error: "Invalid username/email or password" });
+    if (!ok) return res.status(401).json({ error: "Invalid credentials" });
 
-    res.json({ ok: true, user_id: rows[0].id, username: rows[0].username, email: rows[0].email });
+    // (No JWT yet) — return basic user info
+    res.json({
+      ok: true,
+      user: {
+        id: rows[0].id,
+        email: rows[0].email,
+        display_name: rows[0].display_name,
+      },
+      // token: "...", // add JWT later if needed
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
