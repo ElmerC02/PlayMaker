@@ -174,77 +174,98 @@ async function resolveIds({ game_id, player_id, game_external_id, player_externa
   return { gameUUID, playerUUID };
 }
 
-// helper: normalize truthy numeric
-const asNumberOrNull = (v) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
-};
-
+// POST /api/picks
+// Accepts either:
+//   - internal UUIDs: { game_id, player_id }
+//   - or external numerics: { game_external_id, player_external_id }  (also tolerates game_id/player_id numeric)
+// Also tolerates both payload shapes for pick fields:
+//   - { stat_type, over_under, line }  OR  { market, direction, value }
+// Line is optional (nullable).
 app.post("/api/picks", async (req, res) => {
   const {
     user_id,
 
-    // allow either UUIDs or external numerics; we will STORE the externals
-    game_id,            // may be UUID or numeric
-    player_id,          // may be UUID or numeric
+    // ids (may be UUIDs or numerics depending on caller)
+    game_id,
+    player_id,
     game_external_id,
     player_external_id,
 
     // old shape
-    stat_type, over_under, line,
+    stat_type,
+    over_under,
+    line,
 
-    // new shape (tolerated)
-    market, direction, value,
-
-    // optional denormalized text for display (recommended)
-    player_name, team_abbrev,
+    // new shape
+    market,
+    direction,
+    value,
   } = req.body || {};
 
-  // Normalize names
+  // Normalize pick fields
   const stat = stat_type || market;
   const dir  = String(over_under || direction || "").toLowerCase();
-  const numLine = asNumberOrNull(line ?? value);
 
-  // Decide which external ids to store (prefer explicit external fields; else coerce numeric from game_id/player_id)
-  const gameExt   = asNumberOrNull(game_external_id ?? game_id);
-  const playerExt = asNumberOrNull(player_external_id ?? player_id);
+  // Make "line" optional; use numeric if provided under either name
+  const numFrom = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  const lineNum = numFrom(line) ?? numFrom(value);
 
-  // Required: user + ids (externals OK) + stat + direction
-  if (!user_id || !gameExt || !playerExt || !stat || !dir) {
-    return res.status(400).json({ error: "Missing required fields" });
+  if (!user_id) {
+    return res.status(400).json({ error: "Missing required fields: user_id" });
+  }
+  if (!stat) {
+    return res.status(400).json({ error: "Missing required fields: stat_type/market" });
   }
   if (!["over", "under"].includes(dir)) {
     return res.status(400).json({ error: "direction/over_under must be 'over' or 'under'" });
   }
 
+  // Resolve game/player UUIDs from whatever was sent
+  let gameUUID, playerUUID;
   try {
+    ({ gameUUID, playerUUID } = await resolveIds({
+      game_id,
+      player_id,
+      game_external_id,
+      player_external_id,
+    }));
+  } catch (e) {
+    return res.status(500).json({ error: "Failed to resolve ids" });
+  }
+
+  if (!gameUUID || !playerUUID) {
+    return res.status(400).json({
+      error:
+        "Could not resolve game_id/player_id. Ensure the game and player exist in DB (match external_id).",
+    });
+  }
+
+  try {
+    // Insert using columns that exist in your schema (no player_name/team_abbrev)
     const { rows } = await pool.query(
       `
       INSERT INTO picks (
         user_id,
-        -- internal UUIDs intentionally left NULL unless you later back-fill them
         game_id, player_id,
-        -- we persist external numeric ids
-        game_external_id, player_external_id,
-
-        -- we write both naming styles for compatibility
-        market, direction, value,
-        stat_type, over_under, line,
-
-        -- optional denormalized fields for display in picks.html
-        player_name, team_abbrev
+        market, value, direction,
+        stat_type, over_under, line
       )
-      VALUES ($1, NULL, NULL, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
       RETURNING id
       `,
       [
         user_id,
-        gameExt,
-        playerExt,
-        stat, dir, numLine,
-        stat, dir, numLine,
-        player_name || null,
-        team_abbrev || null,
+        gameUUID,
+        playerUUID,
+        stat,        // market
+        lineNum,     // value (nullable)
+        dir,         // direction
+        stat,        // stat_type (compat)
+        dir,         // over_under (compat)
+        lineNum,     // line (compat, nullable)
       ]
     );
 
@@ -253,6 +274,34 @@ app.post("/api/picks", async (req, res) => {
     if (e.code === "23505") {
       return res.status(409).json({ error: "Pick already exists for this selection" });
     }
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// GET /api/picks/:user_id
+app.get("/api/picks/:user_id", async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `
+      SELECT
+        p.id AS pick_id,
+        p.user_id,
+        p.game_id,
+        p.player_id,
+        p.market,
+        p.value,
+        p.direction,
+        p.created_at,
+        (pl.first_name || ' ' || pl.last_name) AS player_full_name
+      FROM picks p
+      LEFT JOIN players pl ON pl.id = p.player_id
+      WHERE p.user_id = $1
+      ORDER BY p.created_at DESC
+      `,
+      [req.params.user_id]
+    );
+    res.json(rows);
+  } catch (e) {
     res.status(500).json({ error: e.message });
   }
 });
