@@ -221,27 +221,28 @@ app.post("/api/picks", async (req, res) => {
   }
 });
 
-// GET /api/picks/:user_id — minimal, with aliases
+// GET /api/picks/:user_id — null-safe, with aliases for old UI
 app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
       SELECT
-        id                  AS pick_id,
+        id                               AS pick_id,
         user_id,
         game_id,
         player_id,
         game_external_id,
         player_external_id,
 
-        stat_type,
-        over_under,
-        line::text          AS line,
+        -- canonical columns (null-safe)
+        COALESCE(stat_type,  '')         AS stat_type,
+        COALESCE(over_under, '')         AS over_under,
+        COALESCE(line::text, '')         AS line,
 
-        -- aliases to satisfy older UI
-        stat_type           AS market,
-        over_under          AS direction,
-        line::text          AS value,
+        -- aliases for older UI (null-safe)
+        COALESCE(stat_type,  '')         AS market,
+        COALESCE(over_under, '')         AS direction,
+        COALESCE(line::text, '')         AS value,
 
         created_at
       FROM picks

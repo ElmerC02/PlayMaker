@@ -1,58 +1,200 @@
-// Load games into the select
-async function loadGames() {
+// picks.js — uses DATA API for games/players, DB API for saving & listing picks
+
+// ==== CONFIG ====
+const DB   = (typeof window !== "undefined" && window.API_BASE_DB)   || (typeof window !== "undefined" && window.API_BASE) || "https://api.eocyber.net";
+const DATA = (typeof window !== "undefined" && window.API_BASE_DATA) || "https://proxy.eocyber.net";
+
+// Helpers
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const numOrNull = v => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+const getUserId = () => {
+  // support either {pm_user:{id}} or plain user_id
   try {
-    const res = await fetch("http://23.22.82.68:5175/api/games?date=2025-09-07");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const games = await res.json();
+    const u = JSON.parse(localStorage.getItem("pm_user") || "null");
+    if (u && u.id) return String(u.id);
+  } catch {}
+  const s = localStorage.getItem("user_id");
+  return s ? String(s) : null;
+};
 
-    const gameSelect = document.getElementById("game");
-    gameSelect.innerHTML = ""; // clear old options
+// Try to read common player/game id fields from DATA API objects
+const readGameExternalId = g =>
+  g?.GameID ?? g?.gameId ?? g?.id ?? g?.external_id ?? g?.ExternalGameID ?? null;
 
-    games.forEach((g) => {
-      const opt = document.createElement("option");
-      opt.value = g.game_id;
-      opt.textContent = `${g.away} @ ${g.home} (${g.start_time})`;
-      gameSelect.appendChild(opt);
-    });
-  } catch (err) {
-    console.error("Failed to load games:", err);
-    alert("❌ Could not load games. Please try again later.");
+const readTeamAbbr = (g, which) => {
+  // which = 'home'|'away'
+  if (!g) return "";
+  if (which === "home") return g.HomeTeam ?? g.homeTeam ?? g.home ?? g.Home ?? "";
+  if (which === "away") return g.AwayTeam ?? g.awayTeam ?? g.away ?? g.Away ?? "";
+  return "";
+};
+
+const readGameStart = g =>
+  g?.DateTime ?? g?.dateTime ?? g?.StartTime ?? g?.start_time ?? "";
+
+// For players, prefer external numeric ID
+const readPlayerExternalId = p =>
+  p?.PlayerID ?? p?.playerID ?? p?.player_id ?? p?.id ?? p?.external_id ?? p?.ExternalPlayerID ?? null;
+
+const readPlayerName = p =>
+  p?.Name ?? p?.name ?? [p?.FirstName ?? p?.first_name ?? "", p?.LastName ?? p?.last_name ?? ""].filter(Boolean).join(" ");
+
+const readPlayerTeamAbbr = p =>
+  p?.Team ?? p?.team ?? p?.TeamAbbr ?? p?.team_abbrev ?? p?.abbrev ?? "";
+
+// ==== LOAD GAMES (from DATA API) ====
+async function loadGames() {
+  const gameSelect = $("#game");
+  gameSelect.innerHTML = `<option value="">Loading…</option>`;
+
+  // Pick date: use today; change if you want a fixed slate
+  const date = todayISO();
+
+  // Your proxy previously used /games/:date on the DATA API
+  const urlsToTry = [
+    `${DATA}/games/${date}`,
+    `${DATA}/api/games?date=${encodeURIComponent(date)}`, // fallback shape
+  ];
+
+  let games = [];
+  let lastErr = null;
+
+  for (const url of urlsToTry) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      games = await res.json();
+      if (Array.isArray(games)) break;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+
+  if (!Array.isArray(games) || games.length === 0) {
+    console.warn("No games from DATA API", lastErr);
+    gameSelect.innerHTML = `<option value="">No games found for ${date}</option>`;
+    return;
+  }
+
+  // Populate select
+  gameSelect.innerHTML = "";
+  for (const g of games) {
+    const id = readGameExternalId(g);
+    if (id == null) continue;
+    const opt = document.createElement("option");
+    const away = readTeamAbbr(g, "away") || "AWY";
+    const home = readTeamAbbr(g, "home") || "HME";
+    const start = readGameStart(g);
+    opt.value = String(id); // external numeric id as string
+    opt.textContent = `${away} @ ${home}${start ? ` (${start})` : ""}`;
+    gameSelect.appendChild(opt);
+  }
+
+  // Trigger players load for first game
+  await loadPlayersForSelectedGame();
+}
+
+// ==== LOAD PLAYERS FOR SELECTED GAME (prefer DATA API, fallback DB API) ====
+async function loadPlayersForSelectedGame() {
+  const playerSelect = $("#player");
+  const gameId = $("#game")?.value;
+  playerSelect.innerHTML = `<option value="">Loading…</option>`;
+
+  if (!gameId) {
+    playerSelect.innerHTML = `<option value="">Select a game first</option>`;
+    return;
+  }
+
+  const urlsToTry = [
+    // Possible DATA API shapes (adjust to match your proxy if needed)
+    `${DATA}/players?gameId=${encodeURIComponent(gameId)}`,
+    `${DATA}/players/by-game/${encodeURIComponent(gameId)}`,
+    // Fallback: DB API (if you have players seeded & the /api/players route wired)
+    `${DB}/api/players?gameId=${encodeURIComponent(gameId)}`
+  ];
+
+  let players = [];
+  let lastErr = null;
+
+  for (const url of urlsToTry) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      players = await res.json();
+      if (Array.isArray(players)) break;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+
+  if (!Array.isArray(players) || players.length === 0) {
+    console.warn("No players for game", gameId, lastErr);
+    playerSelect.innerHTML = `<option value="">No players found for this game</option>`;
+    return;
+  }
+
+  playerSelect.innerHTML = "";
+  for (const p of players) {
+    const pid = readPlayerExternalId(p);
+    if (pid == null) continue;
+    const name = readPlayerName(p) || `Player ${pid}`;
+    const team = readPlayerTeamAbbr(p);
+    const opt = document.createElement("option");
+    opt.value = String(pid); // external numeric id as string
+    opt.textContent = `${name}${team ? ` (${team})` : ""}`;
+    playerSelect.appendChild(opt);
   }
 }
 
-// Handle pick submission
-document.getElementById("picks-form").addEventListener("submit", async (e) => {
+// ==== SUBMIT PICK (to DB API using EXTERNAL IDs) ====
+$("#picks-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const userId = localStorage.getItem("user_id");
+  const userId = getUserId();
   if (!userId) {
     alert("⚠️ You must be logged in to make picks.");
-    window.location.href = "login.html";
+    location.href = "login.html";
+    return;
+  }
+
+  const gameExternalId   = numOrNull($("#game")?.value);
+  const playerExternalId = numOrNull($("#player")?.value);
+  const statType         = $("#stat_type")?.value || "points";
+  const lineVal          = numOrNull($("#line")?.value); // optional for now
+  const overUnder        = $$("input[name=over_under]").find(r => r.checked)?.value;
+
+  if (!gameExternalId || !playerExternalId || !overUnder) {
+    alert("Please choose a game, player, and Over/Under.");
     return;
   }
 
   const body = {
-    user_id: Number(userId),
-    game_id: document.getElementById("game").value,
-    player_id: document.getElementById("player").value,
-    stat_type: document.getElementById("stat_type").value,
-    line: Number(document.getElementById("line").value),
-    over_under: document.querySelector("input[name=over_under]:checked").value,
+    user_id: userId,                    // UUID string (do NOT Number() this)
+    game_external_id: gameExternalId,   // numeric external id
+    player_external_id: playerExternalId,
+    stat_type: statType,
+    over_under: overUnder,
+    line: lineVal,                      // may be null
   };
 
   try {
-    const res = await fetch("http://23.22.82.68:5175/api/picks", {
+    const res = await fetch(`${DB}/api/picks`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-
-    const data = await res.json();
-    if (res.ok && data.ok) {
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data?.ok) {
       alert("✅ Pick saved! ID: " + data.pick_id);
       await loadUserPicks(); // refresh picks after saving
     } else {
-      alert("❌ Error: " + (data.error || "Unknown error"));
+      console.error("Failed to save pick:", res.status, data);
+      alert("❌ Error: " + (data?.error || `HTTP ${res.status}`));
     }
   } catch (err) {
     console.error("Submit pick error:", err);
@@ -60,36 +202,52 @@ document.getElementById("picks-form").addEventListener("submit", async (e) => {
   }
 });
 
-// Load user's saved picks
+// ==== LOAD USER'S SAVED PICKS (from DB API) ====
 async function loadUserPicks() {
-  const userId = localStorage.getItem("user_id");
-  if (!userId) return;
+  const userId = getUserId();
+  const list = $("#user-picks");
+  if (!userId || !list) return;
 
   try {
-    const res = await fetch(`http://23.22.82.68:5175/api/picks/${userId}`);
+    const res = await fetch(`${DB}/api/picks/${encodeURIComponent(userId)}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const picks = await res.json();
 
-    const list = document.getElementById("user-picks");
-    list.innerHTML = ""; // clear
+    list.innerHTML = "";
 
-    if (picks.length === 0) {
+    if (!Array.isArray(picks) || picks.length === 0) {
       list.innerHTML = "<li>No picks yet.</li>";
       return;
     }
 
-    picks.forEach((p) => {
+    // Render with null-safe fields; supports either naming thanks to backend aliases
+    for (const p of picks) {
+      const stat   = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
+      const line   = ((p.value  ?? p.line)      ?? "").toString();
+      const dir    = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
+      const created= p.created_at ? new Date(p.created_at).toLocaleString() : "";
+      // show some id context
+      const gameId   = p.game_external_id ?? p.game_id ?? "";
+      const playerId = p.player_external_id ?? p.player_id ?? "";
+
       const li = document.createElement("li");
-      li.textContent = `Game ${p.game_id} | Player ${p.player_id} | ${p.stat_type} ${p.over_under} ${p.line}`;
+      li.textContent = [
+        gameId && `Game ${gameId}`,
+        playerId && `Player ${playerId}`,
+        stat && `${stat} ${dir} ${line}`.trim(),
+        created && `@ ${created}`
+      ].filter(Boolean).join(" | ");
       list.appendChild(li);
-    });
+    }
   } catch (err) {
     console.error("Failed to load user picks:", err);
+    list.innerHTML = `<li class="error">Couldn't load picks (${err.message})</li>`;
   }
 }
 
-// Run on page load
+// ==== WIRE EVENTS ====
 document.addEventListener("DOMContentLoaded", () => {
+  $("#game")?.addEventListener("change", loadPlayersForSelectedGame);
   loadGames();
   loadUserPicks();
 });
