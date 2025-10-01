@@ -47,25 +47,37 @@ const readPlayerName = p =>
 const readPlayerTeamAbbr = p =>
   p?.Team ?? p?.team ?? p?.TeamAbbr ?? p?.team_abbrev ?? p?.abbrev ?? "";
 
-// ---- Helpers to read IDs from picks regardless of key names ----
-const readPickGameExternalId = (p) =>
-  p?.game_external_id ??
-  p?.gameExternalId ??
-  p?.external_game_id ??
-  p?.ExternalGameID ??
-  // sometimes server may only return game_id; if it's numeric, treat as external id
-  (Number.isFinite(Number(p?.game_id)) ? Number(p.game_id) : null) ??
-  (Number.isFinite(Number(p?.gameId)) ? Number(p.gameId) : null) ??
-  null;
+// ---- Helpers to read IDs from picks regardless of key names (tolerant + coerces strings) ----
+const readPickGameExternalId = (p) => {
+  const ex =
+    p?.game_external_id ??
+    p?.gameExternalId ??
+    p?.external_game_id ??
+    p?.ExternalGameID ??
+    null;
+  if (ex != null && Number.isFinite(Number(ex))) return Number(ex);
 
-const readPickPlayerExternalId = (p) =>
-  p?.player_external_id ??
-  p?.playerExternalId ??
-  p?.external_player_id ??
-  p?.ExternalPlayerID ??
-  (Number.isFinite(Number(p?.player_id)) ? Number(p.player_id) : null) ??
-  (Number.isFinite(Number(p?.playerId)) ? Number(p.playerId) : null) ??
-  null;
+  // sometimes server may only return game_id; if it's numeric, treat as external id
+  const g1 = p?.game_id ?? p?.gameId ?? p?.GameID ?? null;
+  if (Number.isFinite(Number(g1))) return Number(g1);
+
+  return null;
+};
+
+const readPickPlayerExternalId = (p) => {
+  const ex =
+    p?.player_external_id ??
+    p?.playerExternalId ??
+    p?.external_player_id ??
+    p?.ExternalPlayerID ??
+    null;
+  if (ex != null && Number.isFinite(Number(ex))) return Number(ex);
+
+  const p1 = p?.player_id ?? p?.playerId ?? p?.PlayerID ?? null;
+  if (Number.isFinite(Number(p1))) return Number(p1);
+
+  return null;
+};
 
 // ===== In-memory cache: players by external id (across all games) =====
 const playerCache = new Map(); // key: playerExternalId -> { name, team }
