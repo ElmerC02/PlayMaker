@@ -77,77 +77,71 @@ const readPickPlayerExternalId = (p) => {
   return null;
 };
 
-// ===== In-memory cache: players by external id (across all games) =====
+// ===== In-memory caches =====
 const playerCache = new Map(); // key: playerExternalId -> { name, team }
+const rosterCache = new Map(); // key: gameExternalId -> Map(playerExternalId -> { name, team })
 
-// ===== Batch-enrich players by fetching all players for each game id =====
+// ===== Build player map by game (warm-up) using the confirmed-good endpoint =====
 async function buildPlayerMapForGames(gameIds) {
   const toFetch = [...new Set(gameIds.filter(id => id != null))];
   if (!toFetch.length) return;
 
-  // 🔒 Use the confirmed-good endpoint only
-  const urlsForGame = (gid) => ([
-    `${DATA}/players?gameId=${encodeURIComponent(gid)}`
-  ]);
-
-  const tasks = [];
   for (const gid of toFetch) {
-    for (const url of urlsForGame(gid)) {
-      tasks.push(
-        fetch(url, { cache: "no-store" })
-          .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
-          .then(list => ({ gid, list }))
-          .catch(() => null)
-      );
-    }
-  }
+    // If we already have a roster cached for this game, skip
+    if (rosterCache.has(gid)) continue;
 
-  const results = await Promise.all(tasks);
-  const seen = new Set();
-  for (const r of results) {
-    if (!r || !Array.isArray(r.list) || r.list.length === 0) continue;
-    if (seen.has(r.gid)) continue;
-    seen.add(r.gid);
+    try {
+      const url = `${DATA}/players?gameId=${encodeURIComponent(gid)}`;
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) continue;
+      const list = await r.json();
+      if (!Array.isArray(list) || !list.length) continue;
 
-    for (const p of r.list) {
-      const pid  = readPlayerExternalId(p);
-      const name = readPlayerName(p);
-      const team = readPlayerTeamAbbr(p);
-      if (pid != null && (!playerCache.has(pid) || !playerCache.get(pid)?.name)) {
-        playerCache.set(pid, { name: name || "", team: team || "" });
+      const map = new Map();
+      for (const p of list) {
+        const pid  = readPlayerExternalId(p);
+        if (pid == null) continue;
+        const name = readPlayerName(p) || `Player ${pid}`;
+        const team = readPlayerTeamAbbr(p) || "";
+        map.set(pid, { name, team });
+
+        // also warm the global cache
+        if (!playerCache.has(pid) || !playerCache.get(pid)?.name) {
+          playerCache.set(pid, { name, team });
+        }
       }
-    }
+      rosterCache.set(gid, map);
+    } catch { /* ignore and keep going */ }
   }
 }
 
-// ===== Fallback: fetch a single player by external id and cache it (kept, but rarely needed now) =====
-async function fetchAndCachePlayer(pid) {
-  if (pid == null) return null;
-  if (playerCache.has(pid) && playerCache.get(pid)?.name) return playerCache.get(pid);
+// ===== Ensure we have a roster for a game, fetch if missing =====
+async function ensureRoster(gameId) {
+  if (rosterCache.has(gameId)) return rosterCache.get(gameId);
+  try {
+    const url = `${DATA}/players?gameId=${encodeURIComponent(gameId)}`;
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) return null;
+    const list = await r.json();
+    if (!Array.isArray(list) || !list.length) return null;
 
-  const urls = [
-    `${DATA}/players/${encodeURIComponent(pid)}`,
-    `${DATA}/player/${encodeURIComponent(pid)}`,
-    `${DATA}/api/player/${encodeURIComponent(pid)}`,
-    `${DATA}/api/players/${encodeURIComponent(pid)}`
-  ];
-
-  for (const url of urls) {
-    try {
-      const r = await fetch(url, { cache: "no-store" });
-      if (!r.ok) continue;
-      const obj = await r.json();
-      const p = Array.isArray(obj) ? obj[0] : obj;
+    const map = new Map();
+    for (const p of list) {
+      const pid  = readPlayerExternalId(p);
+      if (pid == null) continue;
       const name = readPlayerName(p) || `Player ${pid}`;
       const team = readPlayerTeamAbbr(p) || "";
-      playerCache.set(pid, { name, team });
-      return { name, team };
-    } catch {}
-  }
+      map.set(pid, { name, team });
 
-  const fallback = { name: `Player ${pid}`, team: "" };
-  playerCache.set(pid, fallback);
-  return fallback;
+      if (!playerCache.has(pid) || !playerCache.get(pid)?.name) {
+        playerCache.set(pid, { name, team });
+      }
+    }
+    rosterCache.set(gameId, map);
+    return map;
+  } catch {
+    return null;
+  }
 }
 
 // ==== LOAD GAMES (from DATA API) ====
@@ -209,10 +203,8 @@ async function loadPlayersForSelectedGame() {
     return;
   }
 
-  // 🔒 Only the working route
-  const url = `${DATA}/players?gameId=${encodeURIComponent(gameId)}`;
-
   try {
+    const url = `${DATA}/players?gameId=${encodeURIComponent(gameId)}`;
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const players = await res.json();
@@ -233,16 +225,16 @@ async function loadPlayersForSelectedGame() {
       opt.textContent = `${name}${team ? ` (${team})` : ""}`;
       playerSelect.appendChild(opt);
 
-      // warm cache while we have the list
+      // warm caches
       if (!playerCache.has(pid)) playerCache.set(pid, { name, team: team || "" });
     }
+
+    // also warm the roster cache for this game
+    await ensureRoster(Number(gameId));
   } catch (err) {
     console.warn("No players for game", gameId, err);
     playerSelect.innerHTML = `<option value="">No players found for this game</option>`;
   }
-
-  // also warm the playerCache for this game for picks view
-  await buildPlayerMapForGames([Number(gameId)]);
 }
 
 // ==== SUBMIT PICK (to DB API using EXTERNAL IDs) ====
@@ -297,8 +289,7 @@ $("#picks-form")?.addEventListener("submit", async (e) => {
 });
 
 // ==== LOAD USER'S SAVED PICKS (from DB API) ====
-// Enrich with player names/teams via DATA API by fetching players for each game,
-// and fall back to single-player lookup if needed.
+// Enrich with player names/teams via DATA API by fetching rosters where needed.
 async function loadUserPicks() {
   const userId = getUserId();
   const list = $("#user-picks");
@@ -316,18 +307,13 @@ async function loadUserPicks() {
       return;
     }
 
+    // Warm up by game first
     const uniqueGameIds = [...new Set(
       picks.map(p => readPickGameExternalId(p)).filter(Boolean)
     )];
     await buildPlayerMapForGames(uniqueGameIds);
 
-    const missingPids = [...new Set(
-      picks.map(readPickPlayerExternalId).filter(pid => pid != null && !playerCache.has(pid))
-    )];
-    if (missingPids.length) {
-      await Promise.all(missingPids.map(pid => fetchAndCachePlayer(pid)));
-    }
-
+    // Render each pick; if name/team missing, fetch that game's roster on the fly
     for (const p of picks) {
       const stat    = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
       const line    = ((p.value  ?? p.line)      ?? "").toString();
@@ -336,9 +322,20 @@ async function loadUserPicks() {
 
       const gameId  = readPickGameExternalId(p) ?? "";
       const pid     = readPickPlayerExternalId(p);
-      const meta    = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
-      const name    = meta.name || (pid ? `Player ${pid}` : "");
-      const team    = meta.team || "";
+
+      let meta = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
+
+      // If we still don't have meta, fetch the roster for this game now and try again
+      if ((!meta.name || !meta.team) && gameId && pid != null) {
+        const roster = await ensureRoster(gameId);
+        if (roster && roster.has(pid)) {
+          meta = roster.get(pid);
+          playerCache.set(pid, meta); // keep global cache in sync
+        }
+      }
+
+      const name = meta.name || (pid ? `Player ${pid}` : "");
+      const team = meta.team || "";
 
       const li = document.createElement("li");
       li.textContent = [
