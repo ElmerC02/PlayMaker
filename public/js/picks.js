@@ -47,6 +47,47 @@ const readPlayerName = p =>
 const readPlayerTeamAbbr = p =>
   p?.Team ?? p?.team ?? p?.TeamAbbr ?? p?.team_abbrev ?? p?.abbrev ?? "";
 
+// ===== Player meta enrichment (from DATA API) =====
+const playerCache = new Map(); // key: player_external_id -> {name, team}
+
+async function fetchPlayerMetaFromDataApi(playerExternalId) {
+  const id = String(playerExternalId);
+  const urlsToTry = [
+    `${DATA}/player/${encodeURIComponent(id)}`,
+    `${DATA}/players/${encodeURIComponent(id)}`,
+    `${DATA}/api/player/${encodeURIComponent(id)}`,
+  ];
+  for (const url of urlsToTry) {
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) continue;
+      const obj = await r.json();
+
+      const name =
+        obj?.Name ??
+        obj?.name ??
+        [obj?.FirstName ?? obj?.first_name ?? "", obj?.LastName ?? obj?.last_name ?? ""]
+          .filter(Boolean)
+          .join(" ");
+
+      const team =
+        obj?.Team ?? obj?.team ?? obj?.TeamAbbr ?? obj?.team_abbrev ?? obj?.Abbreviation ?? "";
+
+      return { name: name || "", team: team || "" };
+    } catch {
+      // try next
+    }
+  }
+  return { name: "", team: "" };
+}
+
+async function getPlayerMeta(playerExternalId) {
+  if (playerCache.has(playerExternalId)) return playerCache.get(playerExternalId);
+  const meta = await fetchPlayerMetaFromDataApi(playerExternalId);
+  playerCache.set(playerExternalId, meta);
+  return meta;
+}
+
 // ==== LOAD GAMES (from DATA API) ====
 async function loadGames() {
   const gameSelect = $("#game");
@@ -203,6 +244,7 @@ $("#picks-form")?.addEventListener("submit", async (e) => {
 });
 
 // ==== LOAD USER'S SAVED PICKS (from DB API) ====
+// Enrich with player names/teams via DATA API using player_external_id
 async function loadUserPicks() {
   const userId = getUserId();
   const list = $("#user-picks");
@@ -220,20 +262,29 @@ async function loadUserPicks() {
       return;
     }
 
-    // Render with null-safe fields; supports either naming thanks to backend aliases
+    // Build unique player external ids & prefetch
+    const uniquePlayerIds = [...new Set(
+      picks.map(p => p.player_external_id ?? p.player_id).filter(Boolean)
+    )];
+    await Promise.all(uniquePlayerIds.map(id => getPlayerMeta(id)));
+
+    // Render with null-safe fields; supports either naming thanks to backend aliases (if present)
     for (const p of picks) {
-      const stat   = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
-      const line   = ((p.value  ?? p.line)      ?? "").toString();
-      const dir    = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
-      const created= p.created_at ? new Date(p.created_at).toLocaleString() : "";
-      // show some id context
-      const gameId   = p.game_external_id ?? p.game_id ?? "";
-      const playerId = p.player_external_id ?? p.player_id ?? "";
+      const stat    = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
+      const line    = ((p.value  ?? p.line)      ?? "").toString();
+      const dir     = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
+      const created = p.created_at ? new Date(p.created_at).toLocaleString() : "";
+      const gameId  = p.game_external_id ?? p.game_id ?? "";
+
+      const pid  = p.player_external_id ?? p.player_id;
+      const meta = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
+      const name = meta.name || (pid ? `Player ${pid}` : "");
+      const team = meta.team || "";
 
       const li = document.createElement("li");
       li.textContent = [
         gameId && `Game ${gameId}`,
-        playerId && `Player ${playerId}`,
+        name && team ? `${name} (${team})` : name || (pid ? `Player ${pid}` : ""),
         stat && `${stat} ${dir} ${line}`.trim(),
         created && `@ ${created}`
       ].filter(Boolean).join(" | ");
