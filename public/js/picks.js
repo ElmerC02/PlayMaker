@@ -47,45 +47,70 @@ const readPlayerName = p =>
 const readPlayerTeamAbbr = p =>
   p?.Team ?? p?.team ?? p?.TeamAbbr ?? p?.team_abbrev ?? p?.abbrev ?? "";
 
-// ===== Player meta enrichment (from DATA API) =====
-const playerCache = new Map(); // key: player_external_id -> {name, team}
+// ---- Helpers to read IDs from picks regardless of key names ----
+const readPickGameExternalId = (p) =>
+  p?.game_external_id ??
+  p?.gameExternalId ??
+  p?.external_game_id ??
+  p?.ExternalGameID ??
+  // sometimes server may only return game_id; if it's numeric, treat as external id
+  (Number.isFinite(Number(p?.game_id)) ? Number(p.game_id) : null) ??
+  (Number.isFinite(Number(p?.gameId)) ? Number(p.gameId) : null) ??
+  null;
 
-async function fetchPlayerMetaFromDataApi(playerExternalId) {
-  const id = String(playerExternalId);
-  const urlsToTry = [
-    `${DATA}/player/${encodeURIComponent(id)}`,
-    `${DATA}/players/${encodeURIComponent(id)}`,
-    `${DATA}/api/player/${encodeURIComponent(id)}`,
-  ];
-  for (const url of urlsToTry) {
-    try {
-      const r = await fetch(url, { cache: "no-store" });
-      if (!r.ok) continue;
-      const obj = await r.json();
+const readPickPlayerExternalId = (p) =>
+  p?.player_external_id ??
+  p?.playerExternalId ??
+  p?.external_player_id ??
+  p?.ExternalPlayerID ??
+  (Number.isFinite(Number(p?.player_id)) ? Number(p.player_id) : null) ??
+  (Number.isFinite(Number(p?.playerId)) ? Number(p.playerId) : null) ??
+  null;
 
-      const name =
-        obj?.Name ??
-        obj?.name ??
-        [obj?.FirstName ?? obj?.first_name ?? "", obj?.LastName ?? obj?.last_name ?? ""]
-          .filter(Boolean)
-          .join(" ");
+// ===== In-memory cache: players by external id (across all games) =====
+const playerCache = new Map(); // key: playerExternalId -> { name, team }
 
-      const team =
-        obj?.Team ?? obj?.team ?? obj?.TeamAbbr ?? obj?.team_abbrev ?? obj?.Abbreviation ?? "";
+// ===== Batch-enrich players by fetching all players for each game id =====
+async function buildPlayerMapForGames(gameIds) {
+  // Avoid refetching if already cached via previous calls
+  const toFetch = gameIds.filter(id => id != null);
 
-      return { name: name || "", team: team || "" };
-    } catch {
-      // try next
+  // Fetch each game's players in parallel (using known endpoints)
+  const urlsForGame = (gid) => ([
+    `${DATA}/players?gameId=${encodeURIComponent(gid)}`,
+    `${DATA}/players/by-game/${encodeURIComponent(gid)}`
+  ]);
+
+  const tasks = [];
+  for (const gid of toFetch) {
+    for (const url of urlsForGame(gid)) {
+      tasks.push(
+        fetch(url, { cache: "no-store" })
+          .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+          .then(list => ({ gid, list }))
+          .catch(() => null) // swallow and let other URL variant succeed
+      );
     }
   }
-  return { name: "", team: "" };
-}
 
-async function getPlayerMeta(playerExternalId) {
-  if (playerCache.has(playerExternalId)) return playerCache.get(playerExternalId);
-  const meta = await fetchPlayerMetaFromDataApi(playerExternalId);
-  playerCache.set(playerExternalId, meta);
-  return meta;
+  const results = await Promise.all(tasks);
+  // Group the first successful list per gid
+  const seen = new Set();
+  for (const r of results) {
+    if (!r || !Array.isArray(r.list) || r.list.length === 0) continue;
+    if (seen.has(r.gid)) continue;
+    seen.add(r.gid);
+
+    // Fill cache
+    for (const p of r.list) {
+      const pid  = readPlayerExternalId(p);
+      const name = readPlayerName(p);
+      const team = readPlayerTeamAbbr(p);
+      if (pid != null && (!playerCache.has(pid) || !playerCache.get(pid)?.name)) {
+        playerCache.set(pid, { name: name || "", team: team || "" });
+      }
+    }
+  }
 }
 
 // ==== LOAD GAMES (from DATA API) ====
@@ -192,26 +217,6 @@ async function loadPlayersForSelectedGame() {
   }
 }
 
-// ---- Helpers to read IDs from picks regardless of key names ----
-const readPickGameExternalId = (p) =>
-  p?.game_external_id ??
-  p?.gameExternalId ??
-  p?.external_game_id ??
-  p?.ExternalGameID ??
-  // sometimes server may only return game_id; if it's numeric, treat as external id
-  (Number.isFinite(Number(p?.game_id)) ? Number(p.game_id) : null) ??
-  (Number.isFinite(Number(p?.gameId)) ? Number(p.gameId) : null) ??
-  null;
-
-const readPickPlayerExternalId = (p) =>
-  p?.player_external_id ??
-  p?.playerExternalId ??
-  p?.external_player_id ??
-  p?.ExternalPlayerID ??
-  (Number.isFinite(Number(p?.player_id)) ? Number(p.player_id) : null) ??
-  (Number.isFinite(Number(p?.playerId)) ? Number(p.playerId) : null) ??
-  null;
-
 // ==== SUBMIT PICK (to DB API using EXTERNAL IDs) ====
 $("#picks-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -264,7 +269,7 @@ $("#picks-form")?.addEventListener("submit", async (e) => {
 });
 
 // ==== LOAD USER'S SAVED PICKS (from DB API) ====
-// Enrich with player names/teams via DATA API using player_external_id
+// Enrich with player names/teams via DATA API by fetching players for each game
 async function loadUserPicks() {
   const userId = getUserId();
   const list = $("#user-picks");
@@ -289,21 +294,23 @@ async function loadUserPicks() {
       console.log("[picks] sample row:", sample);
     }
 
-    // Build unique player external ids & prefetch
-    const uniquePlayerIds = [...new Set(
-      picks.map(p => readPickPlayerExternalId(p)).filter(Boolean)
+    // Gather unique game ids (external if available, else numeric game_id if it looks numeric)
+    const uniqueGameIds = [...new Set(
+      picks.map(p => readPickGameExternalId(p)).filter(Boolean)
     )];
-    await Promise.all(uniquePlayerIds.map(id => getPlayerMeta(id)));
 
-    // Render with null-safe fields; support multiple naming conventions
+    // Fetch players for each game and fill the global playerCache
+    await buildPlayerMapForGames(uniqueGameIds);
+
+    // Render with null-safe fields; supports either naming thanks to backend aliases (if present)
     for (const p of picks) {
       const stat    = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
       const line    = ((p.value  ?? p.line)      ?? "").toString();
       const dir     = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
       const created = p.created_at ? new Date(p.created_at).toLocaleString() : "";
 
-      const gameId  = readPickGameExternalId(p) ?? "";         // robust game id detection
-      const pid     = readPickPlayerExternalId(p);             // robust player id detection
+      const gameId  = readPickGameExternalId(p) ?? "";  // robust game id detection
+      const pid     = readPickPlayerExternalId(p);      // robust player id detection
       const meta    = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
       const name    = meta.name || (pid ? `Player ${pid}` : "");
       const team    = meta.team || "";
