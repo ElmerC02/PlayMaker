@@ -27,7 +27,6 @@ const readGameExternalId = g =>
   g?.GameID ?? g?.gameId ?? g?.id ?? g?.external_id ?? g?.ExternalGameID ?? null;
 
 const readTeamAbbr = (g, which) => {
-  // which = 'home'|'away'
   if (!g) return "";
   if (which === "home") return g.HomeTeam ?? g.homeTeam ?? g.home ?? g.Home ?? "";
   if (which === "away") return g.AwayTeam ?? g.awayTeam ?? g.away ?? g.Away ?? "";
@@ -57,7 +56,6 @@ const readPickGameExternalId = (p) => {
     null;
   if (ex != null && Number.isFinite(Number(ex))) return Number(ex);
 
-  // sometimes server may only return game_id; if it's numeric, treat as external id
   const g1 = p?.game_id ?? p?.gameId ?? p?.GameID ?? null;
   if (Number.isFinite(Number(g1))) return Number(g1);
 
@@ -84,11 +82,12 @@ const playerCache = new Map(); // key: playerExternalId -> { name, team }
 
 // ===== Batch-enrich players by fetching all players for each game id =====
 async function buildPlayerMapForGames(gameIds) {
-  const toFetch = gameIds.filter(id => id != null);
+  const toFetch = [...new Set(gameIds.filter(id => id != null))];
+  if (!toFetch.length) return;
 
+  // 🔒 Use the confirmed-good endpoint only
   const urlsForGame = (gid) => ([
-    `${DATA}/players?gameId=${encodeURIComponent(gid)}`,
-    `${DATA}/players/by-game/${encodeURIComponent(gid)}`
+    `${DATA}/players?gameId=${encodeURIComponent(gid)}`
   ]);
 
   const tasks = [];
@@ -98,7 +97,7 @@ async function buildPlayerMapForGames(gameIds) {
         fetch(url, { cache: "no-store" })
           .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
           .then(list => ({ gid, list }))
-          .catch(() => null) // swallow and let other URL variant succeed
+          .catch(() => null)
       );
     }
   }
@@ -121,7 +120,7 @@ async function buildPlayerMapForGames(gameIds) {
   }
 }
 
-// ===== Fallback: fetch a single player by external id and cache it =====
+// ===== Fallback: fetch a single player by external id and cache it (kept, but rarely needed now) =====
 async function fetchAndCachePlayer(pid) {
   if (pid == null) return null;
   if (playerCache.has(pid) && playerCache.get(pid)?.name) return playerCache.get(pid);
@@ -138,7 +137,6 @@ async function fetchAndCachePlayer(pid) {
       const r = await fetch(url, { cache: "no-store" });
       if (!r.ok) continue;
       const obj = await r.json();
-      // obj might be a single player or an array with one player
       const p = Array.isArray(obj) ? obj[0] : obj;
       const name = readPlayerName(p) || `Player ${pid}`;
       const team = readPlayerTeamAbbr(p) || "";
@@ -147,7 +145,6 @@ async function fetchAndCachePlayer(pid) {
     } catch {}
   }
 
-  // If all lookups fail, cache a minimal placeholder to avoid repeated fetches
   const fallback = { name: `Player ${pid}`, team: "" };
   playerCache.set(pid, fallback);
   return fallback;
@@ -201,7 +198,7 @@ async function loadGames() {
   await loadPlayersForSelectedGame();
 }
 
-// ==== LOAD PLAYERS FOR SELECTED GAME (prefer DATA API, fallback DB API) ====
+// ==== LOAD PLAYERS FOR SELECTED GAME (use the confirmed endpoint) ====
 async function loadPlayersForSelectedGame() {
   const playerSelect = $("#player");
   const gameId = $("#game")?.value;
@@ -212,45 +209,39 @@ async function loadPlayersForSelectedGame() {
     return;
   }
 
-  const urlsToTry = [
-    `${DATA}/players?gameId=${encodeURIComponent(gameId)}`,
-    `${DATA}/players/by-game/${encodeURIComponent(gameId)}`,
-    `${DB}/api/players?gameId=${encodeURIComponent(gameId)}`
-  ];
+  // 🔒 Only the working route
+  const url = `${DATA}/players?gameId=${encodeURIComponent(gameId)}`;
 
-  let players = [];
-  let lastErr = null;
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const players = await res.json();
 
-  for (const url of urlsToTry) {
-    try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      players = await res.json();
-      if (Array.isArray(players)) break;
-    } catch (e) {
-      lastErr = e;
+    if (!Array.isArray(players) || players.length === 0) {
+      playerSelect.innerHTML = `<option value="">No players found for this game</option>`;
+      return;
     }
-  }
 
-  if (!Array.isArray(players) || players.length === 0) {
-    console.warn("No players for game", gameId, lastErr);
+    playerSelect.innerHTML = "";
+    for (const p of players) {
+      const pid = readPlayerExternalId(p);
+      if (pid == null) continue;
+      const name = readPlayerName(p) || `Player ${pid}`;
+      const team = readPlayerTeamAbbr(p);
+      const opt = document.createElement("option");
+      opt.value = String(pid);
+      opt.textContent = `${name}${team ? ` (${team})` : ""}`;
+      playerSelect.appendChild(opt);
+
+      // warm cache while we have the list
+      if (!playerCache.has(pid)) playerCache.set(pid, { name, team: team || "" });
+    }
+  } catch (err) {
+    console.warn("No players for game", gameId, err);
     playerSelect.innerHTML = `<option value="">No players found for this game</option>`;
-    return;
   }
 
-  playerSelect.innerHTML = "";
-  for (const p of players) {
-    const pid = readPlayerExternalId(p);
-    if (pid == null) continue;
-    const name = readPlayerName(p) || `Player ${pid}`;
-    const team = readPlayerTeamAbbr(p);
-    const opt = document.createElement("option");
-    opt.value = String(pid);
-    opt.textContent = `${name}${team ? ` (${team})` : ""}`;
-    playerSelect.appendChild(opt);
-  }
-
-  // also warm the playerCache for this game
+  // also warm the playerCache for this game for picks view
   await buildPlayerMapForGames([Number(gameId)]);
 }
 
@@ -325,13 +316,11 @@ async function loadUserPicks() {
       return;
     }
 
-    // Gather unique game ids for by-game warmup
     const uniqueGameIds = [...new Set(
       picks.map(p => readPickGameExternalId(p)).filter(Boolean)
     )];
     await buildPlayerMapForGames(uniqueGameIds);
 
-    // Also gather any player ids still missing in cache and try one-by-one
     const missingPids = [...new Set(
       picks.map(readPickPlayerExternalId).filter(pid => pid != null && !playerCache.has(pid))
     )];
@@ -339,7 +328,6 @@ async function loadUserPicks() {
       await Promise.all(missingPids.map(pid => fetchAndCachePlayer(pid)));
     }
 
-    // Render
     for (const p of picks) {
       const stat    = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
       const line    = ((p.value  ?? p.line)      ?? "").toString();
