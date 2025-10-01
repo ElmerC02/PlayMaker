@@ -84,10 +84,8 @@ const playerCache = new Map(); // key: playerExternalId -> { name, team }
 
 // ===== Batch-enrich players by fetching all players for each game id =====
 async function buildPlayerMapForGames(gameIds) {
-  // Avoid refetching if already cached via previous calls
   const toFetch = gameIds.filter(id => id != null);
 
-  // Fetch each game's players in parallel (using known endpoints)
   const urlsForGame = (gid) => ([
     `${DATA}/players?gameId=${encodeURIComponent(gid)}`,
     `${DATA}/players/by-game/${encodeURIComponent(gid)}`
@@ -106,14 +104,12 @@ async function buildPlayerMapForGames(gameIds) {
   }
 
   const results = await Promise.all(tasks);
-  // Group the first successful list per gid
   const seen = new Set();
   for (const r of results) {
     if (!r || !Array.isArray(r.list) || r.list.length === 0) continue;
     if (seen.has(r.gid)) continue;
     seen.add(r.gid);
 
-    // Fill cache
     for (const p of r.list) {
       const pid  = readPlayerExternalId(p);
       const name = readPlayerName(p);
@@ -125,18 +121,48 @@ async function buildPlayerMapForGames(gameIds) {
   }
 }
 
+// ===== Fallback: fetch a single player by external id and cache it =====
+async function fetchAndCachePlayer(pid) {
+  if (pid == null) return null;
+  if (playerCache.has(pid) && playerCache.get(pid)?.name) return playerCache.get(pid);
+
+  const urls = [
+    `${DATA}/players/${encodeURIComponent(pid)}`,
+    `${DATA}/player/${encodeURIComponent(pid)}`,
+    `${DATA}/api/player/${encodeURIComponent(pid)}`,
+    `${DATA}/api/players/${encodeURIComponent(pid)}`
+  ];
+
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) continue;
+      const obj = await r.json();
+      // obj might be a single player or an array with one player
+      const p = Array.isArray(obj) ? obj[0] : obj;
+      const name = readPlayerName(p) || `Player ${pid}`;
+      const team = readPlayerTeamAbbr(p) || "";
+      playerCache.set(pid, { name, team });
+      return { name, team };
+    } catch {}
+  }
+
+  // If all lookups fail, cache a minimal placeholder to avoid repeated fetches
+  const fallback = { name: `Player ${pid}`, team: "" };
+  playerCache.set(pid, fallback);
+  return fallback;
+}
+
 // ==== LOAD GAMES (from DATA API) ====
 async function loadGames() {
   const gameSelect = $("#game");
   gameSelect.innerHTML = `<option value="">Loading…</option>`;
 
-  // Pick date: use today; change if you want a fixed slate
   const date = todayISO();
 
-  // Your proxy previously used /games/:date on the DATA API
   const urlsToTry = [
     `${DATA}/games/${date}`,
-    `${DATA}/api/games?date=${encodeURIComponent(date)}`, // fallback shape
+    `${DATA}/api/games?date=${encodeURIComponent(date)}`,
   ];
 
   let games = [];
@@ -159,7 +185,6 @@ async function loadGames() {
     return;
   }
 
-  // Populate select
   gameSelect.innerHTML = "";
   for (const g of games) {
     const id = readGameExternalId(g);
@@ -168,12 +193,11 @@ async function loadGames() {
     const away = readTeamAbbr(g, "away") || "AWY";
     const home = readTeamAbbr(g, "home") || "HME";
     const start = readGameStart(g);
-    opt.value = String(id); // external numeric id as string
+    opt.value = String(id);
     opt.textContent = `${away} @ ${home}${start ? ` (${start})` : ""}`;
     gameSelect.appendChild(opt);
   }
 
-  // Trigger players load for first game
   await loadPlayersForSelectedGame();
 }
 
@@ -189,10 +213,8 @@ async function loadPlayersForSelectedGame() {
   }
 
   const urlsToTry = [
-    // Possible DATA API shapes (adjust to match your proxy if needed)
     `${DATA}/players?gameId=${encodeURIComponent(gameId)}`,
     `${DATA}/players/by-game/${encodeURIComponent(gameId)}`,
-    // Fallback: DB API (if you have players seeded & the /api/players route wired)
     `${DB}/api/players?gameId=${encodeURIComponent(gameId)}`
   ];
 
@@ -223,10 +245,13 @@ async function loadPlayersForSelectedGame() {
     const name = readPlayerName(p) || `Player ${pid}`;
     const team = readPlayerTeamAbbr(p);
     const opt = document.createElement("option");
-    opt.value = String(pid); // external numeric id as string
+    opt.value = String(pid);
     opt.textContent = `${name}${team ? ` (${team})` : ""}`;
     playerSelect.appendChild(opt);
   }
+
+  // also warm the playerCache for this game
+  await buildPlayerMapForGames([Number(gameId)]);
 }
 
 // ==== SUBMIT PICK (to DB API using EXTERNAL IDs) ====
@@ -252,12 +277,12 @@ $("#picks-form")?.addEventListener("submit", async (e) => {
   }
 
   const body = {
-    user_id: userId,                    // UUID string (do NOT Number() this)
-    game_external_id: gameExternalId,   // numeric external id
+    user_id: userId,
+    game_external_id: gameExternalId,
     player_external_id: playerExternalId,
     stat_type: statType,
     over_under: overUnder,
-    line: lineVal,                      // may be null
+    line: lineVal, // may be null
   };
 
   try {
@@ -269,7 +294,7 @@ $("#picks-form")?.addEventListener("submit", async (e) => {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data?.ok) {
       alert("✅ Pick saved! ID: " + data.pick_id);
-      await loadUserPicks(); // refresh picks after saving
+      await loadUserPicks();
     } else {
       console.error("Failed to save pick:", res.status, data);
       alert("❌ Error: " + (data?.error || `HTTP ${res.status}`));
@@ -281,7 +306,8 @@ $("#picks-form")?.addEventListener("submit", async (e) => {
 });
 
 // ==== LOAD USER'S SAVED PICKS (from DB API) ====
-// Enrich with player names/teams via DATA API by fetching players for each game
+// Enrich with player names/teams via DATA API by fetching players for each game,
+// and fall back to single-player lookup if needed.
 async function loadUserPicks() {
   const userId = getUserId();
   const list = $("#user-picks");
@@ -299,30 +325,29 @@ async function loadUserPicks() {
       return;
     }
 
-    // Debug (once): log first row keys so we can see the exact field names coming back
-    if (picks.length) {
-      const sample = picks[0];
-      console.log("[picks] sample keys:", Object.keys(sample));
-      console.log("[picks] sample row:", sample);
-    }
-
-    // Gather unique game ids (external if available, else numeric game_id if it looks numeric)
+    // Gather unique game ids for by-game warmup
     const uniqueGameIds = [...new Set(
       picks.map(p => readPickGameExternalId(p)).filter(Boolean)
     )];
-
-    // Fetch players for each game and fill the global playerCache
     await buildPlayerMapForGames(uniqueGameIds);
 
-    // Render with null-safe fields; supports either naming thanks to backend aliases (if present)
+    // Also gather any player ids still missing in cache and try one-by-one
+    const missingPids = [...new Set(
+      picks.map(readPickPlayerExternalId).filter(pid => pid != null && !playerCache.has(pid))
+    )];
+    if (missingPids.length) {
+      await Promise.all(missingPids.map(pid => fetchAndCachePlayer(pid)));
+    }
+
+    // Render
     for (const p of picks) {
       const stat    = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
       const line    = ((p.value  ?? p.line)      ?? "").toString();
       const dir     = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
       const created = p.created_at ? new Date(p.created_at).toLocaleString() : "";
 
-      const gameId  = readPickGameExternalId(p) ?? "";  // robust game id detection
-      const pid     = readPickPlayerExternalId(p);      // robust player id detection
+      const gameId  = readPickGameExternalId(p) ?? "";
+      const pid     = readPickPlayerExternalId(p);
       const meta    = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
       const name    = meta.name || (pid ? `Player ${pid}` : "");
       const team    = meta.team || "";
