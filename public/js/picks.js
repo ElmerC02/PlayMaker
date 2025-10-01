@@ -192,6 +192,26 @@ async function loadPlayersForSelectedGame() {
   }
 }
 
+// ---- Helpers to read IDs from picks regardless of key names ----
+const readPickGameExternalId = (p) =>
+  p?.game_external_id ??
+  p?.gameExternalId ??
+  p?.external_game_id ??
+  p?.ExternalGameID ??
+  // sometimes server may only return game_id; if it's numeric, treat as external id
+  (Number.isFinite(Number(p?.game_id)) ? Number(p.game_id) : null) ??
+  (Number.isFinite(Number(p?.gameId)) ? Number(p.gameId) : null) ??
+  null;
+
+const readPickPlayerExternalId = (p) =>
+  p?.player_external_id ??
+  p?.playerExternalId ??
+  p?.external_player_id ??
+  p?.ExternalPlayerID ??
+  (Number.isFinite(Number(p?.player_id)) ? Number(p.player_id) : null) ??
+  (Number.isFinite(Number(p?.playerId)) ? Number(p.playerId) : null) ??
+  null;
+
 // ==== SUBMIT PICK (to DB API using EXTERNAL IDs) ====
 $("#picks-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -262,24 +282,31 @@ async function loadUserPicks() {
       return;
     }
 
+    // Debug (once): log first row keys so we can see the exact field names coming back
+    if (picks.length) {
+      const sample = picks[0];
+      console.log("[picks] sample keys:", Object.keys(sample));
+      console.log("[picks] sample row:", sample);
+    }
+
     // Build unique player external ids & prefetch
     const uniquePlayerIds = [...new Set(
-      picks.map(p => p.player_external_id ?? p.player_id).filter(Boolean)
+      picks.map(p => readPickPlayerExternalId(p)).filter(Boolean)
     )];
     await Promise.all(uniquePlayerIds.map(id => getPlayerMeta(id)));
 
-    // Render with null-safe fields; supports either naming thanks to backend aliases (if present)
+    // Render with null-safe fields; support multiple naming conventions
     for (const p of picks) {
       const stat    = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
       const line    = ((p.value  ?? p.line)      ?? "").toString();
       const dir     = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
       const created = p.created_at ? new Date(p.created_at).toLocaleString() : "";
-      const gameId  = p.game_external_id ?? p.game_id ?? "";
 
-      const pid  = p.player_external_id ?? p.player_id;
-      const meta = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
-      const name = meta.name || (pid ? `Player ${pid}` : "");
-      const team = meta.team || "";
+      const gameId  = readPickGameExternalId(p) ?? "";         // robust game id detection
+      const pid     = readPickPlayerExternalId(p);             // robust player id detection
+      const meta    = pid ? (playerCache.get(pid) || { name: "", team: "" }) : { name: "", team: "" };
+      const name    = meta.name || (pid ? `Player ${pid}` : "");
+      const team    = meta.team || "";
 
       const li = document.createElement("li");
       li.textContent = [
