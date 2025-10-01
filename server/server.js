@@ -221,49 +221,33 @@ app.post("/api/picks", async (req, res) => {
   }
 });
 
-// GET /api/picks/:user_id
+// GET /api/picks/:user_id  — minimal, no joins, schema-safe
 app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
       SELECT
-        p.id                                      AS pick_id,
-        p.user_id,
-        p.game_id,
-        p.player_id,
-        p.game_external_id,
-        p.player_external_id,
-
-        -- only fields that exist in your schema
-        p.stat_type,
-        p.over_under,
-        p.line::text                              AS line,
-
-        p.created_at,
-
-        -- player & team (works if players.external_id exists and is populated)
-        COALESCE(pl.first_name || ' ' || pl.last_name, '') AS player,
-        COALESCE(t.abbreviation, '')                       AS team,
-
-        -- optional: game date to group cards
-        to_char(g.game_time::date, 'YYYY-MM-DD')          AS game_date
-      FROM picks p
-      LEFT JOIN players pl
-        ON pl.id = p.player_id
-        OR pl.external_id = p.player_external_id
-      LEFT JOIN teams t
-        ON t.id = pl.team_id
-      LEFT JOIN games g
-        ON g.id = p.game_id
-        OR g.external_id = p.game_external_id
-      WHERE p.user_id = $1
-      ORDER BY p.created_at DESC
+        id                  AS pick_id,
+        user_id,
+        game_id,
+        player_id,
+        game_external_id,
+        player_external_id,
+        stat_type,
+        over_under,
+        line::text          AS line,
+        created_at
+      FROM picks
+      WHERE user_id = $1
+      ORDER BY created_at DESC
       `,
       [req.params.user_id]
     );
     res.json(rows);
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    // Temporary log so we can see the exact DB error if any
+    console.error("GET /api/picks failed:", e);
+    res.status(500).json({ error: e.message || "query_failed" });
   }
 });
 
