@@ -139,53 +139,21 @@ app.get("/api/players", async (req, res) => {
 });
 
 /* ================= PICKS ================= */
-// helper to detect UUIDs
-const looksUUID = (s) =>
-  typeof s === "string" &&
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
+/**
+ * We store EXTERNAL numeric ids now, leaving UUIDs NULL.
+ * This avoids UUID resolution and the “invalid input syntax for type uuid” error.
+ */
+const asNumberOrNull = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
 
-// Resolve a game/player UUID from possible inputs (UUID or external numeric id)
-async function resolveIds({ game_id, player_id, game_external_id, player_external_id }) {
-  let gameUUID = null;
-  let playerUUID = null;
-
-  // Game: if looks like UUID, use it; else if numeric/parsable, resolve via external_id
-  if (looksUUID(game_id)) {
-    gameUUID = game_id;
-  } else if (Number.isFinite(Number(game_external_id ?? game_id))) {
-    const { rows } = await pool.query(
-      "SELECT id FROM games WHERE external_id = $1::bigint LIMIT 1",
-      [Number(game_external_id ?? game_id)]
-    );
-    if (rows.length) gameUUID = rows[0].id;
-  }
-
-  // Player: if looks like UUID, use it; else if numeric/parsable, resolve via external_id
-  if (looksUUID(player_id)) {
-    playerUUID = player_id;
-  } else if (Number.isFinite(Number(player_external_id ?? player_id))) {
-    const { rows } = await pool.query(
-      "SELECT id FROM players WHERE external_id = $1::bigint LIMIT 1",
-      [Number(player_external_id ?? player_id)]
-    );
-    if (rows.length) playerUUID = rows[0].id;
-  }
-
-  return { gameUUID, playerUUID };
-}
-
-// POST /api/picks
-// Accepts either:
-//   - internal UUIDs: { game_id, player_id }
-//   - or external numerics: { game_external_id, player_external_id }  (also tolerates game_id/player_id numeric)
-// Also tolerates both payload shapes for pick fields:
-//   - { stat_type, over_under, line }  OR  { market, direction, value }
-// Line is optional (nullable).
+// POST /api/picks  (stores external ids; line optional; supports both payload shapes)
 app.post("/api/picks", async (req, res) => {
   const {
     user_id,
 
-    // ids (may be UUIDs or numerics depending on caller)
+    // ids from client (can be either numeric in game_id/player_id or explicit *_external_id)
     game_id,
     player_id,
     game_external_id,
@@ -205,67 +173,42 @@ app.post("/api/picks", async (req, res) => {
   // Normalize pick fields
   const stat = stat_type || market;
   const dir  = String(over_under || direction || "").toLowerCase();
+  const numLine = asNumberOrNull(line ?? value);
 
-  // Make "line" optional; use numeric if provided under either name
-  const numFrom = (v) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
-  const lineNum = numFrom(line) ?? numFrom(value);
+  // Decide which external ids to store (prefer explicit externals; else numeric from game_id/player_id)
+  const gameExt   = asNumberOrNull(game_external_id ?? game_id);
+  const playerExt = asNumberOrNull(player_external_id ?? player_id);
 
-  if (!user_id) {
-    return res.status(400).json({ error: "Missing required fields: user_id" });
-  }
-  if (!stat) {
-    return res.status(400).json({ error: "Missing required fields: stat_type/market" });
+  // Required: user + external ids + stat + direction
+  if (!user_id || !gameExt || !playerExt || !stat || !dir) {
+    return res.status(400).json({ error: "Missing required fields" });
   }
   if (!["over", "under"].includes(dir)) {
     return res.status(400).json({ error: "direction/over_under must be 'over' or 'under'" });
   }
 
-  // Resolve game/player UUIDs from whatever was sent
-  let gameUUID, playerUUID;
   try {
-    ({ gameUUID, playerUUID } = await resolveIds({
-      game_id,
-      player_id,
-      game_external_id,
-      player_external_id,
-    }));
-  } catch (e) {
-    return res.status(500).json({ error: "Failed to resolve ids" });
-  }
-
-  if (!gameUUID || !playerUUID) {
-    return res.status(400).json({
-      error:
-        "Could not resolve game_id/player_id. Ensure the game and player exist in DB (match external_id).",
-    });
-  }
-
-  try {
-    // Insert using columns that exist in your schema (no player_name/team_abbrev)
     const { rows } = await pool.query(
       `
       INSERT INTO picks (
         user_id,
+        -- keep internal UUIDs NULL for now
         game_id, player_id,
-        market, value, direction,
+        -- persist EXTERNAL numeric ids
+        game_external_id, player_external_id,
+        -- write both naming styles for compatibility
+        market, direction, value,
         stat_type, over_under, line
       )
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      VALUES ($1, NULL, NULL, $2, $3, $4, $5, $6, $7, $8, $9)
       RETURNING id
       `,
       [
         user_id,
-        gameUUID,
-        playerUUID,
-        stat,        // market
-        lineNum,     // value (nullable)
-        dir,         // direction
-        stat,        // stat_type (compat)
-        dir,         // over_under (compat)
-        lineNum,     // line (compat, nullable)
+        gameExt,
+        playerExt,
+        stat, dir, numLine, // market/direction/value
+        stat, dir, numLine, // stat_type/over_under/line (compat)
       ]
     );
 
@@ -278,7 +221,7 @@ app.post("/api/picks", async (req, res) => {
   }
 });
 
-// GET /api/picks/:user_id
+// GET /api/picks/:user_id  (join players by UUID OR external id so names appear)
 app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -288,13 +231,17 @@ app.get("/api/picks/:user_id", async (req, res) => {
         p.user_id,
         p.game_id,
         p.player_id,
+        p.game_external_id,
+        p.player_external_id,
         p.market,
         p.value,
         p.direction,
         p.created_at,
-        (pl.first_name || ' ' || pl.last_name) AS player_full_name
+        COALESCE(pl.first_name || ' ' || pl.last_name, '') AS player_full_name
       FROM picks p
-      LEFT JOIN players pl ON pl.id = p.player_id
+      LEFT JOIN players pl
+        ON (pl.id = p.player_id)
+        OR (pl.external_id = p.player_external_id)
       WHERE p.user_id = $1
       ORDER BY p.created_at DESC
       `,
@@ -367,7 +314,6 @@ app.post("/api/login", async (req, res) => {
         email: rows[0].email,
         display_name: rows[0].display_name,
       },
-      // token: "...", // add JWT later if needed
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
