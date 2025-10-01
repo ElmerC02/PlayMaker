@@ -227,35 +227,35 @@ app.get("/api/picks/:user_id", async (req, res) => {
     const { rows } = await pool.query(
       `
       SELECT
-        p.id                                             AS pick_id,
+        p.id                                      AS pick_id,
         p.user_id,
         p.game_id,
         p.player_id,
         p.game_external_id,
         p.player_external_id,
 
-        -- normalize names your UI already uses
-        COALESCE(p.stat_type,  p.market)                 AS stat_type,
-        COALESCE(p.over_under, p.direction)              AS over_under,
-        COALESCE(p.line,       p.value)::text            AS line,
+        -- only fields that exist in your schema
+        p.stat_type,
+        p.over_under,
+        p.line::text                              AS line,
 
         p.created_at,
 
-        -- player & team (works with UUID or external_id paths)
+        -- player & team (works if players.external_id exists and is populated)
         COALESCE(pl.first_name || ' ' || pl.last_name, '') AS player,
         COALESCE(t.abbreviation, '')                       AS team,
 
         -- optional: game date to group cards
-        to_char(g.game_time::date, 'YYYY-MM-DD')         AS game_date
+        to_char(g.game_time::date, 'YYYY-MM-DD')          AS game_date
       FROM picks p
       LEFT JOIN players pl
         ON pl.id = p.player_id
-        OR (pl.external_id = p.player_external_id)
+        OR pl.external_id = p.player_external_id
       LEFT JOIN teams t
         ON t.id = pl.team_id
       LEFT JOIN games g
         ON g.id = p.game_id
-        OR (g.external_id = p.game_external_id)
+        OR g.external_id = p.game_external_id
       WHERE p.user_id = $1
       ORDER BY p.created_at DESC
       `,
