@@ -221,27 +221,41 @@ app.post("/api/picks", async (req, res) => {
   }
 });
 
-// GET /api/picks/:user_id  (join players by UUID OR external id so names appear)
+// GET /api/picks/:user_id
 app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
       SELECT
-        p.id AS pick_id,
+        p.id                                             AS pick_id,
         p.user_id,
         p.game_id,
         p.player_id,
         p.game_external_id,
         p.player_external_id,
-        p.market,
-        p.value,
-        p.direction,
+
+        -- normalize names your UI already uses
+        COALESCE(p.stat_type,  p.market)                 AS stat_type,
+        COALESCE(p.over_under, p.direction)              AS over_under,
+        COALESCE(p.line,       p.value)::text            AS line,
+
         p.created_at,
-        COALESCE(pl.first_name || ' ' || pl.last_name, '') AS player_full_name
+
+        -- player & team (works with UUID or external_id paths)
+        COALESCE(pl.first_name || ' ' || pl.last_name, '') AS player,
+        COALESCE(t.abbreviation, '')                       AS team,
+
+        -- optional: game date to group cards
+        to_char(g.game_time::date, 'YYYY-MM-DD')         AS game_date
       FROM picks p
       LEFT JOIN players pl
-        ON (pl.id = p.player_id)
+        ON pl.id = p.player_id
         OR (pl.external_id = p.player_external_id)
+      LEFT JOIN teams t
+        ON t.id = pl.team_id
+      LEFT JOIN games g
+        ON g.id = p.game_id
+        OR (g.external_id = p.game_external_id)
       WHERE p.user_id = $1
       ORDER BY p.created_at DESC
       `,
