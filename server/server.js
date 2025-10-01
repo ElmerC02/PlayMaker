@@ -221,7 +221,7 @@ app.post("/api/picks", async (req, res) => {
   }
 });
 
-// GET /api/picks/:user_id  — minimal, no joins, schema-safe
+// GET /api/picks/:user_id — minimal, with aliases
 app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -233,9 +233,16 @@ app.get("/api/picks/:user_id", async (req, res) => {
         player_id,
         game_external_id,
         player_external_id,
+
         stat_type,
         over_under,
         line::text          AS line,
+
+        -- aliases to satisfy older UI
+        stat_type           AS market,
+        over_under          AS direction,
+        line::text          AS value,
+
         created_at
       FROM picks
       WHERE user_id = $1
@@ -245,8 +252,6 @@ app.get("/api/picks/:user_id", async (req, res) => {
     );
     res.json(rows);
   } catch (e) {
-    // Temporary log so we can see the exact DB error if any
-    console.error("GET /api/picks failed:", e);
     res.status(500).json({ error: e.message || "query_failed" });
   }
 });
