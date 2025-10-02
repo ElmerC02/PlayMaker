@@ -33,6 +33,8 @@
   <script src="/js/config.js"></script>
   <!-- (Optional) your global JS -->
   <script src="js/main.js" defer></script>
+  <!-- Picks page logic (enriches with /players?gameId=...) -->
+  <script src="js/picks.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -66,10 +68,12 @@
         <button id="refresh-btn" type="button">Refresh</button>
         <span id="status" class="muted" role="status" aria-live="polite">Loading…</span>
       </div>
+
+      <!-- This is where the enriched list is rendered by picks.js -->
       <ul id="user-picks"></ul>
-      <div id="picks-root" class="cards" aria-busy="true">
-        <!-- content injected by script -->
-      </div>
+
+      <!-- You can keep this for card-style rendering if you want later -->
+      <div id="picks-root" class="cards" aria-busy="true"></div>
     </section>
   </main>
 
@@ -78,97 +82,5 @@
     <p>This project is for educational purposes only. All names, logos, and images belong to their respective owners.</p>
     <p>&copy; 2025 PlayMaker</p>
   </footer>
-
-  <!-- Page script -->
-  <script>
-  (function () {
-    const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "https://api.eocyber.net";
-
-    const root = document.getElementById("picks-root");
-    const statusEl = document.getElementById("status");
-    const refreshBtn = document.getElementById("refresh-btn");
-
-    // Back-compat: migrate legacy storage if present
-    (function migrateLegacyStorage(){
-      const legacyId = localStorage.getItem("user_id");
-      const legacyName = localStorage.getItem("username");
-      if (legacyId && !localStorage.getItem("pm_user")) {
-        localStorage.setItem("pm_user", JSON.stringify({ id: legacyId, display_name: legacyName || "User" }));
-      }
-    })();
-
-    function out(html) { root.innerHTML = html; }
-    function fmtTs(v) {
-      if (!v) return "";
-      const d = new Date(v);
-      return isNaN(d) ? String(v) : d.toLocaleString();
-    }
-
-    function renderEmpty() {
-      out(`
-        <div class="empty">
-          <p>You don’t have any picks yet.</p>
-          <p><a href="index.html">Make your first pick →</a></p>
-        </div>
-      `);
-    }
-
-    function renderList(picks) {
-      out(picks.map(p => {
-        const when = fmtTs(p.created_at);
-        const name = p.player_full_name || "—";
-        return `
-          <div class="card">
-            <h3>${p.market.toUpperCase()} • ${String(p.direction).toUpperCase()} ${p.value}</h3>
-            <p>${name}</p>
-            <p class="muted">Game: ${String(p.game_id).slice(0,8)} • ${when}</p>
-          </div>
-        `;
-      }).join(""));
-    }
-
-    async function load() {
-      const user = JSON.parse(localStorage.getItem("pm_user") || "null");
-      if (!user?.id) {
-        out('<p class="error">⚠️ You must be logged in to see your picks. <a href="login.html">Log in</a>.</p>');
-        statusEl.textContent = "Not logged in";
-        return;
-      }
-
-      root.setAttribute("aria-busy", "true");
-      statusEl.textContent = "Loading…";
-      try {
-        const rsp = await fetch(`${API}/api/picks/${user.id}`, { cache: "no-store" });
-        if (!rsp.ok) throw new Error(`HTTP ${rsp.status}`);
-        const picks = await rsp.json();
-        if (!Array.isArray(picks) || picks.length === 0) renderEmpty();
-        else renderList(picks);
-        statusEl.textContent = "Up to date";
-      } catch (e) {
-        console.error("load picks:", e);
-        out('<p class="error">Failed to load picks.</p>');
-        statusEl.textContent = "Error";
-      } finally {
-        root.removeAttribute("aria-busy");
-      }
-    }
-
-    // Refresh & visibility re-load
-    refreshBtn.addEventListener("click", load);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
-
-    // Optional: Sign out button in menu
-    const logoutBtn = document.getElementById("logout-btn");
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        localStorage.removeItem("pm_user");
-        localStorage.removeItem("pm_token");
-        location.href = "login.html";
-      });
-    }
-
-    load();
-  })();
-  </script>
 </body>
 </html>
