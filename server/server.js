@@ -55,6 +55,60 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
+/* ============== ADMIN (1A) ============== */
+// Set this in Azure App Service > Configuration > Application settings
+const ADMIN_KEY = process.env.ADMIN_KEY || "";
+
+// POST /api/admin/backfill-pick-ids
+// Fills picks.game_id and picks.player_id (UUIDs) where NULL by matching external_id
+app.post("/api/admin/backfill-pick-ids", async (req, res) => {
+  const key = req.header("x-admin-key") || req.query.key || "";
+  if (!ADMIN_KEY || key !== ADMIN_KEY) {
+    return res.status(403).json({ error: "forbidden" });
+  }
+
+  try {
+    // Backfill game_id from game_external_id
+    const upGames = await pool.query(`
+      WITH matched AS (
+        SELECT p.id AS pick_id, g.id AS game_uuid
+        FROM picks p
+        JOIN games g ON g.external_id = p.game_external_id
+        WHERE p.game_id IS NULL AND p.game_external_id IS NOT NULL
+      )
+      UPDATE picks p
+      SET game_id = m.game_uuid
+      FROM matched m
+      WHERE p.id = m.pick_id
+      RETURNING p.id
+    `);
+
+    // Backfill player_id from player_external_id
+    const upPlayers = await pool.query(`
+      WITH matched AS (
+        SELECT p.id AS pick_id, pl.id AS player_uuid
+        FROM picks p
+        JOIN players pl ON pl.external_id = p.player_external_id
+        WHERE p.player_id IS NULL AND p.player_external_id IS NOT NULL
+      )
+      UPDATE picks p
+      SET player_id = m.player_uuid
+      FROM matched m
+      WHERE p.id = m.pick_id
+      RETURNING p.id
+    `);
+
+    res.json({
+      ok: true,
+      updated_game_ids: upGames.rowCount || 0,
+      updated_player_ids: upPlayers.rowCount || 0,
+    });
+  } catch (e) {
+    console.error("backfill error:", e);
+    res.status(500).json({ error: e.message || "backfill_failed" });
+  }
+});
+
 /* ================ GAMES ================== */
 // GET /api/games?date=YYYY-MM-DD
 // Schema: games(id, external_id, home_team_id, away_team_id, game_time, status)
