@@ -25,8 +25,30 @@ function getQueryParam(name) {
   return m && m.trim() ? m.trim() : null;
 }
 
-function safeUpper(s) {
-  return String(s || "").toUpperCase();
+async function fetchJsonOk(url, opts = {}) {
+  const res = await fetch(url, { cache: "no-store", ...opts });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    const err = new Error(`HTTP ${res.status} for ${url}`);
+    err.status = res.status;
+    err.payload = text;
+    throw err;
+  }
+  return res.json();
+}
+
+async function firstOk(urls) {
+  let lastErr = null;
+  for (const u of urls) {
+    try {
+      const j = await fetchJsonOk(u);
+      return { url: u, json: j };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  if (lastErr) throw lastErr;
+  throw new Error("No URLs provided");
 }
 
 // ===== TABS =====
@@ -56,9 +78,7 @@ async function loadGameHeader(game) {
   const scoreboardTeams = $$(".scoreboard .team");
 
   title.textContent = `${game.away} @ ${game.home}`;
-  subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${
-    game.status || "Scheduled"
-  }`;
+  subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${game.status || "Scheduled"}`;
 
   if (scoreboardTeams[0]) {
     scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
@@ -68,23 +88,130 @@ async function loadGameHeader(game) {
   }
 }
 
-// ===== PLAYER RENDERING =====
-function renderPlayerLines(players) {
+// ===== PROPS NORMALIZATION =====
+/**
+ * Accepts various SDIO payloads and returns:
+ * Map<player_id, { player_id, name, team, position, markets: [{market, line}] }>
+ *
+ * Recognized stat labels (case-insensitive):
+ *   points, rebounds, assists, pra, pts+reb, pts+ast, reb+ast, threes, blocks, steals, stocks
+ * We’ll display only points/rebounds/assists in the current UI.
+ */
+function normalizePlayerProps(raw) {
+  const byPlayer = new Map();
+
+  // Common SDIO shapes:
+  // - Array of { PlayerID, Name, Team, Position, StatType, Line }
+  // - Array of { PlayerID, FirstName, LastName, Team, Position, PropType, Value }
+  // - Array of { PlayerID, ... , Market, Line }
+  const arr = Array.isArray(raw) ? raw : (
+    Array.isArray(raw?.PlayerProps) ? raw.PlayerProps :
+    Array.isArray(raw?.Props) ? raw.Props :
+    []
+  );
+
+  const readStr = (x, ...keys) => {
+    for (const k of keys) {
+      const v = x?.[k];
+      if (typeof v === "string" && v.trim()) return v.trim();
+    }
+    return null;
+  };
+  const readNum = (x, ...keys) => {
+    for (const k of keys) {
+      const v = x?.[k];
+      const n = typeof v === "number" ? v : (typeof v === "string" ? parseFloat(v) : NaN);
+      if (Number.isFinite(n)) return n;
+    }
+    return null;
+  };
+
+  for (const p of arr) {
+    const player_id = Number(p.PlayerID ?? p.StatsPlayerID ?? p.Id ?? p.PlayerId ?? 0) || 0;
+    if (!player_id) continue;
+
+    const first = readStr(p, "FirstName") || "";
+    const last = readStr(p, "LastName") || "";
+    const name = readStr(p, "Name") || `${first} ${last}`.trim() || "Unknown Player";
+    const team = readStr(p, "Team") || readStr(p, "TeamAbbr") || "";
+    const position = readStr(p, "Position") || "";
+
+    let rawType = readStr(p, "StatType") || readStr(p, "PropType") || readStr(p, "Market") || "";
+    rawType = (rawType || "").toLowerCase();
+
+    // map vendor variants to our canonical market keys
+    const marketMap = new Map([
+      ["points", "points"], ["pts", "points"],
+      ["rebounds", "rebounds"], ["rebs", "rebounds"],
+      ["assists", "assists"], ["asts", "assists"],
+      ["pra", "pra"], ["pts+reb+ast", "pra"], ["pts+reb+asts", "pra"],
+      ["pts+reb", "pts+reb"], ["pointsrebounds", "pts+reb"],
+      ["pts+ast", "pts+ast"],
+      ["reb+ast", "reb+ast"],
+      ["threes", "threes"], ["3pm", "threes"], ["threepointersmade", "threes"],
+      ["blocks", "blocks"], ["steals", "steals"],
+      ["stocks", "stocks"], ["blk+stl", "stocks"],
+    ]);
+
+    // try to smart-detect when rawType includes words like "player points"
+    if (!marketMap.has(rawType)) {
+      if (/point/i.test(rawType)) rawType = "points";
+      else if (/assist/i.test(rawType)) rawType = "assists";
+      else if (/rebound/i.test(rawType)) rawType = "rebounds";
+    }
+
+    const market = marketMap.get(rawType) || rawType || "points";
+    const line = readNum(p, "Line", "Value", "OverUnder", "OverUnderPoints");
+
+    if (!Number.isFinite(line)) continue; // skip malformed
+
+    if (!byPlayer.has(player_id)) {
+      byPlayer.set(player_id, { player_id, name, team, position, markets: [] });
+    }
+    const rec = byPlayer.get(player_id);
+
+    // dedupe same market if duplicates
+    if (!rec.markets.some((m) => m.market === market)) {
+      rec.markets.push({ market, line });
+    }
+  }
+
+  // Only expose PTS/REB/AST for now (simple UI). Keep others if you want later.
+  for (const rec of byPlayer.values()) {
+    rec.markets = rec.markets.filter(m => ["points", "rebounds", "assists"].includes(m.market));
+  }
+
+  // Drop players with no supported markets
+  return [...byPlayer.values()].filter(p => p.markets.length);
+}
+
+// ===== PLAYER RENDERING (LOCKED LINES) =====
+function renderPlayerLinesFromProps(playersWithProps) {
   const wrap = $("#player-lines");
-  if (!players.length) {
-    wrap.innerHTML = `<p class="error">No players found for this game.</p>`;
+  if (!playersWithProps.length) {
+    wrap.innerHTML = `<p class="error">No player lines available for this game.</p>`;
     return;
   }
 
   const frag = document.createDocumentFragment();
 
-  players.forEach((p) => {
+  playersWithProps.forEach((p) => {
     const fs = document.createElement("fieldset");
     fs.className = "field";
+    fs.dataset.playerId = String(p.player_id);
+
+    // default market = first available
+    const defaultMarket = p.markets[0]?.market;
+    const defaultLine = p.markets[0]?.line ?? null;
+
     const statId = `stat-${p.player_id}`;
-    const lineId = `line-${p.player_id}`;
+    const lineViewId = `line-${p.player_id}`;
     const overId = `over-${p.player_id}`;
     const underId = `under-${p.player_id}`;
+
+    const marketOptions = p.markets
+      .map(m => `<option value="${m.market}" data-line="${m.line}">${labelForMarket(m.market)}</option>`)
+      .join("");
 
     fs.innerHTML = `
       <legend>${p.name} <span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span></legend>
@@ -92,15 +219,13 @@ function renderPlayerLines(players) {
       <div class="field-row">
         <label for="${statId}">Stat</label>
         <select id="${statId}" data-player-id="${p.player_id}">
-          <option value="points">Points</option>
-          <option value="rebounds">Rebounds</option>
-          <option value="assists">Assists</option>
+          ${marketOptions}
         </select>
       </div>
 
       <div class="field-row">
-        <label for="${lineId}">Line</label>
-        <input type="number" id="${lineId}" min="0" max="200" step="0.5" placeholder="e.g. 25.5" />
+        <span>Line</span>
+        <strong id="${lineViewId}" class="locked-line">${defaultLine ?? "—"}</strong>
       </div>
 
       <div class="field-row">
@@ -111,11 +236,41 @@ function renderPlayerLines(players) {
 
       <p class="error" id="err-${p.player_id}" hidden></p>
     `;
+
     frag.appendChild(fs);
   });
 
   wrap.innerHTML = "";
   wrap.appendChild(frag);
+
+  // Wire up market -> line display updates
+  playersWithProps.forEach((p) => {
+    const sel = document.getElementById(`stat-${p.player_id}`);
+    const lineEl = document.getElementById(`line-${p.player_id}`);
+    if (!sel || !lineEl) return;
+    sel.addEventListener("change", () => {
+      const opt = sel.selectedOptions[0];
+      const ln = opt?.getAttribute("data-line");
+      lineEl.textContent = ln ?? "—";
+    });
+  });
+}
+
+function labelForMarket(market) {
+  switch (market) {
+    case "points": return "Points";
+    case "rebounds": return "Rebounds";
+    case "assists": return "Assists";
+    case "pra": return "Pts+Reb+Ast";
+    case "pts+reb": return "Pts+Reb";
+    case "pts+ast": return "Pts+Ast";
+    case "reb+ast": return "Reb+Ast";
+    case "threes": return "3PM";
+    case "blocks": return "Blocks";
+    case "steals": return "Steals";
+    case "stocks": return "Stocks (Blk+Stl)";
+    default: return market;
+  }
 }
 
 // ===== SUBMIT HANDLER =====
@@ -139,40 +294,49 @@ async function submitPicks(e) {
   const outgoing = [];
 
   for (const fs of fieldsets) {
+    const playerIdAttr = fs.dataset.playerId;
     const statSel = fs.querySelector("select[id^=stat-]");
-    const lineInp = fs.querySelector("input[id^=line-]");
     const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
-    if (!ouRadio) continue; // only save the ones the user picked
 
-    // external ids (numbers from SportsDataIO)
+    if (!ouRadio || !statSel) continue; // only save selected picks
+
+    // ids
     const gameExternal = window.__GAME_ID__;
-    const playerExternal = Number(statSel?.dataset.playerId || 0);
+    const playerExternal = Number(playerIdAttr || 0);
 
-    // optional line (accept comma)
-    const raw = (lineInp?.value ?? "").trim();
-    const parsed = raw ? parseFloat(raw.replace(',', '.')) : null;
-    const hasNumericLine = Number.isFinite(parsed);
+    // market & locked line from option
+    const opt = statSel.selectedOptions[0];
+    const market = (statSel.value || "points").toLowerCase();
+    const line = opt ? parseFloat(opt.getAttribute("data-line") || "NaN") : NaN;
+
+    if (!Number.isFinite(line)) {
+      console.warn("Skipping pick with missing provider line", { playerExternal, market });
+      continue;
+    }
 
     const dir = String(ouRadio.value).toLowerCase();
-    const market = statSel?.value || "points";
 
-    // Build body:
     const body = {
       user_id: userId,
+
       // always include external numeric ids
       game_external_id: Number(gameExternal),
       player_external_id: Number(playerExternal),
 
-      // include internal UUIDs *only if* they look like UUIDs
+      // include internal UUIDs *only if* they look like UUIDs (future-proof)
       ...(isUUID(gameExternal) ? { game_id: gameExternal } : {}),
       ...(isUUID(playerExternal) ? { player_id: playerExternal } : {}),
 
-      // support both naming styles to satisfy either server version
+      // canonical fields expected by server
       stat_type: market,
       over_under: dir,
       market,
       direction: dir,
-      ...(hasNumericLine ? { line: parsed, value: parsed } : {}),
+
+      // locked provider line
+      line,
+      value: line,
+      line_source: "sportsdataio",
     };
 
     outgoing.push(body);
@@ -212,45 +376,8 @@ async function submitPicks(e) {
     alert(`✅ Saved ${saved} pick${saved > 1 ? "s" : ""}!`);
     if (confirm("View your picks now?")) location.href = "picks.html";
   } else {
-    alert("Nothing was saved. If this persists, we’ll enable external-id support on the server.");
+    alert("Nothing was saved. If this persists, we’ll verify the props endpoint in the proxy.");
   }
-}
-
-// ===== ROSTER HELPERS (new) =====
-const INACTIVE_FLAGS = ["OUT", "DOUBTFUL"];
-
-function isActiveFromSDIO(p) {
-  // Prefer explicit booleans/strings if present
-  const status = safeUpper(p.Status || p.InjuryStatus || "ACTIVE");
-  const activeFlag = (p.Active === true) || status === "ACTIVE";
-  const injuryStr = safeUpper(p.InjuryStatus);
-  const isInactiveByInjury = INACTIVE_FLAGS.some(flag => injuryStr.includes(flag));
-  return activeFlag && !isInactiveByInjury;
-}
-
-function mapPlayerBasic(p) {
-  const id = p.PlayerID ?? p.StatsPlayerID ?? p.NbaDotComPlayerID ?? null;
-  const name = [p.FirstName, p.LastName].filter(Boolean).join(" ") || p.Name || "Unknown Player";
-  return {
-    player_id: id,
-    name,
-    team: p.Team || "",
-    position: p.Position || p.PositionCategory || "",
-  };
-}
-
-async function fetchBoxscorePreferFallback(gameId) {
-  // 1) Try the working endpoint first
-  let res = await fetch(`${API}/boxscore-or-fallback/${gameId}`, { cache: "no-store" });
-  if (res.ok) return res.json();
-
-  // 2) Fall back to legacy /boxscore (may have PlayerGames only when live/final)
-  res = await fetch(`${API}/boxscore/${gameId}`, { cache: "no-store" });
-  if (res.ok) return res.json();
-
-  // 3) Throw a detailed error
-  const text = await res.text().catch(() => "");
-  throw new Error(`/boxscore-or-fallback and /boxscore unavailable. Last status: ${res.status} ${text}`);
 }
 
 // ===== BOOTSTRAP =====
@@ -269,58 +396,54 @@ async function boot() {
   window.__GAME_ID__ = gameId;
 
   try {
-    // Unified data source: prefer /boxscore-or-fallback, else /boxscore
-    const boxScore = await fetchBoxscorePreferFallback(gameId);
+    // Load BoxScore (for header teams/time/status); prefer best-effort
+    const box = await (async () => {
+      try {
+        const bs = await firstOk([
+          `${API}/boxscore-or-fallback/${gameId}`,
+          `${API}/boxscore/${gameId}`,
+        ]);
+        return bs.json || null;
+      } catch {
+        return null;
+      }
+    })();
 
-    // Derive teams from query (preferred) or BoxScore meta
-    const metaGame = boxScore?.Game || {};
-    const home = qHome || metaGame.HomeTeam || "";
-    const away = qAway || metaGame.AwayTeam || "";
+    const home = qHome || box?.Game?.HomeTeam || "";
+    const away = qAway || box?.Game?.AwayTeam || "";
 
-    // Header (works even if PlayerGames are empty)
     await loadGameHeader({
       home,
       away,
-      start_time: metaGame.DateTime || null,
-      status: metaGame.Status || "Scheduled",
+      start_time: box?.Game?.DateTime || null,
+      status: box?.Game?.Status || "Scheduled",
     });
 
-    // 1) If PlayerGames are present, use them (game live or final)
-    const playerGames = Array.isArray(boxScore?.PlayerGames) ? boxScore.PlayerGames : [];
-    if (playerGames.length) {
-      const players = playerGames.map(p => ({
-        player_id: p.PlayerID,
-        name: p.Name || "Unknown Player",
-        team: p.Team,
-        position: p.Position,
-      }));
-      renderPlayerLines(players);
-      $("#pick-form").addEventListener("submit", submitPicks);
+    // === Get Player Props (primary data for this page) ===
+    const { json: propsRaw } = await firstOk([
+      `${API}/player-props-or-fallback/${gameId}`,
+      `${API}/player-props/${gameId}`,
+      `${API}/props/${gameId}`,
+    ]);
+
+    const playersWithProps = normalizePlayerProps(propsRaw);
+
+    if (!playersWithProps.length) {
+      $("#player-lines").innerHTML = `<p class="error">No supported props (PTS/REB/AST) were found for this game.</p>`;
       return;
     }
 
-    // 2) Pregame/finished fallback: use rosters embedded in the fallback payload
-    const homeRoster = Array.isArray(boxScore?.HomeRoster) ? boxScore.HomeRoster : [];
-    const awayRoster = Array.isArray(boxScore?.AwayRoster) ? boxScore.AwayRoster : [];
+    // Sort a little: by team, then by name
+    playersWithProps.sort((a, b) =>
+      (a.team || "").localeCompare(b.team || "") || (a.name || "").localeCompare(b.name || "")
+    );
 
-    if (!homeRoster.length && !awayRoster.length) {
-      $("#player-lines").innerHTML = `<p class="error">No roster data available for Game ${gameId}.</p>`;
-      return;
-    }
-
-    // Prefer "active" filter; if it empties out (e.g., missing InjuryStatus), fall back to full roster
-    let homeActive = homeRoster.filter(isActiveFromSDIO);
-    let awayActive = awayRoster.filter(isActiveFromSDIO);
-    if (!homeActive.length) homeActive = homeRoster;
-    if (!awayActive.length) awayActive = awayRoster;
-
-    const players = [...homeActive, ...awayActive].map(mapPlayerBasic);
-
-    renderPlayerLines(players);
+    renderPlayerLinesFromProps(playersWithProps);
     $("#pick-form").addEventListener("submit", submitPicks);
   } catch (err) {
     $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
     console.error("Error loading game:", err);
   }
 }
+
 document.addEventListener("DOMContentLoaded", boot);
