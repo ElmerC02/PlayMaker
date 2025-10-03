@@ -25,6 +25,10 @@ function getQueryParam(name) {
   return m && m.trim() ? m.trim() : null;
 }
 
+function safeUpper(s) {
+  return String(s || "").toUpperCase();
+}
+
 // ===== TABS =====
 function setupTabs() {
   const tabs = $$(".tabs [role=tab]");
@@ -211,6 +215,44 @@ async function submitPicks(e) {
     alert("Nothing was saved. If this persists, we’ll enable external-id support on the server.");
   }
 }
+
+// ===== ROSTER HELPERS (new) =====
+const INACTIVE_FLAGS = ["OUT", "DOUBTFUL"];
+
+function isActiveFromSDIO(p) {
+  // Prefer explicit booleans/strings if present
+  const status = safeUpper(p.Status || p.InjuryStatus || "ACTIVE");
+  const activeFlag = (p.Active === true) || status === "ACTIVE";
+  const injuryStr = safeUpper(p.InjuryStatus);
+  const isInactiveByInjury = INACTIVE_FLAGS.some(flag => injuryStr.includes(flag));
+  return activeFlag && !isInactiveByInjury;
+}
+
+function mapPlayerBasic(p) {
+  const id = p.PlayerID ?? p.StatsPlayerID ?? p.NbaDotComPlayerID ?? null;
+  const name = [p.FirstName, p.LastName].filter(Boolean).join(" ") || p.Name || "Unknown Player";
+  return {
+    player_id: id,
+    name,
+    team: p.Team || "",
+    position: p.Position || p.PositionCategory || "",
+  };
+}
+
+async function fetchBoxscorePreferFallback(gameId) {
+  // 1) Try the working endpoint first
+  let res = await fetch(`${API}/boxscore-or-fallback/${gameId}`, { cache: "no-store" });
+  if (res.ok) return res.json();
+
+  // 2) Fall back to legacy /boxscore (may have PlayerGames only when live/final)
+  res = await fetch(`${API}/boxscore/${gameId}`, { cache: "no-store" });
+  if (res.ok) return res.json();
+
+  // 3) Throw a detailed error
+  const text = await res.text().catch(() => "");
+  throw new Error(`/boxscore-or-fallback and /boxscore unavailable. Last status: ${res.status} ${text}`);
+}
+
 // ===== BOOTSTRAP =====
 async function boot() {
   setupTabs();
@@ -227,20 +269,20 @@ async function boot() {
   window.__GAME_ID__ = gameId;
 
   try {
-    // Try BoxScore first (will have PlayerGames only in-progress/finished)
-    const bsRes = await fetch(`${API}/boxscore/${gameId}`, { cache: "no-store" });
-    const boxScore = bsRes.ok ? await bsRes.json() : null;
+    // Unified data source: prefer /boxscore-or-fallback, else /boxscore
+    const boxScore = await fetchBoxscorePreferFallback(gameId);
 
     // Derive teams from query (preferred) or BoxScore meta
-    const home = qHome || boxScore?.Game?.HomeTeam || "";
-    const away = qAway || boxScore?.Game?.AwayTeam || "";
+    const metaGame = boxScore?.Game || {};
+    const home = qHome || metaGame.HomeTeam || "";
+    const away = qAway || metaGame.AwayTeam || "";
 
     // Header (works even if PlayerGames are empty)
     await loadGameHeader({
       home,
       away,
-      start_time: boxScore?.Game?.DateTime || null,
-      status: boxScore?.Game?.Status || "Scheduled",
+      start_time: metaGame.DateTime || null,
+      status: metaGame.Status || "Scheduled",
     });
 
     // 1) If PlayerGames are present, use them (game live or final)
@@ -257,30 +299,22 @@ async function boot() {
       return;
     }
 
-    // 2) Pregame fallback: fetch active rosters by TEAM
-    if (!home || !away) {
-      $("#player-lines").innerHTML = `<p class="error">Teams unavailable for Game ${gameId}.</p>`;
+    // 2) Pregame/finished fallback: use rosters embedded in the fallback payload
+    const homeRoster = Array.isArray(boxScore?.HomeRoster) ? boxScore.HomeRoster : [];
+    const awayRoster = Array.isArray(boxScore?.AwayRoster) ? boxScore.AwayRoster : [];
+
+    if (!homeRoster.length && !awayRoster.length) {
+      $("#player-lines").innerHTML = `<p class="error">No roster data available for Game ${gameId}.</p>`;
       return;
     }
 
-    // These proxy routes should map to SportsDataIO v3 "Players/{TEAM}".
-    const [homeRes, awayRes] = await Promise.all([
-      fetch(`${API}/players-active/${home}`, { cache: "no-store" }),
-      fetch(`${API}/players-active/${away}`, { cache: "no-store" }),
-    ]);
+    // Prefer "active" filter; if it empties out (e.g., missing InjuryStatus), fall back to full roster
+    let homeActive = homeRoster.filter(isActiveFromSDIO);
+    let awayActive = awayRoster.filter(isActiveFromSDIO);
+    if (!homeActive.length) homeActive = homeRoster;
+    if (!awayActive.length) awayActive = awayRoster;
 
-    if (!homeRes.ok || !awayRes.ok) throw new Error("Failed to load team rosters");
-
-    const [homePlayers, awayPlayers] = await Promise.all([homeRes.json(), awayRes.json()]);
-
-    const players = [...homePlayers, ...awayPlayers]
-      .filter(p => p?.Active === true) // season-active only
-      .map(p => ({
-        player_id: p.PlayerID,
-        name: `${p.FirstName} ${p.LastName}`.trim(),
-        team: p.Team,
-        position: p.Position,
-      }));
+    const players = [...homeActive, ...awayActive].map(mapPlayerBasic);
 
     renderPlayerLines(players);
     $("#pick-form").addEventListener("submit", submitPicks);
