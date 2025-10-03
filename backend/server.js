@@ -41,6 +41,7 @@ app.get("/", (_req, res) => {
 // ===== CONFIG =====
 const API_KEY = process.env.SPORTSDATA_API_KEY;
 const BASE_URL = "https://api.sportsdata.io/v3/nba/scores/json";
+const BUILD_TAG = "2025-10-02-players-active+injuries+routes+fallback";
 
 // Helper to call SportsDataIO with header + simple logging
 async function sdioFetch(url) {
@@ -59,21 +60,17 @@ async function sdioFetch(url) {
   return resp;
 }
 
-// ===== HEALTH =====
-app.get("/api/health", (_req, res) => res.json({ ok: true }));
-
-// Build/version pings
-app.get("/api/health", (_req, res) => res.json({ ok: true, build: "2025-10-02T-players-active+injuries" }));
-
-// Quick route list (debug)
+// ===== HEALTH + ROUTE LIST (debug) =====
+app.get("/api/health", (_req, res) => res.json({ ok: true, build: BUILD_TAG }));
 app.get("/__routes", (_req, res) => {
   const list = app._router.stack
-    .filter(r => r.route)
-    .map(r => `${Object.keys(r.route.methods).join(",").toUpperCase()} ${r.route.path}`);
+    .filter((r) => r.route)
+    .map((r) => `${Object.keys(r.route.methods).join(",").toUpperCase()} ${r.route.path}`);
   res.json(list);
 });
 
 // ===== PROXY ROUTES =====
+
 // GET /games/:date
 app.get("/games/:date", async (req, res) => {
   try {
@@ -111,6 +108,61 @@ app.get("/boxscore/:id", async (req, res) => {
   }
 });
 
+// GET /boxscore-or-fallback/:id  — returns BoxScore if available, else builds a light payload
+app.get("/boxscore-or-fallback/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+
+    // 1) Try BoxScore first
+    const box = await sdioFetch(`${BASE_URL}/BoxScore/${id}`);
+    if (box.ok) {
+      const txt = await box.text();
+      return res.status(200).json(JSON.parse(txt));
+    }
+
+    // 2) Fallback: look for the game around today and return rosters
+    const offsets = [0, -1, -2, -3];
+    for (const d of offsets) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + d);
+      const date = dt.toISOString().slice(0, 10);
+
+      const gRes = await sdioFetch(`${BASE_URL}/GamesByDate/${date}`);
+      if (!gRes.ok) continue;
+      const games = await gRes.json();
+      const g = Array.isArray(games) ? games.find((x) => String(x.GameID) === id) : null;
+      if (!g) continue;
+
+      const [homeR, awayR] = await Promise.all([
+        sdioFetch(`${BASE_URL}/Players/${encodeURIComponent(g.HomeTeam)}`),
+        sdioFetch(`${BASE_URL}/Players/${encodeURIComponent(g.AwayTeam)}`),
+      ]);
+      const [home, away] = await Promise.all([
+        homeR.ok ? homeR.json() : [],
+        awayR.ok ? awayR.json() : [],
+      ]);
+
+      return res.json({
+        Game: {
+          GameID: g.GameID,
+          DateTime: g.DateTime,
+          HomeTeam: g.HomeTeam,
+          AwayTeam: g.AwayTeam,
+          Status: g.Status,
+          HomeTeamScore: g.HomeTeamScore,
+          AwayTeamScore: g.AwayTeamScore,
+        },
+        HomeRoster: home,
+        AwayRoster: away,
+      });
+    }
+
+    res.status(404).json({ error: "No BoxScore and game not found near today" });
+  } catch (e) {
+    res.status(500).json({ error: "boxscore_fallback_failed", detail: String(e) });
+  }
+});
+
 // GET /players  (all players, league-wide)
 app.get("/players", async (_req, res) => {
   try {
@@ -142,7 +194,7 @@ app.get("/players/:team", async (req, res) => {
     if (!team) return res.status(400).json({ error: "team is required" });
 
     const response = await sdioFetch(`${BASE_URL}/Players/${encodeURIComponent(team)}`);
-    const text = await response.text(); // capture raw in case it's not JSON
+    const text = await response.text();
     if (!response.ok) return res.status(response.status).send(text || "SportsDataIO roster error");
 
     res.status(200).json(JSON.parse(text));
@@ -207,5 +259,5 @@ app.get("/players-active/:team", async (req, res) => {
 // ===== START (Azure-friendly) =====
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Proxy + static site (../public) running on :${PORT}`);
+  console.log(`Proxy + static site (../public) running on :${PORT}  build=${BUILD_TAG}`);
 });
