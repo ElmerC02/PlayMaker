@@ -10,6 +10,13 @@ import { fileURLToPath } from "node:url";
 // ===== INIT =====
 dotenv.config();
 const app = express();
+
+// Basic request log (method + path)
+app.use((req, _res, next) => {
+  console.log(`[REQ] ${req.method} ${req.path}`);
+  next();
+});
+
 app.use(cors());
 app.use(express.json());
 
@@ -38,10 +45,13 @@ app.get("/", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
+// Silence favicon 404s in the browser console
+app.get("/favicon.ico", (_req, res) => res.status(204).end());
+
 // ===== CONFIG =====
 const API_KEY = process.env.SPORTSDATA_API_KEY;
 const BASE_URL = "https://api.sportsdata.io/v3/nba/scores/json";
-const BUILD_TAG = "2025-10-03-injuries+players-active+boxscore+routes";
+const BUILD_TAG = "2025-10-03-active-rosters+aliases+favicon";
 
 // Helper to call SportsDataIO with header + simple logging
 async function sdioFetch(url) {
@@ -176,7 +186,7 @@ app.get("/players", async (_req, res) => {
 });
 
 // GET /injuries (league-wide) — useful for client fallback/debug
-app.get("/injuries", async (_req, res) => {
+const injuriesHandler = async (_req, res) => {
   try {
     const r = await sdioFetch(`${BASE_URL}/Injuries`);
     const t = await r.text();
@@ -185,7 +195,9 @@ app.get("/injuries", async (_req, res) => {
   } catch (e) {
     res.status(500).json({ error: "injuries_failed", detail: String(e) });
   }
-});
+};
+app.get("/injuries", injuriesHandler);
+app.get("/api/injuries", injuriesHandler); // alias
 
 // GET /players/:team  -> Scores v3 Players/{TEAM} (team roster)
 app.get("/players/:team", async (req, res) => {
@@ -204,7 +216,7 @@ app.get("/players/:team", async (req, res) => {
 });
 
 // GET /players-active/:team -> Active roster minus OUT/DOUBTFUL (Injuries overlay)
-app.get("/players-active/:team", async (req, res) => {
+const activePlayersHandler = async (req, res) => {
   try {
     const team = String(req.params.team || "").toUpperCase();
     if (!team) return res.status(400).json({ error: "team is required" });
@@ -254,7 +266,10 @@ app.get("/players-active/:team", async (req, res) => {
   } catch (e) {
     res.status(500).json({ error: "players_active_failed", detail: String(e) });
   }
-});
+};
+app.get("/players-active/:team", activePlayersHandler);
+app.get("/playersActive/:team", activePlayersHandler);     // alias for safety
+app.get("/api/players-active/:team", activePlayersHandler); // alias for safety
 
 // ===== START (Azure-friendly) =====
 const PORT = process.env.PORT || 5000;
