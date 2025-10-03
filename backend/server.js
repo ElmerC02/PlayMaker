@@ -45,7 +45,12 @@ const BASE_URL = "https://api.sportsdata.io/v3/nba/scores/json";
 // Helper to call SportsDataIO with header + simple logging
 async function sdioFetch(url) {
   if (!API_KEY) {
-    return { ok: false, status: 500, json: async () => ({ error: "SPORTSDATA_API_KEY is not set" }) };
+    return {
+      ok: false,
+      status: 500,
+      json: async () => ({ error: "SPORTSDATA_API_KEY is not set" }),
+      text: async () => "SPORTSDATA_API_KEY is not set",
+    };
   }
   const resp = await fetch(url, {
     headers: { "Ocp-Apim-Subscription-Key": API_KEY },
@@ -83,30 +88,97 @@ app.get("/player-stats/:date", async (req, res) => {
   }
 });
 
-// GET /boxscore/:id
+// GET /boxscore/:id  (Scores v3)
 app.get("/boxscore/:id", async (req, res) => {
   try {
     const id = req.params.id;
-    const response = await sdioFetch(
-      `https://api.sportsdata.io/v3/nba/stats/json/BoxScore/${id}`
-    );
-    const data = await response.json();
-    res.status(response.ok ? 200 : response.status).json(data);
-  } catch {
-    res.status(500).json({ error: "Failed to fetch box score" });
+    const response = await sdioFetch(`${BASE_URL}/BoxScore/${id}`);
+    const text = await response.text();
+    if (!response.ok) return res.status(response.status).send(text || "Failed to fetch box score");
+    res.status(200).json(JSON.parse(text));
+  } catch (e) {
+    res.status(500).json({ error: "Failed to fetch box score", detail: String(e) });
   }
 });
 
-// GET /players
+// GET /players  (all players, league-wide)
 app.get("/players", async (_req, res) => {
   try {
-    const response = await sdioFetch(
-      "https://api.sportsdata.io/v3/nba/scores/json/Players"
-    );
-    const data = await response.json();
-    res.status(response.ok ? 200 : response.status).json(data);
-  } catch {
-    res.status(500).json({ error: "Failed to fetch players" });
+    const response = await sdioFetch(`${BASE_URL}/Players`);
+    const text = await response.text();
+    if (!response.ok) return res.status(response.status).send(text || "Failed to fetch players");
+    res.status(200).json(JSON.parse(text));
+  } catch (e) {
+    res.status(500).json({ error: "Failed to fetch players", detail: String(e) });
+  }
+});
+
+// NEW: GET /players/:team  -> Scores v3 Players/{TEAM} (team roster)
+app.get("/players/:team", async (req, res) => {
+  try {
+    const team = String(req.params.team || "").toUpperCase();
+    if (!team) return res.status(400).json({ error: "team is required" });
+
+    const response = await sdioFetch(`${BASE_URL}/Players/${encodeURIComponent(team)}`);
+    const text = await response.text(); // capture raw in case it's not JSON
+    if (!response.ok) return res.status(response.status).send(text || "SportsDataIO roster error");
+
+    res.status(200).json(JSON.parse(text));
+  } catch (e) {
+    res.status(500).json({ error: "Failed to fetch team players", detail: String(e) });
+  }
+});
+
+// NEW: GET /players-active/:team -> Active roster minus OUT/DOUBTFUL (Injuries overlay)
+app.get("/players-active/:team", async (req, res) => {
+  try {
+    const team = String(req.params.team || "").toUpperCase();
+    if (!team) return res.status(400).json({ error: "team is required" });
+
+    // 1) Team roster
+    const rosterResp = await sdioFetch(`${BASE_URL}/Players/${encodeURIComponent(team)}`);
+    const rosterText = await rosterResp.text();
+    if (!rosterResp.ok) return res.status(rosterResp.status).send(rosterText || "SportsDataIO roster error");
+    const roster = JSON.parse(rosterText);
+
+    // 2) Injuries (league-wide), then filter to team
+    const injResp = await sdioFetch(`${BASE_URL}/Injuries`);
+    const injText = await injResp.text();
+    if (!injResp.ok) return res.status(injResp.status).send(injText || "SportsDataIO injuries error");
+    const injuries = JSON.parse(injText);
+
+    const teamInjuries = new Map();
+    for (const inj of injuries) {
+      if ((inj.Team || "").toUpperCase() !== team) continue;
+      const pid = inj.PlayerID ?? inj.StatsPlayerID ?? inj.NbaDotComPlayerID;
+      if (pid != null) teamInjuries.set(Number(pid), String(inj.InjuryStatus || "").trim());
+    }
+
+    // Exclusion set (tighten as needed)
+    const EXCLUDE = new Set(["OUT", "DOUBTFUL"]);
+
+    const filtered = roster
+      .filter(
+        (p) =>
+          p &&
+          (p.Active === true || String(p.Status || "").toLowerCase() === "active")
+      )
+      .filter((p) => {
+        const status = String(teamInjuries.get(Number(p.PlayerID)) || "").toUpperCase();
+        return !EXCLUDE.has(status);
+      })
+      .map((p) => ({
+        PlayerID: p.PlayerID,
+        Name: `${p.FirstName ?? ""} ${p.LastName ?? ""}`.trim(),
+        Team: p.Team,
+        Position: p.Position,
+        Status: p.Status ?? "Active",
+        DepthChartPosition: p.DepthChartPosition ?? null,
+      }));
+
+    res.json(filtered);
+  } catch (e) {
+    res.status(500).json({ error: "players_active_failed", detail: String(e) });
   }
 });
 

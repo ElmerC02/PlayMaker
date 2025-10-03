@@ -265,8 +265,8 @@ async function boot() {
 
     // These proxy routes should map to SportsDataIO v3 "Players/{TEAM}".
     const [homeRes, awayRes] = await Promise.all([
-      fetch(`${API}/players/${home}`, { cache: "no-store" }),
-      fetch(`${API}/players/${away}`, { cache: "no-store" }),
+      fetch(`${API}/players-active/${home}`, { cache: "no-store" }),
+      fetch(`${API}/players-active/${away}`, { cache: "no-store" }),
     ]);
 
     if (!homeRes.ok || !awayRes.ok) throw new Error("Failed to load team rosters");
