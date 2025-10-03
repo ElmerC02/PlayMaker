@@ -41,7 +41,7 @@ app.get("/", (_req, res) => {
 // ===== CONFIG =====
 const API_KEY = process.env.SPORTSDATA_API_KEY;
 const BASE_URL = "https://api.sportsdata.io/v3/nba/scores/json";
-const BUILD_TAG = "2025-10-02-players-active+injuries+routes+fallback";
+const BUILD_TAG = "2025-10-03-injuries+players-active+boxscore+routes";
 
 // Helper to call SportsDataIO with header + simple logging
 async function sdioFetch(url) {
@@ -120,7 +120,7 @@ app.get("/boxscore-or-fallback/:id", async (req, res) => {
       return res.status(200).json(JSON.parse(txt));
     }
 
-    // 2) Fallback: look for the game around today and return rosters
+    // 2) Fallback: search nearby dates for the game, then return team rosters
     const offsets = [0, -1, -2, -3];
     for (const d of offsets) {
       const dt = new Date();
