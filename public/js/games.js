@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           </div>
         </div>
         <div class="slate-actions">
-          <a href="game.html?id=${game.GameID}" class="btn slate-primary">Make Picks</a>
+          <a href="game.html?id=${game.GameID}&home=${game.HomeTeam}&away=${game.AwayTeam}" class="btn slate-primary">Make Picks</a>
         </div>
       `;
 

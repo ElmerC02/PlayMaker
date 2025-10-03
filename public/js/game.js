@@ -216,46 +216,77 @@ async function boot() {
   setupTabs();
 
   const gameId = Number(getQueryParam("id"));
+  const qHome = getQueryParam("home"); // e.g., LAL
+  const qAway = getQueryParam("away"); // e.g., BOS
+
   if (!gameId) {
     $("#player-lines").textContent = "No game selected.";
     return;
   }
 
-  try {
-    // Keep the SAME proxy call you had before
-    const res = await fetch(`${API}/boxscore/${gameId}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const boxScore = await res.json();
+  window.__GAME_ID__ = gameId;
 
-    if (!boxScore || !boxScore.Game) {
-      $("#player-lines").innerHTML = `<p>No box score available for Game ${gameId}.</p>`;
+  try {
+    // Try BoxScore first (will have PlayerGames only in-progress/finished)
+    const bsRes = await fetch(`${API}/boxscore/${gameId}`, { cache: "no-store" });
+    const boxScore = bsRes.ok ? await bsRes.json() : null;
+
+    // Derive teams from query (preferred) or BoxScore meta
+    const home = qHome || boxScore?.Game?.HomeTeam || "";
+    const away = qAway || boxScore?.Game?.AwayTeam || "";
+
+    // Header (works even if PlayerGames are empty)
+    await loadGameHeader({
+      home,
+      away,
+      start_time: boxScore?.Game?.DateTime || null,
+      status: boxScore?.Game?.Status || "Scheduled",
+    });
+
+    // 1) If PlayerGames are present, use them (game live or final)
+    const playerGames = Array.isArray(boxScore?.PlayerGames) ? boxScore.PlayerGames : [];
+    if (playerGames.length) {
+      const players = playerGames.map(p => ({
+        player_id: p.PlayerID,
+        name: p.Name || "Unknown Player",
+        team: p.Team,
+        position: p.Position,
+      }));
+      renderPlayerLines(players);
+      $("#pick-form").addEventListener("submit", submitPicks);
       return;
     }
 
-    window.__GAME_ID__ = gameId; // external numeric id (unchanged)
+    // 2) Pregame fallback: fetch active rosters by TEAM
+    if (!home || !away) {
+      $("#player-lines").innerHTML = `<p class="error">Teams unavailable for Game ${gameId}.</p>`;
+      return;
+    }
 
-    const gameMeta = {
-      home: boxScore.Game.HomeTeam,
-      away: boxScore.Game.AwayTeam,
-      start_time: boxScore.Game.DateTime,
-      status: boxScore.Game.Status,
-    };
-    await loadGameHeader(gameMeta);
+    // These proxy routes should map to SportsDataIO v3 "Players/{TEAM}".
+    const [homeRes, awayRes] = await Promise.all([
+      fetch(`${API}/players/${home}`, { cache: "no-store" }),
+      fetch(`${API}/players/${away}`, { cache: "no-store" }),
+    ]);
 
-    const players = (boxScore.PlayerGames || []).map((p) => ({
-      player_id: p.PlayerID,
-      name: p.Name || "Unknown Player",
-      team: p.Team,
-      position: p.Position,
-    }));
+    if (!homeRes.ok || !awayRes.ok) throw new Error("Failed to load team rosters");
+
+    const [homePlayers, awayPlayers] = await Promise.all([homeRes.json(), awayRes.json()]);
+
+    const players = [...homePlayers, ...awayPlayers]
+      .filter(p => p?.Active === true) // season-active only
+      .map(p => ({
+        player_id: p.PlayerID,
+        name: `${p.FirstName} ${p.LastName}`.trim(),
+        team: p.Team,
+        position: p.Position,
+      }));
 
     renderPlayerLines(players);
-
     $("#pick-form").addEventListener("submit", submitPicks);
   } catch (err) {
     $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
     console.error("Error loading game:", err);
   }
 }
-
 document.addEventListener("DOMContentLoaded", boot);
