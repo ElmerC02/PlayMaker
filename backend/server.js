@@ -113,7 +113,19 @@ app.get("/players", async (_req, res) => {
   }
 });
 
-// NEW: GET /players/:team  -> Scores v3 Players/{TEAM} (team roster)
+// GET /injuries (league-wide) — useful for client fallback/debug
+app.get("/injuries", async (_req, res) => {
+  try {
+    const r = await sdioFetch(`${BASE_URL}/Injuries`);
+    const t = await r.text();
+    if (!r.ok) return res.status(r.status).send(t || "SportsDataIO injuries error");
+    res.status(200).json(JSON.parse(t));
+  } catch (e) {
+    res.status(500).json({ error: "injuries_failed", detail: String(e) });
+  }
+});
+
+// GET /players/:team  -> Scores v3 Players/{TEAM} (team roster)
 app.get("/players/:team", async (req, res) => {
   try {
     const team = String(req.params.team || "").toUpperCase();
@@ -129,7 +141,7 @@ app.get("/players/:team", async (req, res) => {
   }
 });
 
-// NEW: GET /players-active/:team -> Active roster minus OUT/DOUBTFUL (Injuries overlay)
+// GET /players-active/:team -> Active roster minus OUT/DOUBTFUL (Injuries overlay)
 app.get("/players-active/:team", async (req, res) => {
   try {
     const team = String(req.params.team || "").toUpperCase();
