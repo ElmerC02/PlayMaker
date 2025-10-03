@@ -3,8 +3,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   try {
     // Pick a test date or use today's date dynamically
-    const testDate = "2024-12-25"; 
-    // const testDate = new Date().toISOString().split("T")[0]; // <-- uncomment for today's date
+    // const testDate = "2024-12-25"; 
+    const testDate = new Date().toISOString().split("T")[0]; // <-- uncomment for today's date
 
     const res = await fetch(`/games/${testDate}`);
     if (!res.ok) throw new Error("Failed to fetch games");
