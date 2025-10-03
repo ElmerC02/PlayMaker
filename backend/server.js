@@ -62,8 +62,18 @@ async function sdioFetch(url) {
 // ===== HEALTH =====
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
-// ===== PROXY ROUTES =====
+// Build/version pings
+app.get("/api/health", (_req, res) => res.json({ ok: true, build: "2025-10-02T-players-active+injuries" }));
 
+// Quick route list (debug)
+app.get("/__routes", (_req, res) => {
+  const list = app._router.stack
+    .filter(r => r.route)
+    .map(r => `${Object.keys(r.route.methods).join(",").toUpperCase()} ${r.route.path}`);
+  res.json(list);
+});
+
+// ===== PROXY ROUTES =====
 // GET /games/:date
 app.get("/games/:date", async (req, res) => {
   try {
