@@ -331,8 +331,10 @@ async function boot() {
       status: box?.Game?.Status || "Scheduled",
     });
 
-    // Props (always returns 200 with either {Props:[...]} or [])
-    const propsRaw = await fetchJsonOk(`${API}/player-props-or-fallback/${gameId}`);
+    // Props (server guarantees 200 with [] if nothing)
+    const propsRaw = await fetch(`${API}/player-props-or-fallback/${gameId}`, { cache: "no-store" })
+      .then(r => r.json())
+      .catch(() => []);
     const playersWithProps = normalizePlayerProps(propsRaw);
 
     // Sort by team then name

@@ -43,38 +43,105 @@ app.use(express.static(PUBLIC_DIR));
 app.get("/", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
-
-// Silence favicon 404s in the browser console
+// Silence favicon 404s
 app.get("/favicon.ico", (_req, res) => res.status(204).end());
 
 // ===== CONFIG =====
-const API_KEY = process.env.SPORTSDATA_API_KEY;
-// Scores base (box scores, games, players, injuries)
+// SportsDataIO (scores/players)
 const SCORES_BASE = "https://api.sportsdata.io/v3/nba/scores/json";
-// Odds base (markets, props)
-const ODDS_BASE = "https://api.sportsdata.io/v3/nba/odds/json";
+const SD_SCORES_KEY = process.env.SPORTSDATA_API_KEY || "";
 
-const BUILD_TAG = "2025-10-03-active-rosters+aliases+props-map";
+// The Odds API (player props)
+const ODDS_BASE = "https://api.the-odds-api.com/v4";
+const ODDS_KEY = process.env.ODDS_API_KEY || "";
 
-// Helper to call SportsDataIO with header + simple logging
-async function sdioFetch(url) {
-  if (!API_KEY) {
+// Build tag
+const BUILD_TAG = "2025-10-03-sdio(schedules/rosters)+oddsapi(props)";
+
+// ===== HELPERS =====
+async function sdioScores(url) {
+  if (!SD_SCORES_KEY) {
     return {
-      ok: false,
-      status: 500,
+      ok: false, status: 500,
       json: async () => ({ error: "SPORTSDATA_API_KEY is not set" }),
       text: async () => "SPORTSDATA_API_KEY is not set",
     };
   }
-  const resp = await fetch(url, {
-    headers: { "Ocp-Apim-Subscription-Key": API_KEY },
-  });
+  const resp = await fetch(url, { headers: { "Ocp-Apim-Subscription-Key": SD_SCORES_KEY } });
   console.log("[SportsDataIO]", resp.status, url);
   return resp;
 }
 
-// ===== HEALTH + ROUTE LIST (debug) =====
-app.get("/api/health", (_req, res) => res.json({ ok: true, build: BUILD_TAG }));
+// Odds API auto-appends apiKey query param
+function withQuery(url, q) {
+  const u = new URL(url);
+  for (const [k, v] of Object.entries(q || {})) {
+    if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+  }
+  return u.toString();
+}
+async function oddsFetch(pathname, params = {}) {
+  if (!ODDS_KEY) {
+    return {
+      ok: false, status: 500,
+      json: async () => ({ error: "ODDS_API_KEY is not set" }),
+      text: async () => "ODDS_API_KEY is not set",
+    };
+  }
+  const url = withQuery(`${ODDS_BASE}${pathname}`, { apiKey: ODDS_KEY, ...params });
+  const resp = await fetch(url);
+  console.log("[OddsAPI]", resp.status, url);
+  return resp;
+}
+
+// Map SDIO team abbreviations to OddsAPI team names
+const TEAM_NAME_MAP = {
+  ATL: "Atlanta Hawks",
+  BOS: "Boston Celtics",
+  BKN: "Brooklyn Nets",
+  CHA: "Charlotte Hornets",
+  CHI: "Chicago Bulls",
+  CLE: "Cleveland Cavaliers",
+  DAL: "Dallas Mavericks",
+  DEN: "Denver Nuggets",
+  DET: "Detroit Pistons",
+  GSW: "Golden State Warriors",
+  HOU: "Houston Rockets",
+  IND: "Indiana Pacers",
+  LAC: "Los Angeles Clippers",
+  LAL: "Los Angeles Lakers",
+  MEM: "Memphis Grizzlies",
+  MIA: "Miami Heat",
+  MIL: "Milwaukee Bucks",
+  MIN: "Minnesota Timberwolves",
+  NOP: "New Orleans Pelicans",
+  NY:  "New York Knicks",
+  NYK: "New York Knicks",
+  OKC: "Oklahoma City Thunder",
+  ORL: "Orlando Magic",
+  PHI: "Philadelphia 76ers",
+  PHO: "Phoenix Suns",
+  PHX: "Phoenix Suns",
+  POR: "Portland Trail Blazers",
+  SAC: "Sacramento Kings",
+  SAS: "San Antonio Spurs",
+  TOR: "Toronto Raptors",
+  UTA: "Utah Jazz",
+  WAS: "Washington Wizards",
+};
+
+// Case/spacing-insensitive compare
+const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+
+// ===== HEALTH =====
+app.get("/api/health", (_req, res) => {
+  res.json({
+    ok: true,
+    build: BUILD_TAG,
+    scoresKey: Boolean(SD_SCORES_KEY),
+    oddsKey: Boolean(ODDS_KEY),
+  });
+});
 app.get("/__routes", (_req, res) => {
   const list = app._router.stack
     .filter((r) => r.route)
@@ -82,13 +149,10 @@ app.get("/__routes", (_req, res) => {
   res.json(list);
 });
 
-// ===== PROXY ROUTES =====
-
-// GET /games/:date
+// ===== SDIO PROXY ROUTES (unchanged) =====
 app.get("/games/:date", async (req, res) => {
   try {
-    const date = req.params.date;
-    const response = await sdioFetch(`${SCORES_BASE}/GamesByDate/${date}`);
+    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${req.params.date}`);
     const data = await response.json();
     res.status(response.ok ? 200 : response.status).json(data);
   } catch {
@@ -96,11 +160,9 @@ app.get("/games/:date", async (req, res) => {
   }
 });
 
-// GET /player-stats/:date
 app.get("/player-stats/:date", async (req, res) => {
   try {
-    const date = req.params.date;
-    const response = await sdioFetch(`${SCORES_BASE}/PlayerGameStatsByDate/${date}`);
+    const response = await sdioScores(`${SCORES_BASE}/PlayerGameStatsByDate/${req.params.date}`);
     const data = await response.json();
     res.status(response.ok ? 200 : response.status).json(data);
   } catch {
@@ -108,47 +170,40 @@ app.get("/player-stats/:date", async (req, res) => {
   }
 });
 
-// GET /boxscore/:id  (Scores v3)
 app.get("/boxscore/:id", async (req, res) => {
   try {
-    const id = req.params.id;
-    const response = await sdioFetch(`${SCORES_BASE}/BoxScore/${id}`);
-    const text = await response.text();
-    if (!response.ok) return res.status(response.status).send(text || "Failed to fetch box score");
-    res.status(200).json(JSON.parse(text));
+    const r = await sdioScores(`${SCORES_BASE}/BoxScore/${req.params.id}`);
+    const t = await r.text();
+    if (!r.ok) return res.status(r.status).send(t || "Failed to fetch box score");
+    res.status(200).json(JSON.parse(t));
   } catch (e) {
     res.status(500).json({ error: "Failed to fetch box score", detail: String(e) });
   }
 });
 
-// GET /boxscore-or-fallback/:id  — returns BoxScore if available, else builds a light payload
 app.get("/boxscore-or-fallback/:id", async (req, res) => {
   try {
     const id = String(req.params.id);
-
-    // 1) Try BoxScore first
-    const box = await sdioFetch(`${SCORES_BASE}/BoxScore/${id}`);
+    const box = await sdioScores(`${SCORES_BASE}/BoxScore/${id}`);
     if (box.ok) {
       const txt = await box.text();
       return res.status(200).json(JSON.parse(txt));
     }
-
-    // 2) Fallback: search nearby dates for the game, then return team rosters
     const offsets = [0, -1, -2, -3];
     for (const d of offsets) {
       const dt = new Date();
       dt.setDate(dt.getDate() + d);
       const date = dt.toISOString().slice(0, 10);
 
-      const gRes = await sdioFetch(`${SCORES_BASE}/GamesByDate/${date}`);
+      const gRes = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
       if (!gRes.ok) continue;
       const games = await gRes.json();
       const g = Array.isArray(games) ? games.find((x) => String(x.GameID) === id) : null;
       if (!g) continue;
 
       const [homeR, awayR] = await Promise.all([
-        sdioFetch(`${SCORES_BASE}/Players/${encodeURIComponent(g.HomeTeam)}`),
-        sdioFetch(`${SCORES_BASE}/Players/${encodeURIComponent(g.AwayTeam)}`),
+        sdioScores(`${SCORES_BASE}/Players/${encodeURIComponent(g.HomeTeam)}`),
+        sdioScores(`${SCORES_BASE}/Players/${encodeURIComponent(g.AwayTeam)}`),
       ]);
       const [home, away] = await Promise.all([
         homeR.ok ? homeR.json() : [],
@@ -169,29 +224,26 @@ app.get("/boxscore-or-fallback/:id", async (req, res) => {
         AwayRoster: away,
       });
     }
-
     res.status(404).json({ error: "No BoxScore and game not found near today" });
   } catch (e) {
     res.status(500).json({ error: "boxscore_fallback_failed", detail: String(e) });
   }
 });
 
-// GET /players  (all players, league-wide)
 app.get("/players", async (_req, res) => {
   try {
-    const response = await sdioFetch(`${SCORES_BASE}/Players`);
-    const text = await response.text();
-    if (!response.ok) return res.status(response.status).send(text || "Failed to fetch players");
-    res.status(200).json(JSON.parse(text));
+    const r = await sdioScores(`${SCORES_BASE}/Players`);
+    const t = await r.text();
+    if (!r.ok) return res.status(r.status).send(t || "Failed to fetch players");
+    res.status(200).json(JSON.parse(t));
   } catch (e) {
     res.status(500).json({ error: "Failed to fetch players", detail: String(e) });
   }
 });
 
-// GET /injuries (league-wide) — useful for client fallback/debug
 const injuriesHandler = async (_req, res) => {
   try {
-    const r = await sdioFetch(`${SCORES_BASE}/Injuries`);
+    const r = await sdioScores(`${SCORES_BASE}/Injuries`);
     const t = await r.text();
     if (!r.ok) return res.status(r.status).send(t || "SportsDataIO injuries error");
     res.status(200).json(JSON.parse(t));
@@ -200,38 +252,32 @@ const injuriesHandler = async (_req, res) => {
   }
 };
 app.get("/injuries", injuriesHandler);
-app.get("/api/injuries", injuriesHandler); // alias
+app.get("/api/injuries", injuriesHandler);
 
-// GET /players/:team  -> Scores v3 Players/{TEAM} (team roster)
 app.get("/players/:team", async (req, res) => {
   try {
     const team = String(req.params.team || "").toUpperCase();
     if (!team) return res.status(400).json({ error: "team is required" });
-
-    const response = await sdioFetch(`${SCORES_BASE}/Players/${encodeURIComponent(team)}`);
-    const text = await response.text();
-    if (!response.ok) return res.status(response.status).send(text || "SportsDataIO roster error");
-
-    res.status(200).json(JSON.parse(text));
+    const r = await sdioScores(`${SCORES_BASE}/Players/${encodeURIComponent(team)}`);
+    const t = await r.text();
+    if (!r.ok) return res.status(r.status).send(t || "SportsDataIO roster error");
+    res.status(200).json(JSON.parse(t));
   } catch (e) {
     res.status(500).json({ error: "Failed to fetch team players", detail: String(e) });
   }
 });
 
-// GET /players-active/:team -> Active roster minus OUT/DOUBTFUL (Injuries overlay)
 const activePlayersHandler = async (req, res) => {
   try {
     const team = String(req.params.team || "").toUpperCase();
     if (!team) return res.status(400).json({ error: "team is required" });
 
-    // 1) Team roster
-    const rosterResp = await sdioFetch(`${SCORES_BASE}/Players/${encodeURIComponent(team)}`);
+    const rosterResp = await sdioScores(`${SCORES_BASE}/Players/${encodeURIComponent(team)}`);
     const rosterText = await rosterResp.text();
     if (!rosterResp.ok) return res.status(rosterResp.status).send(rosterText || "SportsDataIO roster error");
     const roster = JSON.parse(rosterText);
 
-    // 2) Injuries (league-wide), then filter to team
-    const injResp = await sdioFetch(`${SCORES_BASE}/Injuries`);
+    const injResp = await sdioScores(`${SCORES_BASE}/Injuries`);
     const injText = await injResp.text();
     if (!injResp.ok) return res.status(injResp.status).send(injText || "SportsDataIO injuries error");
     const injuries = JSON.parse(injText);
@@ -243,19 +289,10 @@ const activePlayersHandler = async (req, res) => {
       if (pid != null) teamInjuries.set(Number(pid), String(inj.InjuryStatus || "").trim());
     }
 
-    // Exclusion set (tighten as needed)
     const EXCLUDE = new Set(["OUT", "DOUBTFUL"]);
-
     const filtered = roster
-      .filter(
-        (p) =>
-          p &&
-          (p.Active === true || String(p.Status || "").toLowerCase() === "active")
-      )
-      .filter((p) => {
-        const status = String(teamInjuries.get(Number(p.PlayerID)) || "").toUpperCase();
-        return !EXCLUDE.has(status);
-      })
+      .filter((p) => p && (p.Active === true || String(p.Status || "").toLowerCase() === "active"))
+      .filter((p) => !EXCLUDE.has(String(teamInjuries.get(Number(p.PlayerID)) || "").toUpperCase()))
       .map((p) => ({
         PlayerID: p.PlayerID,
         Name: `${p.FirstName ?? ""} ${p.LastName ?? ""}`.trim(),
@@ -271,106 +308,185 @@ const activePlayersHandler = async (req, res) => {
   }
 };
 app.get("/players-active/:team", activePlayersHandler);
-app.get("/playersActive/:team", activePlayersHandler);     // alias for safety
-app.get("/api/players-active/:team", activePlayersHandler); // alias for safety
+app.get("/playersActive/:team", activePlayersHandler);
+app.get("/api/players-active/:team", activePlayersHandler);
 
-// ======== PLAYER PROPS (Betting) ========
+// ======= ODDS API — PLAYER PROPS (Points/Rebounds/Assists) =======
 
-// Direct odds call if you already have the **Odds GameID**
-app.get("/props/by-odds-id/:id", async (req, res) => {
-  try {
-    const oddsId = String(req.params.id);
-    const r = await sdioFetch(`${ODDS_BASE}/BettingPlayerPropsByGameID/${oddsId}`);
-    const t = await r.text();
-    if (!r.ok) return res.status(r.status).send(t || "SDIO betting props error");
-    const data = JSON.parse(t);
-    // Normalize to array
-    const arr = Array.isArray(data) ? data : (data ? [data] : []);
-    res.json(arr);
-  } catch (e) {
-    res.status(500).json({ error: "props_by_odds_id_failed", detail: String(e) });
-  }
-});
-
-// Helper: map a **Scores GameID** -> **Odds GameID** via date/teams
-async function mapScoresIdToOddsId(scoresId) {
-  // 1) Look up the Scores game for date/teams
-  const boxRes = await sdioFetch(`${SCORES_BASE}/BoxScore/${scoresId}`);
+// Map a Scores GameID -> Odds API eventId using game date + team names
+async function mapScoresIdToOddsEventId(scoresId) {
+  const boxRes = await sdioScores(`${SCORES_BASE}/BoxScore/${scoresId}`);
   if (!boxRes.ok) return null;
   const box = await boxRes.json().catch(() => null);
   const game = box?.Game;
   if (!game?.DateTime || !game?.HomeTeam || !game?.AwayTeam) return null;
 
-  const date = String(game.DateTime).slice(0, 10);
-  const home = game.HomeTeam;
-  const away = game.AwayTeam;
+  const dateIso = String(game.DateTime);
+  const dateDay = dateIso.slice(0, 10); // YYYY-MM-DD
+  const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
+  const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
 
-  // 2) Pull all odds games that date, find match on teams
-  const oddsRes = await sdioFetch(`${ODDS_BASE}/OddsByDate/${date}`);
-  if (!oddsRes.ok) return null;
-  const odds = await oddsRes.json().catch(() => []);
-  const match = (odds || []).find(
-    (g) => g && g.HomeTeam === home && g.AwayTeam === away
+  // Pull events for the next couple of days and match by names & day
+  const evRes = await oddsFetch(`/sports/basketball_nba/events`, {
+    dateFormat: "iso",
+    daysFrom: 3, // window
+  });
+  if (!evRes.ok) return null;
+  const events = await evRes.json().catch(() => []);
+  // Find same calendar day + home/away match (case-insensitive)
+  const cand = (events || []).find((ev) =>
+    ev &&
+    norm(ev.home_team) === norm(homeName) &&
+    norm(ev.away_team) === norm(awayName) &&
+    String(ev.commence_time || "").slice(0, 10) === dateDay
   );
-  return match?.GameID ?? null;
+  return cand?.id || null;
 }
 
-// Main route your frontend hits with the **Scores GameID**
-// Tries BettingPlayerPropsByGameID with :id, and if empty, auto-maps to Odds GameID then retries.
-async function propsForScoresIdHandler(req, res) {
-  try {
-    const id = String(req.params.id);
+// Build SDIO roster name->id map for two teams
+async function buildPlayerIdMap(homeAbbr, awayAbbr) {
+  const [hr, ar] = await Promise.all([
+    sdioScores(`${SCORES_BASE}/Players/${encodeURIComponent(homeAbbr)}`),
+    sdioScores(`${SCORES_BASE}/Players/${encodeURIComponent(awayAbbr)}`),
+  ]);
+  const [home, away] = await Promise.all([
+    hr.ok ? hr.json() : [],
+    ar.ok ? ar.json() : [],
+  ]);
+  const map = new Map();
+  const add = (p) => {
+    const name = `${p.FirstName ?? ""} ${p.LastName ?? ""}`.trim();
+    if (!name) return;
+    map.set(norm(name), Number(p.PlayerID));
+  };
+  (home || []).forEach(add);
+  (away || []).forEach(add);
+  return map;
+}
 
-    // Attempt 1: assume caller already used the odds id
-    const direct = await sdioFetch(`${ODDS_BASE}/BettingPlayerPropsByGameID/${id}`);
-    const directText = await direct.text();
-    if (!direct.ok) {
-      // If the odds API says 404 or error, try mapping
-      const mappedId = await mapScoresIdToOddsId(id);
-      if (!mappedId) return res.status(direct.status).send(directText || "No props and no mapping found");
-      const mapped = await sdioFetch(`${ODDS_BASE}/BettingPlayerPropsByGameID/${mappedId}`);
-      const mappedText = await mapped.text();
-      if (!mapped.ok) return res.status(mapped.status).send(mappedText || "Props fetch failed (mapped)");
-      const mappedData = JSON.parse(mappedText);
-      const arr = Array.isArray(mappedData) ? mappedData : (mappedData ? [mappedData] : []);
-      return res.json(arr);
-    }
+// Parse Odds API markets -> flat player prop rows we can normalize in the client
+function flattenPlayerPropsFromOddsApi(eventOdds, playerIdMap) {
+  // Odds API returns bookmakers[].markets[]; we only need the markets, and each outcome has "name" (player) and "point" (line)
+  const INTEREST = new Map([
+    ["player_points", "points"],
+    ["player_rebounds", "rebounds"],
+    ["player_assists", "assists"],
+  ]);
 
-    // direct.ok === true
-    let data = [];
-    try {
-      const parsed = JSON.parse(directText);
-      data = Array.isArray(parsed) ? parsed : (parsed ? [parsed] : []);
-    } catch {
-      data = [];
-    }
+  const out = [];
+  if (!eventOdds || !Array.isArray(eventOdds.bookmakers)) return out;
 
-    // If we got empty array, try mapping as a second chance
-    if (!data.length) {
-      const mappedId = await mapScoresIdToOddsId(id);
-      if (mappedId && mappedId !== id) {
-        const mapped = await sdioFetch(`${ODDS_BASE}/BettingPlayerPropsByGameID/${mappedId}`);
-        const mappedText = await mapped.text();
-        if (mapped.ok) {
-          const parsed = JSON.parse(mappedText);
-          const arr = Array.isArray(parsed) ? parsed : (parsed ? [parsed] : []);
-          return res.json(arr);
-        }
+  // Use first bookmaker that has markets to get a representative line set
+  for (const book of eventOdds.bookmakers) {
+    if (!Array.isArray(book.markets)) continue;
+    for (const m of book.markets) {
+      const marketKey = INTEREST.get(m.key);
+      if (!marketKey) continue;
+      const outcomes = Array.isArray(m.outcomes) ? m.outcomes : [];
+      // For player totals markets, there are usually two outcomes (Over/Under) sharing the same "point"
+      // We'll dedupe by player name and keep a single line per market.
+      const seen = new Set();
+      for (const o of outcomes) {
+        const playerName = (o.name || "").trim();
+        if (!playerName || seen.has(norm(playerName))) continue;
+        seen.add(norm(playerName));
+        const line = Number(o.point);
+        if (!Number.isFinite(line)) continue;
+        const player_id = Number(playerIdMap.get(norm(playerName)) || 0);
+        if (!player_id) continue; // must have numeric ID for your UI pipeline
+
+        out.push({
+          PlayerID: player_id,
+          Name: playerName,
+          Team: "",         // optional; client doesn't require
+          Position: "",     // optional
+          StatType: marketKey,
+          OverUnderPoints: line,
+          Line: line,
+        });
       }
     }
-
-    // Return whatever we have (could be empty array)
-    return res.json(data);
-  } catch (e) {
-    res.status(500).json({ error: "props_failed", detail: String(e) });
+    // Take the first bookmaker with markets and bail; remove this break if you want to merge multiple books
+    break;
   }
+  return out;
 }
 
-app.get("/props/:id", propsForScoresIdHandler);
-app.get("/player-props/:id", propsForScoresIdHandler); // alias for your frontend
+// Fetch props array for a Scores GameID (via Odds API)
+async function fetchPropsFromOddsApi(scoresGameId) {
+  // Get core game for date + teams
+  const boxRes = await sdioScores(`${SCORES_BASE}/BoxScore/${scoresGameId}`);
+  if (!boxRes.ok) return [];
+  const box = await boxRes.json().catch(() => null);
+  const game = box?.Game;
+  if (!game?.DateTime || !game?.HomeTeam || !game?.AwayTeam) return [];
+
+  // Map to Odds API event id
+  const eventId = await mapScoresIdToOddsEventId(scoresGameId);
+  if (!eventId) return [];
+
+  // Build name -> PlayerID map from SDIO rosters so we can attach numeric IDs
+  const idMap = await buildPlayerIdMap(game.HomeTeam, game.AwayTeam);
+
+  // Pull event odds with player markets
+  const oddsRes = await oddsFetch(`/sports/basketball_nba/events/${eventId}/odds`, {
+    regions: "us",
+    markets: "player_points,player_rebounds,player_assists",
+    oddsFormat: "american",
+    dateFormat: "iso",
+  });
+  if (!oddsRes.ok) return [];
+
+  // The endpoint returns an array (one object per bookmaker snapshot) OR a single object depending on plan/format.
+  const raw = await oddsRes.json().catch(() => null);
+  const items = Array.isArray(raw) ? raw : raw ? [raw] : [];
+
+  // Find the item that actually includes "bookmakers"
+  const eventOdds = items.find((x) => x && Array.isArray(x.bookmakers)) || items[0] || null;
+
+  const flat = flattenPlayerPropsFromOddsApi(eventOdds, idMap);
+
+  // Shape compatible with your client normalizer:
+  // it checks array OR { PlayerProps: [...] } / { Props: [...] }
+  return flat;
+}
+
+// ===== Routes your frontend calls =====
+
+// Canonical: Scores GameID -> props (Points/Rebounds/Assists). Always 200 with [] when empty.
+app.get("/props/:id", async (req, res) => {
+  try {
+    const arr = await fetchPropsFromOddsApi(String(req.params.id));
+    res.json(arr);
+  } catch (e) {
+    console.error("props_failed", e);
+    res.json([]); // never hard fail for UI
+  }
+});
+
+// Aliases used by your game.js
+app.get("/player-props/:id", async (req, res) => {
+  try {
+    const arr = await fetchPropsFromOddsApi(String(req.params.id));
+    res.json(arr);
+  } catch {
+    res.json([]);
+  }
+});
+app.get("/player-props-or-fallback/:id", async (req, res) => {
+  try {
+    const arr = await fetchPropsFromOddsApi(String(req.params.id));
+    res.json(arr);
+  } catch {
+    res.json([]);
+  }
+});
 
 // ===== START (Azure-friendly) =====
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Proxy + static site (../public) running on :${PORT}  build=${BUILD_TAG}`);
+  console.log(
+    `Proxy + static site (../public) running on :${PORT}  build=${BUILD_TAG}\n` +
+    `Scores key present: ${Boolean(SD_SCORES_KEY)} | Odds key present: ${Boolean(ODDS_KEY)}`
+  );
 });
