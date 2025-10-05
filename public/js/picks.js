@@ -6,6 +6,9 @@ console.log("[picks.js] LIVE (cards+tabs) —", new Date().toISOString());
 const DB   = (typeof window !== "undefined" && window.API_BASE_DB)   || (typeof window !== "undefined" && window.API_BASE) || "https://api.eocyber.net";
 const DATA = (typeof window !== "undefined" && window.API_BASE_DATA) || "https://proxy.eocyber.net";
 
+// If we can't fetch game metadata, anything older than this threshold is considered "Past"
+const NO_META_AGE_MS = 24 * 60 * 60 * 1000; // 24h
+
 // ==== DOM ====
 const activeRoot = document.getElementById("active-picks");
 const pastRoot   = document.getElementById("past-picks");
@@ -49,7 +52,6 @@ async function fetchRosterForGame(gid) {
   if (!gid) return [];
   if (rosterByGame.has(gid)) return rosterByGame.get(gid);
 
-  // Keep using the same endpoint your home page uses (as you noted)
   const url = `${DATA}/players?gameId=${encodeURIComponent(gid)}`;
   try {
     const res = await fetch(url, { cache: "no-store" });
@@ -72,7 +74,6 @@ async function fetchGameMeta(gid) {
   if (!gid) return null;
   if (gameMetaById.has(gid)) return gameMetaById.get(gid);
 
-  // Prefer boxscore (faster, standard). Fallback to your boxscore-or-fallback.
   const tryUrls = [
     `${DATA}/boxscore/${encodeURIComponent(gid)}`,
     `${DATA}/boxscore-or-fallback/${encodeURIComponent(gid)}`
@@ -95,7 +96,7 @@ async function fetchGameMeta(gid) {
   return null;
 }
 
-// Decide if a game is "over" for bucketizing picks
+// Decide if a game is "over" using metadata
 function isGameOver(gameMeta) {
   const status = String(gameMeta?.Status || "").toLowerCase();
   if (
@@ -108,7 +109,7 @@ function isGameOver(gameMeta) {
     status.includes("cancelled")
   ) return true;
 
-  // Fallback heuristic: consider it past if > 4 hours since scheduled tip
+  // Fallback heuristic when we DO have a start time: > 4 hours since tip
   const start = Date.parse(gameMeta?.DateTime || "");
   if (Number.isFinite(start)) {
     const FOUR_HOURS = 4 * 60 * 60 * 1000;
@@ -117,7 +118,14 @@ function isGameOver(gameMeta) {
   return false;
 }
 
-// Concurrency-limited runner (to be nice to rate limits)
+// When there is NO metadata at all, fall back to pick age
+function isLikelyPastByAge(createdAt) {
+  const t = Date.parse(createdAt || "");
+  if (!Number.isFinite(t)) return false;
+  return (Date.now() - t) > NO_META_AGE_MS;
+}
+
+// Concurrency-limited runner
 async function runLimited(items, limit, worker) {
   const ret = [];
   let idx = 0;
@@ -133,7 +141,6 @@ async function runLimited(items, limit, worker) {
 
 // ==== ENRICH ====
 async function enrichPicks(picks) {
-  // get all unique game ids we can enrich
   const gids = [...new Set(picks.map(readPickGameExternalId).filter(Boolean))];
 
   // fetch both roster + game meta in parallel, limited concurrency
@@ -167,7 +174,7 @@ async function enrichPicks(picks) {
       playerId: pid ?? "",
       name, team,
       stat, dir, line,
-      created: p.created_at || null,
+      created: p.created_at || null, // used for age-based fallback
     };
   });
 }
@@ -194,7 +201,7 @@ function renderCards(targetEl, items) {
   `).join("");
 }
 
-// ==== TABS (same simple pattern you use elsewhere) ====
+// ==== TABS ====
 function setupTabs() {
   const tabs = $$(".tabs [role=tab]");
   const panels = $$("[role=tabpanel]");
@@ -217,7 +224,6 @@ function setupTabs() {
 
 // ==== LOAD FLOW ====
 async function fetchUserPicks(uid) {
-  // Your existing DB endpoint
   const url = `${DB}/api/picks/${encodeURIComponent(uid)}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -252,12 +258,12 @@ async function loadPicks() {
     // 2) Enrich (names/teams) and ensure metas are cached
     const enriched = await enrichPicks(rows);
 
-    // 3) Bucketize using game meta
+    // 3) Bucketize using game meta if available; otherwise age fallback
     const active = [];
     const past = [];
     for (const it of enriched) {
-      const meta = gameMetaById.get(it.gameId) || null;
-      const over = meta ? isGameOver(meta) : false; // if unknown, treat as active
+      const meta = gameMetaById.get(it.gameId);
+      const over = meta ? isGameOver(meta) : isLikelyPastByAge(it.created);
       (over ? past : active).push(it);
     }
 
