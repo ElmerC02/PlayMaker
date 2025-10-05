@@ -119,20 +119,9 @@ footer{
 /* =========================
    Profile Dropdown
 ========================= */
-.profile-menu {
-  position: relative;
-}
-.profile-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-.profile-btn img {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-}
+.profile-menu { position: relative; }
+.profile-btn { background: transparent; border: none; cursor: pointer; padding: 0; }
+.profile-btn img { width: 28px; height: 28px; border-radius: 50%; }
 .dropdown {
   position: absolute;
   right: 0;
@@ -161,9 +150,7 @@ footer{
   cursor: pointer;
 }
 .dropdown a:hover,
-.dropdown button:hover {
-  background: rgba(255,255,255,0.08);
-}
+.dropdown button:hover { background: rgba(255,255,255,0.08); }
 .hidden { display: none; }
 
 /* =========================
@@ -197,7 +184,7 @@ footer{
 .lead{ color: var(--muted); }
 
 /* =========================
-   Game Cards
+   Game Cards (home)
 ========================= */
 #games{
   display:grid;
@@ -229,6 +216,33 @@ footer{
 .slate-primary:hover{ filter: brightness(1.05); }
 .slate-card.is-finished{ opacity:.6; filter:saturate(.75); }
 .slate-card.is-finished .slate-primary{ pointer-events:none; opacity:.7; }
+
+/* =========================
+   Generic Cards grid (used by picks)
+   — match .slate-card look 1:1
+========================= */
+.cards{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap:24px;
+  margin-top:24px;
+}
+.cards .card{
+  background: rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:18px;
+  padding:20px 18px 18px;
+  box-shadow: var(--shadow-1);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.cards .card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: rgba(255,255,255,.18); }
+.cards .card h3{ margin: 0 0 .5rem; font-size: 1.05rem; color: var(--ink); }
+.cards .card .badge{
+  display:inline-block; padding:.15rem .45rem; border-radius:999px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10);
+  font-size:.8rem; color: var(--ink);
+}
 
 /* =========================
    Forms
@@ -283,7 +297,7 @@ tbody tr:hover{ background: rgba(255,255,255,.03); }
 
 main.container{ padding-bottom: 32px; }
 
-/* only apply flex to the top-level nav */
+/* keep top-level nav flex only */
 nav > ul {
   display: flex;
   gap: 24px;
@@ -293,96 +307,5 @@ nav > ul {
   align-items: center;
 }
 
-/* Dropdown hidden by default */
-.dropdown {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: 42px;
-  background: rgba(15, 20, 25, 0.95);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 10px;
-  box-shadow: var(--shadow-2);
-  list-style: none;
-  margin: 0;
-  padding: 8px 0;
-  min-width: 160px;
-  z-index: 1000;
-}
-.dropdown li { margin: 0; }
-
-/* When toggled open */
-.dropdown.show {
-  display: block;
-}
-
-/* picks page dark theme tweaks */
-.cards {
-  display: grid;
-  gap: 1rem;
-}
-
-.card {
-  background: #1e1e1e;   /* dark background */
-  color: #f1f1f1;        /* light text */
-  border: 1px solid #333;
-  border-radius: 12px;
-  padding: 1rem;
-}
-
-.card h3 {
-  color: #fff;
-  margin-bottom: .5rem;
-}
-
-.card .badge {
-  background: #333;
-  color: #f1f1f1;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: .95rem;
-}
-
-.table th {
-  background: #2a2a2a;
-  color: #ddd;
-  font-weight: 600;
-  padding: .5rem;
-  text-align: left;
-}
-
-.table td {
-  border-top: 1px solid #333;
-  padding: .5rem;
-  color: #f1f1f1;
-}
-
-.empty {
-  color: #bbb;
-}
-
-.error {
-  color: #ff6b6b;
-}
-
-/* Picks page dark overrides (scoped) */
-body[data-page="picks"] .card {
-  background: #1e1e1e !important;
-  color: #f1f1f1 !important;
-  border: 1px solid #333 !important;
-}
-body[data-page="picks"] .card h3 { color: #fff !important; }
-body[data-page="picks"] .card .badge {
-  background: #333 !important;
-  color: #f1f1f1 !important;
-}
-body[data-page="picks"] .table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-body[data-page="picks"] .table th {
-  background: #2a2a2a !important; color: #ddd !important; font-weight: 600; padding: .5rem; text-align: left;
-}
-body[data-page="picks"] .table td { border-top: 1px solid #333 !important; padding: .5rem; color: #f1f1f1 !important; }
-body[data-page="picks"] .empty { color: #bbb !important; }
-body[data-page="picks"] .error { color: #ff6b6b !important; }
+/* Dropdown toggled open */
+.dropdown.show { display: block; }

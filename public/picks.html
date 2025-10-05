@@ -7,31 +7,6 @@
   <meta name="author" content="Elmer Castellanos" />
   <title>PlayMaker | My Picks</title>
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    .container { max-width: 960px; margin: 0 auto; padding: 1rem; }
-    .toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1rem; }
-    .muted { color: #666; font-size: .95rem; }
-    .cards { display: grid; gap: 12px; }
-    .card { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; background:#fff; }
-    .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
-    .badge { display:inline-block; padding:.15rem .45rem; border-radius:999px; background:#f2f2f2; font-size:.8rem; }
-    .error { color: #b00020; }
-    .empty { text-align:center; padding:2rem; color:#666; }
-    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-    header nav ul { list-style:none; display:flex; gap:1rem; padding:0; margin:0; align-items:center; }
-    header { padding: .75rem 1rem; border-bottom:1px solid #eee; }
-    .dropdown.hidden { display:none; }
-    .profile-btn { background:none; border:0; cursor:pointer; }
-    .skip-link { position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
-    .skip-link:focus { position:static; width:auto; height:auto; }
-    footer { border-top:1px solid #eee; padding:1rem; margin-top:2rem; color:#666; font-size:.9rem; }
-
-    /* lightweight tabs look */
-    .tabs { display:flex; gap: 0.75rem; border-bottom: 1px solid #eee; margin-bottom: 1rem; }
-    .tabs [role="tab"] { padding: 0.5rem 0; text-decoration: none; color: inherit; border-bottom: 2px solid transparent; }
-    .tabs [role="tab"].is-active { border-color: #111; font-weight: 600; }
-  </style>
-
   <!-- Load API base FIRST -->
   <script src="/js/config.js"></script>
   <!-- (Optional) your global JS -->
@@ -65,27 +40,30 @@
 
   <!-- Main -->
   <main id="main" class="container">
-    <section aria-labelledby="picks-title">
-      <div class="toolbar">
+    <section aria-labelledby="picks-title" class="section">
+      <div class="cluster" style="align-items:center; gap:12px;">
         <h2 id="picks-title" style="margin:0">Your Picks</h2>
-        <button id="refresh-btn" type="button">Refresh</button>
+        <button id="refresh-btn" type="button" class="btn-link">Refresh</button>
         <span id="status" class="muted" role="status" aria-live="polite">Loading…</span>
       </div>
 
       <!-- Tabs -->
-      <nav class="tabs" aria-label="Picks Sections">
-        <a href="#active" role="tab" aria-selected="true" class="is-active">Active Picks</a>
-        <a href="#past" role="tab" aria-selected="false">Past Picks</a>
-      </nav>
+      <div class="tabs" style="margin-top:12px;">
+        <nav aria-label="Picks tabs">
+          <ul class="cluster" role="tablist" style="gap:8px;">
+            <li><a href="#active" role="tab" aria-selected="true" class="btn-link is-active">Active</a></li>
+            <li><a href="#past" role="tab" aria-selected="false" class="btn-link">Past</a></li>
+          </ul>
+        </nav>
+      </div>
 
-      <!-- Active tab -->
-      <section id="active" role="tabpanel" tabindex="-1">
-        <div id="active-picks" class="cards" aria-busy="true"></div>
+      <!-- Panels -->
+      <section id="active" role="tabpanel" aria-labelledby="Active picks" class="cards" style="margin-top:16px;">
+        <div id="active-picks" class="cards"></div>
       </section>
 
-      <!-- Past tab -->
-      <section id="past" role="tabpanel" tabindex="-1" hidden>
-        <div id="past-picks" class="cards" aria-busy="false"></div>
+      <section id="past" role="tabpanel" aria-labelledby="Past picks" class="cards" hidden style="margin-top:16px;">
+        <div id="past-picks" class="cards"></div>
       </section>
     </section>
   </main>
