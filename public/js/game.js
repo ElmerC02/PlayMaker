@@ -71,7 +71,7 @@ async function loadGameHeader(game) {
 
 // ===== PROPS NORMALIZATION =====
 function normalizePlayerProps(raw) {
-  // Accept { Props: [...] } or []
+  // Accept [] OR { Props: [...] } OR { PlayerProps: [...] }
   const arr = Array.isArray(raw)
     ? raw
     : Array.isArray(raw?.Props) ? raw.Props
@@ -255,7 +255,7 @@ async function submitPicks(e) {
       direction: dir,
       line,
       value: line,
-      line_source: "sportsdataio",
+      line_source: "oddsapi", // <= updated to reflect actual source
     };
 
     outgoing.push(body);
@@ -337,7 +337,7 @@ async function boot() {
       .catch(() => []);
     const playersWithProps = normalizePlayerProps(propsRaw);
 
-    // Sort by team then name
+    // Sort by team then name (team now populated from SDIO roster mapping)
     playersWithProps.sort((a, b) =>
       (a.team || "").localeCompare(b.team || "") ||
       (a.name || "").localeCompare(b.name || "")
