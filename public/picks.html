@@ -14,8 +14,6 @@
     .cards { display: grid; gap: 12px; }
     .card { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; background:#fff; }
     .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
-    .table { width: 100%; border-collapse: collapse; }
-    .table th, .table td { padding: 8px 6px; border-top: 1px solid #eee; text-align: left; }
     .badge { display:inline-block; padding:.15rem .45rem; border-radius:999px; background:#f2f2f2; font-size:.8rem; }
     .error { color: #b00020; }
     .empty { text-align:center; padding:2rem; color:#666; }
@@ -27,14 +25,19 @@
     .skip-link { position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
     .skip-link:focus { position:static; width:auto; height:auto; }
     footer { border-top:1px solid #eee; padding:1rem; margin-top:2rem; color:#666; font-size:.9rem; }
+
+    /* lightweight tabs look */
+    .tabs { display:flex; gap: 0.75rem; border-bottom: 1px solid #eee; margin-bottom: 1rem; }
+    .tabs [role="tab"] { padding: 0.5rem 0; text-decoration: none; color: inherit; border-bottom: 2px solid transparent; }
+    .tabs [role="tab"].is-active { border-color: #111; font-weight: 600; }
   </style>
 
   <!-- Load API base FIRST -->
   <script src="/js/config.js"></script>
   <!-- (Optional) your global JS -->
   <script src="js/main.js" defer></script>
-  <!-- Picks page logic (enriches with /players?gameId=...) -->
-  <script src="js/picks.js?v=4" defer></script>
+  <!-- Picks page logic -->
+  <script src="js/picks.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -69,11 +72,21 @@
         <span id="status" class="muted" role="status" aria-live="polite">Loading…</span>
       </div>
 
-      <!-- This is where the enriched list is rendered by picks.js -->
-      <ul id="user-picks"></ul>
+      <!-- Tabs -->
+      <nav class="tabs" aria-label="Picks Sections">
+        <a href="#active" role="tab" aria-selected="true" class="is-active">Active Picks</a>
+        <a href="#past" role="tab" aria-selected="false">Past Picks</a>
+      </nav>
 
-      <!-- You can keep this for card-style rendering if you want later -->
-      <div id="picks-root" class="cards" aria-busy="true"></div>
+      <!-- Active tab -->
+      <section id="active" role="tabpanel" tabindex="-1">
+        <div id="active-picks" class="cards" aria-busy="true"></div>
+      </section>
+
+      <!-- Past tab -->
+      <section id="past" role="tabpanel" tabindex="-1" hidden>
+        <div id="past-picks" class="cards" aria-busy="false"></div>
+      </section>
     </section>
   </main>
 
@@ -82,12 +95,5 @@
     <p>This project is for educational purposes only. All names, logos, and images belong to their respective owners.</p>
     <p>&copy; 2025 PlayMaker</p>
   </footer>
-  <!-- If your JS lives beside the page, use relative paths -->
-<script src="js/config.js"></script>
-<script src="js/picks.js" defer></script>
-
-<!-- If your JS lives at the domain root, use leading slashes instead -->
-<!-- <script src="/js/config.js"></script>
-<script src="/js/picks.js?v=6" defer></script> -->
 </body>
 </html>
