@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="picks">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,17 +7,32 @@
   <meta name="author" content="Elmer Castellanos" />
   <title>PlayMaker | My Picks</title>
   <link rel="stylesheet" href="styles.css" />
-  <!-- Load API base FIRST -->
+
+  <!-- Hard-stop any CSS from making hidden panels visible -->
+  <style>
+    [hidden] { display: none !important; }
+    .tabs { display:flex; gap:12px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:12px; }
+    .tabs [role="tab"] {
+      padding:8px 12px; border-radius:10px; color: var(--ink); text-decoration:none;
+    }
+    .tabs [role="tab"].is-active {
+      background: rgba(255,255,255,.10);
+      box-shadow: var(--shadow-1);
+    }
+    .panel { padding-top: 8px; }
+    .toolbar { display:flex; gap:.5rem; align-items:center; margin-bottom: .75rem; }
+  </style>
+
+  <!-- Load config first (if you use it elsewhere) -->
   <script src="/js/config.js"></script>
-  <!-- (Optional) your global JS -->
+  <!-- (Optional) global JS -->
   <script src="js/main.js" defer></script>
   <!-- Picks page logic -->
-  <script src="js/picks.js" defer></script>
+  <script src="js/picks.js?v=10" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <!-- Header -->
   <header>
     <h1>PlayMaker</h1>
     <nav aria-label="Primary">
@@ -38,37 +53,31 @@
     </nav>
   </header>
 
-  <!-- Main -->
   <main id="main" class="container">
-    <section aria-labelledby="picks-title" class="section">
-      <div class="cluster" style="align-items:center; gap:12px;">
+    <section aria-labelledby="picks-title">
+      <div class="toolbar">
         <h2 id="picks-title" style="margin:0">Your Picks</h2>
         <button id="refresh-btn" type="button" class="btn-link">Refresh</button>
         <span id="status" class="muted" role="status" aria-live="polite">Loading…</span>
       </div>
 
       <!-- Tabs -->
-      <div class="tabs" style="margin-top:12px;">
-        <nav aria-label="Picks tabs">
-          <ul class="cluster" role="tablist" style="gap:8px;">
-            <li><a href="#active" role="tab" aria-selected="true" class="btn-link is-active">Active</a></li>
-            <li><a href="#past" role="tab" aria-selected="false" class="btn-link">Past</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="tabs" role="tablist" aria-label="Picks tabs">
+        <a href="#active" role="tab" id="tab-active" aria-controls="active" aria-selected="true" class="is-active">Active</a>
+        <a href="#past"   role="tab" id="tab-past"   aria-controls="past"   aria-selected="false">Past</a>
+      </nav>
 
       <!-- Panels -->
-      <section id="active" role="tabpanel" aria-labelledby="Active picks" class="cards" style="margin-top:16px;">
-        <div id="active-picks" class="cards"></div>
+      <section id="active" class="panel" role="tabpanel" aria-labelledby="tab-active">
+        <div id="active-picks" class="cards" aria-busy="true"></div>
       </section>
 
-      <section id="past" role="tabpanel" aria-labelledby="Past picks" class="cards" hidden style="margin-top:16px;">
+      <section id="past" class="panel" role="tabpanel" aria-labelledby="tab-past" hidden>
         <div id="past-picks" class="cards"></div>
       </section>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer>
     <p>This project is for educational purposes only. All names, logos, and images belong to their respective owners.</p>
     <p>&copy; 2025 PlayMaker</p>
