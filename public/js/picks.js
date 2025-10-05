@@ -1,19 +1,20 @@
-// js/picks.js — render picks as CARDS, split into Active / Past via game status or time
+// js/picks.js — Picks page with Active/Past tabs + cards
 
-console.log("[picks.js] LIVE (cards+tabs) —", new Date().toISOString());
+console.log("[picks.js] LIVE —", new Date().toISOString());
 
 // ==== CONFIG ====
 const DB   = (typeof window !== "undefined" && window.API_BASE_DB)   || (typeof window !== "undefined" && window.API_BASE) || "https://api.eocyber.net";
 const DATA = (typeof window !== "undefined" && window.API_BASE_DATA) || "https://proxy.eocyber.net";
 
-// If we can't fetch game metadata, anything older than this threshold is considered "Past"
-const NO_META_AGE_MS = 24 * 60 * 60 * 1000; // 24h
-
 // ==== DOM ====
-const activeRoot = document.getElementById("active-picks");
-const pastRoot   = document.getElementById("past-picks");
+const activeWrap = document.getElementById("active-picks");
+const pastWrap   = document.getElementById("past-picks");
 const statusEl   = document.getElementById("status");
 const refreshBtn = document.getElementById("refresh-btn");
+
+// Panels
+const panelActive = document.getElementById("active");
+const panelPast   = document.getElementById("past");
 
 // ==== HELPERS ====
 const $  = (sel, r=document) => r.querySelector(sel);
@@ -45,15 +46,17 @@ const pId   = (pl) => pl?.PlayerID ?? pl?.playerID ?? pl?.player_id ?? pl?.id ??
 const pName = (pl) => pl?.Name ?? pl?.name ?? [pl?.FirstName ?? pl?.first_name ?? "", pl?.LastName ?? pl?.last_name ?? ""].filter(Boolean).join(" ");
 const pTeam = (pl) => pl?.Team ?? pl?.team ?? pl?.TeamAbbr ?? pl?.abbrev ?? "";
 
-// ==== ROSTER CACHE (per game) ====
-const rosterByGame = new Map(); // gid -> array of players
+// ==== CACHES ====
+const rosterByGame = new Map();   // gid -> array of players
+const gameMetaById = new Map();   // gid -> { status, start }
 
+// ---- fetch roster used for enrichment (by game)
 async function fetchRosterForGame(gid) {
   if (!gid) return [];
   if (rosterByGame.has(gid)) return rosterByGame.get(gid);
-
-  const url = `${DATA}/players?gameId=${encodeURIComponent(gid)}`;
   try {
+    // your backend supports /players?gameId=<gid> from earlier work
+    const url = `${DATA}/players?gameId=${encodeURIComponent(gid)}`;
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const arr = await res.json();
@@ -67,88 +70,51 @@ async function fetchRosterForGame(gid) {
   }
 }
 
-// ==== GAME META CACHE ====
-const gameMetaById = new Map(); // gid -> Game { DateTime, Status, HomeTeam, AwayTeam }
-
+// ---- fetch box score/meta to determine game status
 async function fetchGameMeta(gid) {
-  if (!gid) return null;
+  if (!gid) return { status: "", start: null };
   if (gameMetaById.has(gid)) return gameMetaById.get(gid);
 
-  const tryUrls = [
-    `${DATA}/boxscore/${encodeURIComponent(gid)}`,
-    `${DATA}/boxscore-or-fallback/${encodeURIComponent(gid)}`
-  ];
-
-  for (const url of tryUrls) {
-    try {
-      const r = await fetch(url, { cache: "no-store" });
-      if (!r.ok) continue;
-      const payload = await r.json();
-      const game = payload?.Game || null;
-      if (game) {
-        gameMetaById.set(gid, game);
-        return game;
-      }
-    } catch {}
+  try {
+    const res = await fetch(`${DATA}/boxscore-or-fallback/${encodeURIComponent(gid)}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const box = await res.json();
+    const status = String(box?.Game?.Status || "").trim();
+    const start  = box?.Game?.DateTime ? new Date(box.Game.DateTime) : null;
+    const meta   = { status, start };
+    gameMetaById.set(gid, meta);
+    return meta;
+  } catch (e) {
+    console.warn("[picks] game meta fetch failed", gid, e.message);
+    const meta = { status: "", start: null };
+    gameMetaById.set(gid, meta);
+    return meta;
   }
-
-  gameMetaById.set(gid, null);
-  return null;
 }
 
-// Decide if a game is "over" using metadata
-function isGameOver(gameMeta) {
-  const status = String(gameMeta?.Status || "").toLowerCase();
-  if (
-    status.includes("final") ||
-    status.includes("complete") ||
-    status === "closed" ||
-    status === "end" ||
-    status.includes("postponed") ||
-    status.includes("canceled") ||
-    status.includes("cancelled")
-  ) return true;
-
-  // Fallback heuristic when we DO have a start time: > 4 hours since tip
-  const start = Date.parse(gameMeta?.DateTime || "");
-  if (Number.isFinite(start)) {
-    const FOUR_HOURS = 4 * 60 * 60 * 1000;
-    if (Date.now() - start > FOUR_HOURS) return true;
+// ---- classify game as past if Final OR start+4h < now
+function isGamePast(meta) {
+  const s = (meta?.status || "").toLowerCase();
+  if (s.includes("final")) return true;
+  if (meta?.start instanceof Date && !isNaN(meta.start)) {
+    const endGuess = new Date(meta.start.getTime() + 4 * 60 * 60 * 1000); // 4h
+    return Date.now() > endGuess.getTime();
   }
   return false;
 }
 
-// When there is NO metadata at all, fall back to pick age
-function isLikelyPastByAge(createdAt) {
-  const t = Date.parse(createdAt || "");
-  if (!Number.isFinite(t)) return false;
-  return (Date.now() - t) > NO_META_AGE_MS;
-}
-
-// Concurrency-limited runner
-async function runLimited(items, limit, worker) {
-  const ret = [];
-  let idx = 0;
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async function run() {
-    while (idx < items.length) {
-      const my = idx++;
-      ret[my] = await worker(items[my], my).catch(() => null);
-    }
-  });
-  await Promise.all(runners);
-  return ret;
-}
-
 // ==== ENRICH ====
 async function enrichPicks(picks) {
+  // unique game ids
   const gids = [...new Set(picks.map(readPickGameExternalId).filter(Boolean))];
 
-  // fetch both roster + game meta in parallel, limited concurrency
-  await runLimited(gids, 4, async (gid) => {
-    await Promise.all([fetchRosterForGame(gid), fetchGameMeta(gid)]);
-  });
+  // pull rosters + meta in parallel
+  await Promise.all([
+    ...gids.map(fetchRosterForGame),
+    ...gids.map(fetchGameMeta),
+  ]);
 
-  // attach name/team if we can find the player in the roster
+  // attach name/team and meta
   return picks.map((p) => {
     const gid = readPickGameExternalId(p);
     const pid = readPickPlayerExternalId(p);
@@ -169,121 +135,125 @@ async function enrichPicks(picks) {
     const dir  = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
     const line = ((p.value ?? p.line) ?? "").toString();
 
+    const meta = gameMetaById.get(gid) || { status: "", start: null };
+
     return {
+      raw: p,
       gameId: gid || "",
       playerId: pid ?? "",
       name, team,
       stat, dir, line,
-      created: p.created_at || null, // used for age-based fallback
+      created: p.created_at || null,
+      _meta: meta,
     };
   });
 }
 
-// ==== RENDER (CARDS) ====
-function renderEmpty(targetEl, message = "You don’t have any picks yet.") {
-  targetEl.innerHTML = `
-    <div class="card empty">
-      <p>${message}</p>
-      <p><a href="index.html">Make your first pick →</a></p>
+// ==== RENDER ====
+function emptyCard(text = "You don’t have any picks yet.") {
+  return `
+    <div class="card">
+      <h3>${text}</h3>
+      <p><a href="index.html">Make your next pick →</a></p>
     </div>
   `;
 }
 
-function renderCards(targetEl, items) {
-  targetEl.innerHTML = items.map(it => `
+function pickCard(it){
+  return `
     <div class="card">
       <h3>${it.stat || "—"} • ${it.dir || "—"} ${it.line || ""}</h3>
       <p>${it.name || "—"}${it.team ? ` <span class="badge">${it.team}</span>` : ""}</p>
-      <p class="muted">
-        ${it.gameId ? `Game: ${it.gameId}` : "Game: —"}${it.created ? ` • ${fmtTS(it.created)}` : ""}
+      <p class="muted" style="margin-top:6px;">
+        ${it.gameId ? `Game: ${it.gameId}` : "Game: —"}${it.created ? ` • Saved: ${fmtTS(it.created)}` : ""}
       </p>
     </div>
-  `).join("");
+  `;
 }
 
-// ==== TABS ====
-function setupTabs() {
-  const tabs = $$(".tabs [role=tab]");
-  const panels = $$("[role=tabpanel]");
-  if (!tabs.length || !panels.length) return;
-
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", (e) => {
-      e.preventDefault();
-      const target = tab.getAttribute("href"); // #active or #past
-      tabs.forEach((t) => {
-        t.classList.toggle("is-active", t === tab);
-        t.setAttribute("aria-selected", t === tab ? "true" : "false");
-      });
-      panels.forEach((p) => (p.hidden = "#" + p.id !== target));
-      const panel = document.querySelector(target);
-      if (panel) panel.focus();
-    });
-  });
+function renderBuckets(activeItems, pastItems){
+  // Active
+  if (!activeItems.length) {
+    activeWrap.innerHTML = emptyCard("No active picks.");
+  } else {
+    activeWrap.innerHTML = activeItems.map(pickCard).join("");
+  }
+  // Past
+  if (!pastItems.length) {
+    pastWrap.innerHTML = emptyCard("No past picks yet.");
+  } else {
+    pastWrap.innerHTML = pastItems.map(pickCard).join("");
+  }
 }
 
 // ==== LOAD FLOW ====
-async function fetchUserPicks(uid) {
-  const url = `${DB}/api/picks/${encodeURIComponent(uid)}`;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const rows = await res.json();
-  return Array.isArray(rows) ? rows : [];
-}
-
 async function loadPicks() {
   const uid = getUserId();
   if (!uid) {
-    if (activeRoot) activeRoot.innerHTML = `<p class="error">⚠️ You must be logged in to see your picks. <a href="login.html">Log in</a>.</p>`;
-    if (pastRoot)   pastRoot.innerHTML   = "";
+    activeWrap.innerHTML = `<div class="card"><h3>⚠️ You must be logged in to see your picks.</h3><p><a href="login.html">Log in</a></p></div>`;
+    pastWrap.innerHTML = "";
     if (statusEl) statusEl.textContent = "Not logged in";
     return;
   }
 
+  // busy state
+  [activeWrap, pastWrap].forEach(el => el.setAttribute("aria-busy", "true"));
   if (statusEl) statusEl.textContent = "Loading…";
-  if (activeRoot) activeRoot.setAttribute("aria-busy", "true");
-  if (pastRoot)   pastRoot.setAttribute("aria-busy", "true");
 
   try {
-    // 1) Load picks
-    const rows = await fetchUserPicks(uid);
+    const res = await fetch(`${DB}/api/picks/${encodeURIComponent(uid)}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
 
-    if (!rows.length) {
-      renderEmpty(activeRoot);
-      pastRoot.innerHTML = "";
-      if (statusEl) statusEl.textContent = "Up to date";
-      return;
-    }
+    const enriched = Array.isArray(rows) && rows.length ? await enrichPicks(rows) : [];
 
-    // 2) Enrich (names/teams) and ensure metas are cached
-    const enriched = await enrichPicks(rows);
-
-    // 3) Bucketize using game meta if available; otherwise age fallback
+    // classify
     const active = [];
-    const past = [];
+    const past   = [];
     for (const it of enriched) {
-      const meta = gameMetaById.get(it.gameId);
-      const over = meta ? isGameOver(meta) : isLikelyPastByAge(it.created);
-      (over ? past : active).push(it);
+      if (isGamePast(it._meta)) past.push(it);
+      else active.push(it);
     }
 
-    // 4) Render
-    if (!active.length) renderEmpty(activeRoot, "No active picks.");
-    else renderCards(activeRoot, active);
-
-    if (!past.length) pastRoot.innerHTML = `<div class="card empty"><p>No past picks yet.</p></div>`;
-    else renderCards(pastRoot, past);
-
+    renderBuckets(active, past);
     if (statusEl) statusEl.textContent = "Up to date";
   } catch (e) {
     console.error("Failed to load picks:", e);
-    if (activeRoot) activeRoot.innerHTML = `<p class="error">Couldn’t load your picks (${e.message}).</p>`;
-    if (pastRoot)   pastRoot.innerHTML   = "";
+    activeWrap.innerHTML = `<div class="card"><h3>Couldn’t load your picks</h3><p class="muted">${e.message}</p></div>`;
+    pastWrap.innerHTML = "";
     if (statusEl) statusEl.textContent = "Error";
   } finally {
-    if (activeRoot) activeRoot.removeAttribute("aria-busy");
-    if (pastRoot)   pastRoot.removeAttribute("aria-busy");
+    [activeWrap, pastWrap].forEach(el => el.removeAttribute("aria-busy"));
   }
+}
+
+// ==== TABS ====
+function setupTabs(){
+  const tabs = $$(".tabs [role=tab]");
+  const panels = [panelActive, panelPast];
+
+  const showPanel = (id) => {
+    panels.forEach(p => {
+      const isTarget = `#${p.id}` === id;
+      p.hidden = !isTarget;
+    });
+    tabs.forEach(t => {
+      const isTarget = t.getAttribute("href") === id;
+      t.classList.toggle("is-active", isTarget);
+      t.setAttribute("aria-selected", isTarget ? "true" : "false");
+    });
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", (e) => {
+      e.preventDefault();
+      const target = tab.getAttribute("href") || "#active";
+      showPanel(target);
+    });
+  });
+
+  // default to Active
+  showPanel("#active");
 }
 
 // ==== EVENTS ====
