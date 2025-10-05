@@ -1,7 +1,7 @@
 // js/picks.js — render picks in Active/Past tabs as CARDS, enriched with player name & team
-// Keeps the original structure and helpers while fixing tabs + classification.
+// Adds 24h fallback: if a pick is older than 24h (by created_at), it goes to Past.
 
-console.log("[picks.js] LIVE (cards+tabs) —", new Date().toISOString());
+console.log("[picks.js] LIVE (cards+tabs+24h-fallback) —", new Date().toISOString());
 
 // =====================
 // CONFIG
@@ -123,13 +123,28 @@ async function fetchGameMeta(gid) {
   }
 }
 
-/** Consider a game "past" if FINAL or the guessed end (start+4h) is in the past */
-function isGamePast(meta) {
+/**
+ * Consider a game "past" if:
+ *  1) Status includes "FINAL", OR
+ *  2) We have a start and now > start + 4h, OR
+ *  3) (Fallback) The pick itself is older than 24h (created_at)
+ */
+function isGamePast(meta, createdAt) {
   const s = (meta?.status || "").toLowerCase();
   if (s.includes("final")) return true;
+
   if (meta?.start instanceof Date && !isNaN(meta.start)) {
     const endGuess = new Date(meta.start.getTime() + 4 * 60 * 60 * 1000); // 4 hours
-    return Date.now() > endGuess.getTime();
+    if (Date.now() > endGuess.getTime()) return true;
+  }
+
+  // 24h fallback by pick timestamp
+  if (createdAt) {
+    const created = new Date(createdAt);
+    if (!isNaN(created)) {
+      const cutoff = new Date(created.getTime() + 24 * 60 * 60 * 1000);
+      if (Date.now() > cutoff.getTime()) return true;
+    }
   }
   return false;
 }
@@ -251,7 +266,7 @@ async function loadPicks() {
     const active = [];
     const past   = [];
     for (const it of enriched) {
-      if (isGamePast(it._meta)) past.push(it);
+      if (isGamePast(it._meta, it.created)) past.push(it);
       else active.push(it);
     }
 
