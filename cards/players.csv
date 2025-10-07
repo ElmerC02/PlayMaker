@@ -1,560 +1,556 @@
-image_file,name_text,team_text,logo_file,is_rookie
-../public/assets/img/Base/A.J. Green.jpg,AJ Green,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/A.J. Lawson.jpg,AJ Lawson,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Aaron Holiday.jpg,Aaron Holiday,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Aaron Nesmith.jpg,Aaron Nesmith,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Aaron Wiggins.jpg,Aaron Wiggins,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Ace Bailey - R.jpg,Ace Bailey,UTA,../public/assets/img/uta.svg,true
-../public/assets/img/Base/Adam Flagler.jpg,Adam Flagler,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Adem Bona.jpg,Adem Bona,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Adou Thiero - R.jpg,Adou Thiero,LAL,../public/assets/img/lal.svg,true
-../public/assets/img/Base/Ajay Mitchell.jpg,Ajay Mitchell,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Akoldah Gak - R.jpg,Akoldah Gak,,,true
-../public/assets/img/Base/Al Horford.jpg,Al Horford,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Alex Caruso.jpg,Alex Caruso,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Alex Morales - R.jpg,Alex Morales,ORL,../public/assets/img/orl.svg,true
-../public/assets/img/Base/Alex Sarr.jpg,Alex Sarr,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Alex Toohey - R.jpg,Alex Toohey,GS,../public/assets/img/gsw.svg,true
-../public/assets/img/Base/Alijah Martin - R.jpg,Alijah Martin,TOR,../public/assets/img/tor.svg,true
-../public/assets/img/Base/Alperen Sengun.jpg,Alperen Sengun,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Amari Williams - R.jpg,Amari Williams,BOS,../public/assets/img/bos.png,true
-../public/assets/img/Base/Amen Thompson.jpg,Amen Thompson,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Amir Coffey.jpg,Amir Coffey,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Andre Drummond.jpg,Andre Drummond,PHI,../public/assets/img/phi.svg,false
-"../public/assets/img/Base/Andre Jackson, Jr..jpg","Andre Jackson, Jr",MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Andrew Carr - R.jpg,Andrew Carr,POR,../public/assets/img/por.svg,true
-../public/assets/img/Base/Andrew Nembhard.jpg,Andrew Nembhard,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Andrew Wiggins.jpg,Andrew Wiggins,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Anfernee Simons.jpg,Anfernee Simons,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Anthony Black.jpg,Anthony Black,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Anthony Edwards.jpg,Anthony Edwards,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Anton Watson.jpg,Anton Watson,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Antonio Reeves.jpg,Antonio Reeves,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Ariel Hukporti.jpg,Ariel Hukporti,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Asa Newell - R.jpg,Asa Newell,ATL,../public/assets/img/atl.svg,true
-../public/assets/img/Base/Augustas Marciulionis - R.jpg,Augustas Marciulionis,LAL,../public/assets/img/lal.svg,true
-../public/assets/img/Base/Ausar Thompson.jpg,Ausar Thompson,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Ayo Dosunmu.jpg,Ayo Dosunmu,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Baylor Scheierman.jpg,Baylor Scheierman,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Ben Saraf - R.jpg,Ben Saraf,BKN,../public/assets/img/bkn.svg,true
-../public/assets/img/Base/Ben Sheppard.jpg,Ben Sheppard,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Bennedict Mathurin.jpg,Bennedict Mathurin,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Bilal Coulibaly.jpg,Bilal Coulibaly,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Bismack Biyombo.jpg,Bismack Biyombo,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Bobby Portis.jpg,Bobby Portis,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Bobi Klintman.jpg,Bobi Klintman,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Bogdan Bogdanovic.jpg,Bogdan Bogdanovic,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Bones Hyland.jpg,Bones Hyland,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Bradley Beal.jpg,Bradley Beal,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Branden Carlson.jpg,Branden Carlson,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Brandin Podziemski.jpg,Brandin Podziemski,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Brandon Ingram.jpg,Brandon Ingram,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Brandon Miller.jpg,Brandon Miller,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Brandon Williams.jpg,Brandon Williams,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Braxton Key.jpg,Braxton Key,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Brice Sensabaugh.jpg,Brice Sensabaugh,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Brice Williams - R.jpg,Brice Williams,DET,../public/assets/img/det.svg,true
-../public/assets/img/Base/Bronny James.jpg,Bronny James,,,false
-../public/assets/img/Base/Brook Lopez.jpg,Brook Lopez,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Brooks Barnhizer - R.jpg,Brooks Barnhizer,OKC,../public/assets/img/okc.png,true
-"../public/assets/img/Base/Bruce Brown, Jr..jpg","Bruce Brown, Jr",LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Bryce McGowens.jpg,Bryce McGowens,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Bub Carrington.jpg,Bub Carrington,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Buddy Hield.jpg,Buddy Hield,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/C.J Mccollum.jpg,CJ Mccollum,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/C.J. Huntley - R.jpg,CJ Huntley,PHO,../public/assets/img/pho.svg,true
-../public/assets/img/Base/Cade Cunningham.jpg,Cade Cunningham,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Caleb Houstan.jpg,Caleb Houstan,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Caleb Love - R.jpg,Caleb Love,POR,../public/assets/img/por.svg,true
-../public/assets/img/Base/Caleb Martin.jpg,Caleb Martin,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Cam Spencer.jpg,Cam Spencer,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Cam Thomas.jpg,Cam Thomas,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Cam Whitmore.jpg,Cam Whitmore,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Cameron Christie.jpg,Cameron Christie,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Cameron Johnson.jpg,Cameron Johnson,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Caris LeVert.jpg,Caris LeVert,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Carter Bryant - R.jpg,Carter Bryant,SA,../public/assets/img/sa.svg,true
-../public/assets/img/Base/Cason Wallace.jpg,Cason Wallace,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Cedric Coward - R.jpg,Cedric Coward,MEM,../public/assets/img/mem.svg,true
-../public/assets/img/Base/Chaney Johnson - R.jpg,Chaney Johnson,CLE,../public/assets/img/cle.svg,true
-../public/assets/img/Base/Charles Bassey.jpg,Charles Bassey,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Charles Bediako.jpg,Charles Bediako,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Chaz Lanier - R.jpg,Chaz Lanier,DET,../public/assets/img/det.svg,true
-../public/assets/img/Base/Chet Holmgren.jpg,Chet Holmgren,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Chris Boucher.jpg,Chris Boucher,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Chris Livingston.jpg,Chris Livingston,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Chris Manon - R.jpg,Chris Manon,LAL,../public/assets/img/lal.svg,true
-../public/assets/img/Base/Chris Paul.jpg,Chris Paul,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Chris Youngblood - R.jpg,Chris Youngblood,OKC,../public/assets/img/okc.png,true
-../public/assets/img/Base/Christian Braun.jpg,Christian Braun,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Christian Koloko.jpg,Christian Koloko,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Christian Shumate - R.jpg,Christian Shumate,NO,../public/assets/img/nop.svg,true
-../public/assets/img/Base/Chucky Hepburn - R.jpg,Chucky Hepburn,TOR,../public/assets/img/tor.svg,true
-../public/assets/img/Base/Coby White.jpg,Coby White,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Cody Williams.jpg,Cody Williams,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Colby Jones.jpg,Colby Jones,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Cole Anthony.jpg,Cole Anthony,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Colin Castleton.jpg,Colin Castleton,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Collin Gillespie.jpg,Collin Gillespie,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Collin Murray-Boyles - R.jpg,Collin Murray-Boyles,TOR,../public/assets/img/tor.svg,true
-../public/assets/img/Base/Collin Sexton.jpg,Collin Sexton,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Cooper Flagg - R.jpg,Cooper Flagg,DAL,../public/assets/img/dal.svg,true
-../public/assets/img/Base/Corey Kispert.jpg,Corey Kispert,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Cormac Ryan - R.jpg,Cormac Ryan,MIL,../public/assets/img/mil.svg,true
-"../public/assets/img/Base/Craig Porter, Jr..jpg","Craig Porter, Jr",CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Curtis Jones - R.jpg,Curtis Jones,DEN,../public/assets/img/den.svg,true
-../public/assets/img/Base/D'Angelo Russell.jpg,D'Angelo Russell,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/D.J. Rodman - R.jpg,DJ Rodman,CHA,../public/assets/img/cha.svg,true
-../public/assets/img/Base/DaRon Holmes II.jpg,DaRon Holmes II,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Daeqwon Plowden.jpg,Daeqwon Plowden,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Dain Dainja - R.jpg,Dain Dainja,MIA,../public/assets/img/mia.png,true
-../public/assets/img/Base/Dalen Terry.jpg,Dalen Terry,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Dalton Knecht.jpg,Dalton Knecht,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Damion Baugh.jpg,Damion Baugh,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Daniel Gafford.jpg,Daniel Gafford,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Daniss Jenkins.jpg,Daniss Jenkins,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Danny Wolf - R.jpg,Danny Wolf,BKN,../public/assets/img/bkn.svg,true
-../public/assets/img/Base/Dante Exum.jpg,Dante Exum,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Dario Saric.jpg,Dario Saric,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Dariq Whitehead.jpg,Dariq Whitehead,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/David Duke.jpg,David Duke,,,false
-../public/assets/img/Base/David Jones-Garcia.jpg,David Jones-Garcia,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/David Roddy.jpg,David Roddy,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Davion Mitchell.jpg,Davion Mitchell,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Dawson Garcia - R.jpg,Dawson Garcia,DET,../public/assets/img/det.svg,true
-../public/assets/img/Base/Day'Ron Sharpe.jpg,Day'Ron Sharpe,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/De'Aaron Fox.jpg,De'Aaron Fox,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/De'Andre Hunter.jpg,De'Andre Hunter,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/De'Anthony Melton.jpg,De'Anthony Melton,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Dean Wade.jpg,Dean Wade,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Deandre Ayton.jpg,Deandre Ayton,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Dejounte Murray.jpg,Dejounte Murray,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Delon Wright.jpg,Delon Wright,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Demar Derozan.jpg,Demar Derozan,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Dennis Schroder.jpg,Dennis Schroder,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Dereck Lively II.jpg,Dereck Lively II,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Derik Queen - R.jpg,Derik Queen,NO,../public/assets/img/nop.svg,true
-../public/assets/img/Base/Derrick Jones.jpg,Derrick Jones,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Derrick White.jpg,Derrick White,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Desmond Bane.jpg,Desmond Bane,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Devin Booker.jpg,Devin Booker,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Devin Carter.jpg,Devin Carter,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Devin Vassell.jpg,Devin Vassell,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Dexter Dennis.jpg,Dexter Dennis,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Dillon Brooks.jpg,Dillon Brooks,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Dillon Jones.jpg,Dillon Jones,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Domantas Sabonis.jpg,Domantas Sabonis,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Dominick Barlow.jpg,Dominick Barlow,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Donovan Clingan.jpg,Donovan Clingan,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Donte DiVincenzo.jpg,Donte DiVincenzo,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Doug McDermott.jpg,Doug McDermott,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Drake Powell - R.jpg,Drake Powell,BKN,../public/assets/img/bkn.svg,true
-../public/assets/img/Base/Draymond Green.jpg,Draymond Green,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Drew Peterson.jpg,Drew Peterson,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Drew Timme.jpg,Drew Timme,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Dru Smith.jpg,Dru Smith,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Duncan Robinson.jpg,Duncan Robinson,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Duop Reath.jpg,Duop Reath,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Dwight Powell.jpg,Dwight Powell,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Dylan Cardwell - R.jpg,Dylan Cardwell,SAC,../public/assets/img/sac.svg,true
-../public/assets/img/Base/Dylan Harper - R.jpg,Dylan Harper,SA,../public/assets/img/sa.svg,true
-../public/assets/img/Base/Dyson Daniels.jpg,Dyson Daniels,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/E.J. Harkless.jpg,EJ Harkless,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Egor Demin - R.jpg,Egor Demin,BKN,../public/assets/img/bkn.svg,true
-../public/assets/img/Base/Eli N'Diaye - R.jpg,Eli N'Diaye,ATL,../public/assets/img/atl.svg,true
-../public/assets/img/Base/Emanuel Miller.jpg,Emanuel Miller,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Emoni Bates.jpg,Emoni Bates,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Enrique Freeman.jpg,Enrique Freeman,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Eric Gordon.jpg,Eric Gordon,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Ethan Thompson.jpg,Ethan Thompson,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Evan Mobley.jpg,Evan Mobley,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Fanbo Zeng - R.jpg,Fanbo Zeng,BKN,../public/assets/img/bkn.svg,true
-../public/assets/img/Base/Franz Wagner.jpg,Franz Wagner,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Fred VanVleet.jpg,Fred VanVleet,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/G.G. Jackson.jpg,GG Jackson,,,false
-../public/assets/img/Base/Gabe Vincent.jpg,Gabe Vincent,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Garrett Temple.jpg,Garrett Temple,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Garrison Brooks - R.jpg,Garrison Brooks,,,true
-../public/assets/img/Base/Garrison Mathews.jpg,Garrison Mathews,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Gary Harris.jpg,Gary Harris,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Gary Payton.jpg,Gary Payton,,,false
-"../public/assets/img/Base/Gary Trent, Jr..jpg","Gary Trent, Jr",MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Georges Niang.jpg,Georges Niang,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Giannis Antetokounmpo.jpg,Giannis Antetokounmpo,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Goga Bitadze.jpg,Goga Bitadze,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Gradey Dick.jpg,Gradey Dick,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Grant Williams.jpg,Grant Williams,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Grayson Allen.jpg,Grayson Allen,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Guerschon Yabusele.jpg,Guerschon Yabusele,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Gui Santos.jpg,Gui Santos,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Harrison Barnes.jpg,Harrison Barnes,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Harrison Ingram.jpg,Harrison Ingram,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Haywood Highsmith.jpg,Haywood Highsmith,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Herb Jones.jpg,Herb Jones,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Hunter Dickinson - R.jpg,Hunter Dickinson,NO,../public/assets/img/nop.svg,true
-../public/assets/img/Base/Hunter Sallis - R.jpg,Hunter Sallis,PHI,../public/assets/img/phi.svg,true
-../public/assets/img/Base/Hunter Tyson.jpg,Hunter Tyson,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Ibou Badji.jpg,Ibou Badji,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Isaac Jones.jpg,Isaac Jones,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Isaac Okoro.jpg,Isaac Okoro,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Isaiah Collier.jpg,Isaiah Collier,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Isaiah Crawford.jpg,Isaiah Crawford,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Isaiah Hartenstein.jpg,Isaiah Hartenstein,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Isaiah Jackson.jpg,Isaiah Jackson,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Isaiah Joe.jpg,Isaiah Joe,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Isaiah Livers.jpg,Isaiah Livers,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Isaiah Stevens.jpg,Isaiah Stevens,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Ivica Zubac.jpg,Ivica Zubac,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/J.D. Davison.jpg,JD Davison,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Ja Morant.jpg,Ja Morant,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Ja'Kobe Walter.jpg,Ja'Kobe Walter,TOR,../public/assets/img/tor.svg,false
-"../public/assets/img/Base/Jabari Smith, Jr..jpg","Jabari Smith, Jr",HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Jabari Walker.jpg,Jabari Walker,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Jackson Rowe.jpg,Jackson Rowe,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Jacob Toppin.jpg,Jacob Toppin,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Jaden Hardy.jpg,Jaden Hardy,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Jaden Ivey.jpg,Jaden Ivey,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Jaden Springer.jpg,Jaden Springer,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Jahmir Young.jpg,Jahmir Young,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Jahmyl Telfort - R.jpg,Jahmyl Telfort,LAC,../public/assets/img/lac.svg,true
-"../public/assets/img/Base/Jaime Jaquez, Jr..jpg","Jaime Jaquez, Jr",MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Jake LaRavia.jpg,Jake LaRavia,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Jakob Poeltl.jpg,Jakob Poeltl,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Jalen Bridges.jpg,Jalen Bridges,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Jalen Brunson.jpg,Jalen Brunson,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Jalen Duren.jpg,Jalen Duren,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Jalen Green.jpg,Jalen Green,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Jalen Johnson.jpg,Jalen Johnson,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Jalen McDaniels.jpg,Jalen McDaniels,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Jalen Slawson.jpg,Jalen Slawson,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Jalen Smith.jpg,Jalen Smith,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Jalen Williams.jpg,Jalen Williams,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Jalen Wilson.jpg,Jalen Wilson,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Jamal Cain.jpg,Jamal Cain,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Jamal Murray.jpg,Jamal Murray,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Jamal Shead.jpg,Jamal Shead,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Jamaree Bouyea.jpg,Jamaree Bouyea,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/James Harden.jpg,James Harden,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/James Huff.jpg,James Huff,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/James Wiseman.jpg,James Wiseman,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Jamir Watkins - R.jpg,Jamir Watkins,WAS,../public/assets/img/was.svg,true
-../public/assets/img/Base/Jamison Battle.jpg,Jamison Battle,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Jarace Walker.jpg,Jarace Walker,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Jared Butler.jpg,Jared Butler,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Jared McCain.jpg,Jared McCain,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Jared Rhoden.jpg,Jared Rhoden,TOR,../public/assets/img/tor.svg,false
-"../public/assets/img/Base/Jaren Jackson, Jr..jpg","Jaren Jackson, Jr",MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Jarred Vanderbilt.jpg,Jarred Vanderbilt,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Jarrett Allen.jpg,Jarrett Allen,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Jase Richardson - R.jpg,Jase Richardson,ORL,../public/assets/img/orl.svg,true
-../public/assets/img/Base/Javon Small - R.jpg,Javon Small,MEM,../public/assets/img/mem.svg,true
-../public/assets/img/Base/Javonte Green.jpg,Javonte Green,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Jaxson Hayes.jpg,Jaxson Hayes,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Jaylen Brown.jpg,Jaylen Brown,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Jaylen Clark.jpg,Jaylen Clark,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Jaylin Williams.jpg,Jaylin Williams,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Jaylon Tyson.jpg,Jaylon Tyson,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Jayson Tatum.jpg,Jayson Tatum,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Jazian Gortman.jpg,Jazian Gortman,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Jeff Green.jpg,Jeff Green,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Jeremiah Fears - R.jpg,Jeremiah Fears,NO,../public/assets/img/nop.svg,true
-../public/assets/img/Base/Jeremiah Robinson-Earl.jpg,Jeremiah Robinson-Earl,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Jeremy Sochan.jpg,Jeremy Sochan,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Jericho Sims.jpg,Jericho Sims,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Jett Howard.jpg,Jett Howard,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Jevon Carter.jpg,Jevon Carter,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Jimmy Butler.jpg,Jimmy Butler,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Joan Beringer - R.jpg,Joan Beringer,MIN,../public/assets/img/min.svg,true
-../public/assets/img/Base/Jock Landale.jpg,Jock Landale,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Joe Ingles.jpg,Joe Ingles,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Joel embiid.jpg,Joel embiid,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/John Collins.jpg,John Collins,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/John Konchar.jpg,John Konchar,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/John Poulakidas - R.jpg,John Poulakidas,LAC,../public/assets/img/lac.svg,true
-../public/assets/img/Base/John Tonje - R.jpg,John Tonje,UTA,../public/assets/img/uta.svg,true
-../public/assets/img/Base/Johni Broome - R.jpg,Johni Broome,PHI,../public/assets/img/phi.svg,true
-../public/assets/img/Base/Johnny Furphy.jpg,Johnny Furphy,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Jonas Valanciunas.jpg,Jonas Valanciunas,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Jonathan Isaac.jpg,Jonathan Isaac,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Jonathan Kuminga.jpg,Jonathan Kuminga,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Jonathan Mogbo.jpg,Jonathan Mogbo,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Jordan Clarkson.jpg,Jordan Clarkson,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Jordan Goodwin.jpg,Jordan Goodwin,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Jordan Hawkins.jpg,Jordan Hawkins,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Jordan McLaughlin.jpg,Jordan McLaughlin,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Jordan Miller.jpg,Jordan Miller,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Jordan Poole.jpg,Jordan Poole,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Jordan Walsh.jpg,Jordan Walsh,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Jose Alvarado.jpg,Jose Alvarado,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Josh Giddey.jpg,Josh Giddey,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Josh Green.jpg,Josh Green,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Josh Hart.jpg,Josh Hart,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Josh Minott.jpg,Josh Minott,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Josh Okogie.jpg,Josh Okogie,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Jrue Holiday.jpg,Jrue Holiday,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Jules Bernard.jpg,Jules Bernard,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Julian Phillips.jpg,Julian Phillips,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Julian Strawther.jpg,Julian Strawther,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Julis Randle.jpg,Julis Randle,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Justin Champagnie.jpg,Justin Champagnie,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Justin Edwards.jpg,Justin Edwards,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Justin Minaya.jpg,Justin Minaya,,,false
-../public/assets/img/Base/Jusuf Nurkic.jpg,Jusuf Nurkic,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/K.J. Simpson.jpg,KJ Simpson,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Kam Jones - R.jpg,Kam Jones,IND,../public/assets/img/ind.svg,true
-../public/assets/img/Base/Karl-Anthony Towns.jpg,Karl-Anthony Towns,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Karlo Matkovic.jpg,Karlo Matkovic,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Kasparas Jakucionis - R.jpg,Kasparas Jakucionis,MIA,../public/assets/img/mia.png,true
-../public/assets/img/Base/Keaton Wallace.jpg,Keaton Wallace,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Keegan Murray.jpg,Keegan Murray,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Kel'el Ware.jpg,Kel'el Ware,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Keldon Johnson.jpg,Keldon Johnson,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Kelly Olynyk.jpg,Kelly Olynyk,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Kelly Oubre Jr.jpg,Kelly Oubre Jr,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Kendall Brown.jpg,Kendall Brown,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Kennedy Chandler.jpg,Kennedy Chandler,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Kenrich Williams.jpg,Kenrich Williams,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Kentavious Caldwell Pope.jpg,Kentavious Caldwell Pope,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Keon Ellis.jpg,Keon Ellis,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Keshad Johnson.jpg,Keshad Johnson,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Kessler Edwards.jpg,Kessler Edwards,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Kevin Durant.jpg,Kevin Durant,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Kevin Huerter.jpg,Kevin Huerter,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Kevin Love.jpg,Kevin Love,UTA,../public/assets/img/uta.svg,false
-"../public/assets/img/Base/Kevin Porter, Jr..jpg","Kevin Porter, Jr",MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Kevon Looney.jpg,Kevon Looney,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Keyonte George.jpg,Keyonte George,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Khaman Maluach - R.jpg,Khaman Maluach,PHO,../public/assets/img/pho.svg,true
-../public/assets/img/Base/Khris Middleton.jpg,Khris Middleton,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Killian Hayes.jpg,Killian Hayes,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Klay Thompson.jpg,Klay Thompson,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Kobe Bufkin.jpg,Kobe Bufkin,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Kobe Sanders - R.jpg,Kobe Sanders,LAC,../public/assets/img/lac.svg,true
-../public/assets/img/Base/Koby Brea - R.jpg,Koby Brea,PHO,../public/assets/img/pho.svg,true
-../public/assets/img/Base/Kon Knueppel - R.jpg,Kon Knueppel,CHA,../public/assets/img/cha.svg,true
-../public/assets/img/Base/Kris Dunn.jpg,Kris Dunn,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Kris Murray.jpg,Kris Murray,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Krisaps Porzingis.jpg,Krisaps Porzingis,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Kyle Filipowski.jpg,Kyle Filipowski,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Kyle Kuzma.jpg,Kyle Kuzma,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Kyle Lowry.jpg,Kyle Lowry,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Kyrie irving.jpg,Kyrie irving,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Kyshawn George.jpg,Kyshawn George,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/L.J. Cryer - R.jpg,LJ Cryer,GS,../public/assets/img/gsw.svg,true
-../public/assets/img/Base/LaMelo Ball.jpg,LaMelo Ball,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Lachlan Olbrich - R.jpg,Lachlan Olbrich,CHI,../public/assets/img/chi.svg,true
-../public/assets/img/Base/Landry Shamet.jpg,Landry Shamet,NY,../public/assets/img/ny.svg,false
-"../public/assets/img/Base/Larry Nance, Jr..jpg","Larry Nance, Jr",CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Lauri Markkanen.jpg,Lauri Markkanen,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Leaky Black.jpg,Leaky Black,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Lebron James.jpg,Lebron James,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Leonard Miller.jpg,Leonard Miller,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Lester Quinones.jpg,Lester Quinones,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Liam McNeeley - R.jpg,Liam McNeeley,CHA,../public/assets/img/cha.svg,true
-../public/assets/img/Base/Liam Robbins.jpg,Liam Robbins,,,false
-../public/assets/img/Base/Lindy Waters III.jpg,Lindy Waters III,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Lonzo Ball.jpg,Lonzo Ball,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Luka Doncic.jpg,Luka Doncic,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Luka Garza.jpg,Luka Garza,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Luke Kennard.jpg,Luke Kennard,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Luke Kornet.jpg,Luke Kornet,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Luke Travers.jpg,Luke Travers,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Malaki Branham.jpg,Malaki Branham,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Malcolm Brogdon.jpg,Malcolm Brogdon,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Malcolm Hill.jpg,Malcolm Hill,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Malevy Leons.jpg,Malevy Leons,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/MarJon Beauchamp.jpg,MarJon Beauchamp,,,false
-../public/assets/img/Base/Marcus Sasser.jpg,Marcus Sasser,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Marcus Smart.jpg,Marcus Smart,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Mark Sears - R.jpg,Mark Sears,MIL,../public/assets/img/mil.svg,true
-../public/assets/img/Base/Mark Williams.jpg,Mark Williams,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Marques Bolden.jpg,Marques Bolden,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Marvin Bagley III.jpg,Marvin Bagley III,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Mason Plumlee.jpg,Mason Plumlee,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Matas Buzelis.jpg,Matas Buzelis,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Matisse Thybulle.jpg,Matisse Thybulle,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Matt Ryan.jpg,Matt Ryan,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Matthew Cleveland - R.jpg,Matthew Cleveland,DAL,../public/assets/img/dal.svg,true
-../public/assets/img/Base/Max Christie.jpg,Max Christie,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Max Shulga - R.jpg,Max Shulga,BOS,../public/assets/img/bos.png,true
-../public/assets/img/Base/Max Strus.jpg,Max Strus,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Maxi Kleber.jpg,Maxi Kleber,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Micah Peavy - R.jpg,Micah Peavy,NO,../public/assets/img/nop.svg,true
-"../public/assets/img/Base/Michael Porter, Jr..jpg","Michael Porter, Jr",BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Mikal Bridges.jpg,Mikal Bridges,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Mike Conley.jpg,Mike Conley,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Miles Bridges.jpg,Miles Bridges,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Miles Kelly - R.jpg,Miles Kelly,DAL,../public/assets/img/dal.svg,true
-../public/assets/img/Base/Miles McBride.jpg,Miles McBride,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Miller Kopp - R.jpg,Miller Kopp,,,true
-../public/assets/img/Base/Mitchell Robinson.jpg,Mitchell Robinson,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Mo Bamba.jpg,Mo Bamba,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Moe Wagner.jpg,Moe Wagner,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Mohamed Diawara - R.jpg,Mohamed Diawara,NY,../public/assets/img/ny.svg,true
-../public/assets/img/Base/Moses Moody.jpg,Moses Moody,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Mouhamadou Gueye.jpg,Mouhamadou Gueye,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Mouhamed Gueye.jpg,Mouhamed Gueye,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Moussa Diabate.jpg,Moussa Diabate,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Myles Turner.jpg,Myles Turner,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Myron Gardner - R.jpg,Myron Gardner,MIA,../public/assets/img/mia.png,true
-../public/assets/img/Base/N'Faly Dante.jpg,N'Faly Dante,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Nae'qwan Tomlin.jpg,Nae'qwan Tomlin,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Naji Marshall.jpg,Naji Marshall,DAL,../public/assets/img/dal.svg,false
-"../public/assets/img/Base/Nate Williams, Jr.jpg","Nate Williams, Jr",LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Naz Reid.jpg,Naz Reid,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Nick Richards.jpg,Nick Richards,PHO,../public/assets/img/pho.svg,false
-"../public/assets/img/Base/Nick Smith, Jr..jpg","Nick Smith, Jr",LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Nickeil Alexander-Walker.jpg,Nickeil Alexander-Walker,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Nicolas Batum.jpg,Nicolas Batum,LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Nicolas Claxton.jpg,Nicolas Claxton,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Nigel Hayes-Davis.jpg,Nigel Hayes-Davis,,,false
-../public/assets/img/Base/Nikola Djurisic - R.jpg,Nikola Djurisic,ATL,../public/assets/img/atl.svg,true
-../public/assets/img/Base/Nikola Jokic.jpg,Nikola Jokic,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Nikola Jovic.jpg,Nikola Jovic,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Nikola Topic.jpg,Nikola Topic,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Nique Clifford - r.jpg,Nique Clifford,SAC,../public/assets/img/sac.svg,true
-../public/assets/img/Base/Noa Essengue - R.jpg,Noa Essengue,CHI,../public/assets/img/chi.svg,true
-../public/assets/img/Base/Noah Clowney.jpg,Noah Clowney,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Noah Penda - R.jpg,Noah Penda,ORL,../public/assets/img/orl.svg,true
-../public/assets/img/Base/Nolan Traore - R.jpg,Nolan Traore,BKN,../public/assets/img/bkn.svg,true
-../public/assets/img/Base/Norchad Omier - R.jpg,Norchad Omier,CLE,../public/assets/img/cle.svg,true
-../public/assets/img/Base/OG Anunoby.jpg,OG Anunoby,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Obi Toppin.jpg,Obi Toppin,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Ochai Agbaji.jpg,Ochai Agbaji,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Olivier Sarr.jpg,Olivier Sarr,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Olivier-Maxence Prosper.jpg,Olivier-Maxence Prosper,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Onyeka Okongwu.jpg,Onyeka Okongwu,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Oscar Tshiebwe.jpg,Oscar Tshiebwe,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Oso Ighodaro.jpg,Oso Ighodaro,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Ousmane Dieng.jpg,Ousmane Dieng,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/P.J. Hall.jpg,PJ Hall,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/P.J. Washington.jpg,PJ Washington,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Pacome Dadiet.jpg,Pacome Dadiet,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Paolo Banchero.jpg,Paolo Banchero,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Pascal Siakam.jpg,Pascal Siakam,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Pat Connaughton.jpg,Pat Connaughton,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Pat Spencer.jpg,Pat Spencer,GS,../public/assets/img/gsw.svg,false
-"../public/assets/img/Base/Patrick Baldwin, Jr..jpg","Patrick Baldwin, Jr",LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Paul George.jpg,Paul George,PHI,../public/assets/img/phi.svg,false
-"../public/assets/img/Base/Paul Reed, Jr..jpg","Paul Reed, Jr",LAC,../public/assets/img/lac.svg,false
-../public/assets/img/Base/Payton Pritchard.jpg,Payton Pritchard,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Pelle Larsson.jpg,Pelle Larsson,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Pete Nance.jpg,Pete Nance,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Peyton Watson.jpg,Peyton Watson,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Precious Achiuwa.jpg,Precious Achiuwa,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Quentin Grimes.jpg,Quentin Grimes,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Quenton Jackson.jpg,Quenton Jackson,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Quinten Post.jpg,Quinten Post,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/R.J. Barrett.jpg,RJ Barrett,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/R.J. Davis - R.jpg,RJ Davis,LAL,../public/assets/img/lal.svg,true
-../public/assets/img/Base/R.J. Luis - R.jpg,RJ Luis,,,true
-../public/assets/img/Base/Rasheer Fleming - R.jpg,Rasheer Fleming,PHO,../public/assets/img/pho.svg,true
-../public/assets/img/Base/RayJ Dennis.jpg,RayJ Dennis,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Rayan Rupert.jpg,Rayan Rupert,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Reed Sheppard.jpg,Reed Sheppard,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Riley Minix.jpg,Riley Minix,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Rob Dillingham.jpg,Rob Dillingham,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Robert Williams.jpg,Robert Williams,DAL,../public/assets/img/dal.svg,false
-../public/assets/img/Base/Rocco Zikarsky - R.jpg,Rocco Zikarsky,MIN,../public/assets/img/min.svg,true
-../public/assets/img/Base/Ron Harper.jpg,Ron Harper,,,false
-../public/assets/img/Base/Ron Holland.jpg,Ron Holland,,,false
-../public/assets/img/Base/Royce O'Neale.jpg,Royce O'Neale,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Rudy Gobert.jpg,Rudy Gobert,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Rui Hachimura.jpg,Rui Hachimura,LAL,../public/assets/img/lal.svg,false
-../public/assets/img/Base/Ryan Dunn.jpg,Ryan Dunn,PHO,../public/assets/img/pho.svg,false
-../public/assets/img/Base/Ryan Kalkbrenner - R.jpg,Ryan Kalkbrenner,CHA,../public/assets/img/cha.svg,true
-../public/assets/img/Base/Ryan Nembhard - R.jpg,Ryan Nembhard,DAL,../public/assets/img/dal.svg,true
-../public/assets/img/Base/Ryan Rollins.jpg,Ryan Rollins,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Saddiq Bey.jpg,Saddiq Bey,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Saint Thomas - R.jpg,Saint Thomas,,,true
-../public/assets/img/Base/Sam Hauser.jpg,Sam Hauser,BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Sam Merrill.jpg,Sam Merrill,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Sandro Mamukelashvili.jpg,Sandro Mamukelashvili,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Santi Aldama.jpg,Santi Aldama,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Scoot Henderson.jpg,Scoot Henderson,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Scottie Barnes.jpg,Scottie Barnes,TOR,../public/assets/img/tor.svg,false
-"../public/assets/img/Base/Scotty Pippen, Jr..jpg","Scotty Pippen, Jr",MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Seth Curry.jpg,Seth Curry,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Shaedon Sharpe.jpg,Shaedon Sharpe,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Shai Gilgeous-Alexander.jpg,Shai Gilgeous-Alexander,OKC,../public/assets/img/okc.png,false
-../public/assets/img/Base/Sharife Cooper.jpg,Sharife Cooper,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Sidy Cissoko.jpg,Sidy Cissoko,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Simone Fontecchio.jpg,Simone Fontecchio,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Sion James - R.jpg,Sion James,CHA,../public/assets/img/cha.svg,true
-../public/assets/img/Base/Spencer Jones.jpg,Spencer Jones,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Spencer dinwiddie.jpg,Spencer dinwiddie,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Stanley Umude.jpg,Stanley Umude,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Stephen Curry.jpg,Stephen Curry,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Stephon Castle.jpg,Stephon Castle,SA,../public/assets/img/sa.svg,false
-../public/assets/img/Base/Steven Adams.jpg,Steven Adams,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Steven Crowl - R.jpg,Steven Crowl,,,true
-../public/assets/img/Base/Svi Mykhailiuk.jpg,Svi Mykhailiuk,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/T.J McConnell.jpg,TJ McConnell,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Taelon Peter - R.jpg,Taelon Peter,IND,../public/assets/img/ind.svg,true
-../public/assets/img/Base/Taevion Kinsey.jpg,Taevion Kinsey,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Tamar Bates - R.jpg,Tamar Bates,DEN,../public/assets/img/den.svg,true
-../public/assets/img/Base/Tari Eason.jpg,Tari Eason,HOU,../public/assets/img/hou.svg,false
-../public/assets/img/Base/Taurean Prince.jpg,Taurean Prince,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Taylor Hendricks.jpg,Taylor Hendricks,UTA,../public/assets/img/uta.svg,false
-../public/assets/img/Base/Terance Mann.jpg,Terance Mann,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Terence Davis.jpg,Terence Davis,SAC,../public/assets/img/sac.svg,false
-"../public/assets/img/Base/Terrence Shannon, Jr..jpg","Terrence Shannon, Jr",MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Thanasis Antetokounmpo.jpg,Thanasis Antetokounmpo,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Thomas Bryant.jpg,Thomas Bryant,CLE,../public/assets/img/cle.svg,false
-../public/assets/img/Base/Thomas Sorber - R.jpg,Thomas Sorber,OKC,../public/assets/img/okc.png,true
-../public/assets/img/Base/Tidjane Salaun.jpg,Tidjane Salaun,CHA,../public/assets/img/cha.svg,false
-../public/assets/img/Base/Tim Hardaway jr.jpg,Tim Hardaway jr,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Tobias Harris.jpg,Tobias Harris,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Tolu Smith.jpg,Tolu Smith,DET,../public/assets/img/det.svg,false
-../public/assets/img/Base/Tony Bradley.jpg,Tony Bradley,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Tosan Evbuomwan.jpg,Tosan Evbuomwan,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Toumani Camara.jpg,Toumani Camara,POR,../public/assets/img/por.svg,false
-../public/assets/img/Base/Trae Young.jpg,Trae Young,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Trayce Jackson-Davis.jpg,Trayce Jackson-Davis,GS,../public/assets/img/gsw.svg,false
-../public/assets/img/Base/Tre Johnson - R.jpg,Tre Johnson,WAS,../public/assets/img/was.svg,true
-../public/assets/img/Base/Tre Jones.jpg,Tre Jones,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Trendon Watford.jpg,Trendon Watford,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Trevor Keels.jpg,Trevor Keels,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Trey Alexander.jpg,Trey Alexander,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Trey Jemison.jpg,Trey Jemison,,,false
-../public/assets/img/Base/Trey Murphy III.jpg,Trey Murphy III,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Tristan Da Silva.jpg,Tristan Da Silva,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Tristan Enaruna - R.jpg,Tristan Enaruna,CLE,../public/assets/img/cle.svg,true
-../public/assets/img/Base/Tristan Vukcevic.jpg,Tristan Vukcevic,WAS,../public/assets/img/was.svg,false
-../public/assets/img/Base/Tristen Newton.jpg,Tristen Newton,MIN,../public/assets/img/min.svg,false
-../public/assets/img/Base/Ty Jerome.jpg,Ty Jerome,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Tyler Burton - R.jpg,Tyler Burton,MEM,../public/assets/img/mem.svg,true
-../public/assets/img/Base/Tyler Herro.jpg,Tyler Herro,MIA,../public/assets/img/mia.png,false
-../public/assets/img/Base/Tyler Kolek.jpg,Tyler Kolek,NY,../public/assets/img/ny.svg,false
-../public/assets/img/Base/Tyler Smith.jpg,Tyler Smith,MIL,../public/assets/img/mil.svg,false
-../public/assets/img/Base/Tyrese Haliburton.jpg,Tyrese Haliburton,IND,../public/assets/img/ind.svg,false
-../public/assets/img/Base/Tyrese Martin.jpg,Tyrese Martin,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Tyrese Maxey.jpg,Tyrese Maxey,PHI,../public/assets/img/phi.svg,false
-../public/assets/img/Base/Tyrese Proctor - R.jpg,Tyrese Proctor,CLE,../public/assets/img/cle.svg,true
-../public/assets/img/Base/Tyrese Samuel - R.jpg,Tyrese Samuel,PHO,../public/assets/img/pho.svg,true
-../public/assets/img/Base/Tyson Etienne.jpg,Tyson Etienne,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Tyus Jones.jpg,Tyus Jones,ORL,../public/assets/img/orl.svg,false
-../public/assets/img/Base/Ulrich Chomche.jpg,Ulrich Chomche,TOR,../public/assets/img/tor.svg,false
-../public/assets/img/Base/Victor Wembanyama.jpg,Victor Wembanyama,SA,../public/assets/img/sa.svg,false
-"../public/assets/img/Base/Vincent Williams, Jr..jpg","Vincent Williams, Jr",MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Vit Krejci.jpg,Vit Krejci,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Vladislav Goldin - R.jpg,Vladislav Goldin,MIA,../public/assets/img/mia.png,true
-../public/assets/img/Base/Walker Kessler.jpg,Walker Kessler,UTA,../public/assets/img/uta.svg,false
-"../public/assets/img/Base/Walter Clayton, Jr. - R.jpg","Walter Clayton, Jr",UTA,../public/assets/img/uta.svg,true
-"../public/assets/img/Base/Wendell Moore, Jr..jpg","Wendell Moore, Jr",BOS,../public/assets/img/bos.png,false
-../public/assets/img/Base/Will Richard - R.jpg,Will Richard,GS,../public/assets/img/gsw.svg,true
-../public/assets/img/Base/Will Riley - R.jpg,Will Riley,WAS,../public/assets/img/was.svg,true
-"../public/assets/img/Base/Xavier Tillman, Sr..jpg","Xavier Tillman, Sr",,,false
-../public/assets/img/Base/Yang Hansen - R.jpg,Yang Hansen,POR,../public/assets/img/por.svg,true
-../public/assets/img/Base/Yanic Konan Niederhauser - R.jpg,Yanic Konan Niederhauser,LAC,../public/assets/img/lac.svg,true
-../public/assets/img/Base/Yuki Kawamura.jpg,Yuki Kawamura,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Zaccharie Risacher.jpg,Zaccharie Risacher,ATL,../public/assets/img/atl.svg,false
-../public/assets/img/Base/Zach Collins.jpg,Zach Collins,CHI,../public/assets/img/chi.svg,false
-../public/assets/img/Base/Zach Edey.jpg,Zach Edey,MEM,../public/assets/img/mem.svg,false
-../public/assets/img/Base/Zach Lavine.jpg,Zach Lavine,SAC,../public/assets/img/sac.svg,false
-../public/assets/img/Base/Zack Austin - R.jpg,Zack Austin,OKC,../public/assets/img/okc.png,true
-../public/assets/img/Base/Zeke Nnaji.jpg,Zeke Nnaji,DEN,../public/assets/img/den.svg,false
-../public/assets/img/Base/Ziaire Williams.jpg,Ziaire Williams,BKN,../public/assets/img/bkn.svg,false
-../public/assets/img/Base/Zion Williamson.jpg,Zion Williamson,NO,../public/assets/img/nop.svg,false
-../public/assets/img/Base/Zyon Pullin.jpg,Zyon Pullin,,,false
-../public/assets/img/Base/clint capela.jpg,clint capela,HOU,../public/assets/img/hou.svg,false
+image_file,player_name,team_name,team_logo_file,rookie_visible
+..\public\assets\img\Base\A.J. Green.jpg,AJ Green,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\A.J. Lawson.jpg,AJ Lawson,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Aaron Holiday.jpg,Aaron Holiday,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Aaron Nesmith.jpg,Aaron Nesmith,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Aaron Wiggins.jpg,Aaron Wiggins,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Ace Bailey - R.jpg,Ace Bailey,Utah Jazz,..\public\assets\img\uta.svg,true
+..\public\assets\img\Base\Adam Flagler.jpg,Adam Flagler,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Adem Bona.jpg,Adem Bona,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Adou Thiero - R.jpg,Adou Thiero,Los Angeles Lakers,..\public\assets\img\lal.svg,true
+..\public\assets\img\Base\Ajay Mitchell.jpg,Ajay Mitchell,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Al Horford.jpg,Al Horford,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Alex Caruso.jpg,Alex Caruso,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Alex Morales - R.jpg,Alex Morales,Orlando Magic,..\public\assets\img\orl.png,true
+..\public\assets\img\Base\Alex Sarr.jpg,Alex Sarr,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Alex Toohey - R.jpg,Alex Toohey,Golden State Warriors,..\public\assets\img\gsw.svg,true
+..\public\assets\img\Base\Alijah Martin - R.jpg,Alijah Martin,Toronto Raptors,..\public\assets\img\tor.svg,true
+..\public\assets\img\Base\Alperen Sengun.jpg,Alperen Sengun,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Amari Williams - R.jpg,Amari Williams,Boston Celtics,..\public\assets\img\bos.png,true
+..\public\assets\img\Base\Amen Thompson.jpg,Amen Thompson,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Amir Coffey.jpg,Amir Coffey,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Andre Drummond.jpg,Andre Drummond,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+"..\public\assets\img\Base\Andre Jackson, Jr..jpg","Andre Jackson, Jr",Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Andrew Carr - R.jpg,Andrew Carr,Portland Trail Blazers,..\public\assets\img\por.svg,true
+..\public\assets\img\Base\Andrew Nembhard.jpg,Andrew Nembhard,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Andrew Wiggins.jpg,Andrew Wiggins,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Anfernee Simons.jpg,Anfernee Simons,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Anthony Black.jpg,Anthony Black,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Anthony Edwards.jpg,Anthony Edwards,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Anton Watson.jpg,Anton Watson,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Antonio Reeves.jpg,Antonio Reeves,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Ariel Hukporti.jpg,Ariel Hukporti,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Asa Newell - R.jpg,Asa Newell,Atlanta Hawks,..\public\assets\img\atl.svg,true
+..\public\assets\img\Base\Augustas Marciulionis - R.jpg,Augustas Marciulionis,Los Angeles Lakers,..\public\assets\img\lal.svg,true
+..\public\assets\img\Base\Ausar Thompson.jpg,Ausar Thompson,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Ayo Dosunmu.jpg,Ayo Dosunmu,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Baylor Scheierman.jpg,Baylor Scheierman,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Ben Saraf - R.jpg,Ben Saraf,Brooklyn Nets,..\public\assets\img\bkn.svg,true
+..\public\assets\img\Base\Ben Sheppard.jpg,Ben Sheppard,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Bennedict Mathurin.jpg,Bennedict Mathurin,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Bilal Coulibaly.jpg,Bilal Coulibaly,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Bismack Biyombo.jpg,Bismack Biyombo,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Bobby Portis.jpg,Bobby Portis,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Bobi Klintman.jpg,Bobi Klintman,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Bogdan Bogdanovic.jpg,Bogdan Bogdanovic,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Bones Hyland.jpg,Bones Hyland,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Bradley Beal.jpg,Bradley Beal,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Branden Carlson.jpg,Branden Carlson,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Brandin Podziemski.jpg,Brandin Podziemski,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Brandon Ingram.jpg,Brandon Ingram,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Brandon Miller.jpg,Brandon Miller,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Brandon Williams.jpg,Brandon Williams,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Braxton Key.jpg,Braxton Key,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Brice Sensabaugh.jpg,Brice Sensabaugh,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Brice Williams - R.jpg,Brice Williams,Detroit Pistons,..\public\assets\img\det.svg,true
+..\public\assets\img\Base\Bronny James.jpg,Bronny James,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Brook Lopez.jpg,Brook Lopez,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Brooks Barnhizer - R.jpg,Brooks Barnhizer,Oklahoma City Thunder,..\public\assets\img\okc.png,true
+"..\public\assets\img\Base\Bruce Brown, Jr..jpg","Bruce Brown, Jr",Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Bryce McGowens.jpg,Bryce McGowens,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Bub Carrington.jpg,Bub Carrington,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Buddy Hield.jpg,Buddy Hield,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\C.J Mccollum.jpg,CJ Mccollum,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\C.J. Huntley - R.jpg,CJ Huntley,Phoenix Suns,..\public\assets\img\pho.svg,true
+..\public\assets\img\Base\Cade Cunningham.jpg,Cade Cunningham,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Caleb Houstan.jpg,Caleb Houstan,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Caleb Love - R.jpg,Caleb Love,Portland Trail Blazers,..\public\assets\img\por.svg,true
+..\public\assets\img\Base\Caleb Martin.jpg,Caleb Martin,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Cam Spencer.jpg,Cam Spencer,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Cam Thomas.jpg,Cam Thomas,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Cam Whitmore.jpg,Cam Whitmore,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Cameron Christie.jpg,Cameron Christie,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Cameron Johnson.jpg,Cameron Johnson,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Caris LeVert.jpg,Caris LeVert,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Carter Bryant - R.jpg,Carter Bryant,SA,..\public\assets\img\sa.svg,true
+..\public\assets\img\Base\Cason Wallace.jpg,Cason Wallace,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Cedric Coward - R.jpg,Cedric Coward,Memphis Grizzlies,..\public\assets\img\mem.svg,true
+..\public\assets\img\Base\Chaney Johnson - R.jpg,Chaney Johnson,Cleveland Cavaliers,..\public\assets\img\cle.svg,true
+..\public\assets\img\Base\Charles Bassey.jpg,Charles Bassey,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Charles Bediako.jpg,Charles Bediako,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Chaz Lanier - R.jpg,Chaz Lanier,Detroit Pistons,..\public\assets\img\det.svg,true
+..\public\assets\img\Base\Chet Holmgren.jpg,Chet Holmgren,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Chris Boucher.jpg,Chris Boucher,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Chris Livingston.jpg,Chris Livingston,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Chris Manon - R.jpg,Chris Manon,Los Angeles Lakers,..\public\assets\img\lal.svg,true
+..\public\assets\img\Base\Chris Paul.jpg,Chris Paul,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Chris Youngblood - R.jpg,Chris Youngblood,Oklahoma City Thunder,..\public\assets\img\okc.png,true
+..\public\assets\img\Base\Christian Braun.jpg,Christian Braun,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Christian Koloko.jpg,Christian Koloko,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Christian Shumate - R.jpg,Christian Shumate,New Orleans Pelicans,..\public\assets\img\nop.svg,true
+..\public\assets\img\Base\Chucky Hepburn - R.jpg,Chucky Hepburn,Toronto Raptors,..\public\assets\img\tor.svg,true
+..\public\assets\img\Base\clint capela.jpg,clint capela,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Coby White.jpg,Coby White,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Cody Williams.jpg,Cody Williams,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Colby Jones.jpg,Colby Jones,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Cole Anthony.jpg,Cole Anthony,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Colin Castleton.jpg,Colin Castleton,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Collin Gillespie.jpg,Collin Gillespie,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Collin Murray-Boyles - R.jpg,Collin Murray-Boyles,Toronto Raptors,..\public\assets\img\tor.svg,true
+..\public\assets\img\Base\Collin Sexton.jpg,Collin Sexton,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Cooper Flagg - R.jpg,Cooper Flagg,Dallas Mavericks,..\public\assets\img\dal.svg,true
+..\public\assets\img\Base\Corey Kispert.jpg,Corey Kispert,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Cormac Ryan - R.jpg,Cormac Ryan,Milwaukee Bucks,..\public\assets\img\mil.svg,true
+"..\public\assets\img\Base\Craig Porter, Jr..jpg","Craig Porter, Jr",Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Curtis Jones - R.jpg,Curtis Jones,Denver Nuggets,..\public\assets\img\den.svg,true
+..\public\assets\img\Base\D'Angelo Russell.jpg,D'Angelo Russell,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\D.J. Rodman - R.jpg,DJ Rodman,Charlotte Hornets,..\public\assets\img\cha.svg,true
+..\public\assets\img\Base\Daeqwon Plowden.jpg,Daeqwon Plowden,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Dain Dainja - R.jpg,Dain Dainja,Miami Heat,..\public\assets\img\mia.png,true
+..\public\assets\img\Base\Dalen Terry.jpg,Dalen Terry,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Dalton Knecht.jpg,Dalton Knecht,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Damion Baugh.jpg,Damion Baugh,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Daniel Gafford.jpg,Daniel Gafford,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Daniss Jenkins.jpg,Daniss Jenkins,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Danny Wolf - R.jpg,Danny Wolf,Brooklyn Nets,..\public\assets\img\bkn.svg,true
+..\public\assets\img\Base\Dante Exum.jpg,Dante Exum,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Dario Saric.jpg,Dario Saric,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Dariq Whitehead.jpg,Dariq Whitehead,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\DaRon Holmes II.jpg,DaRon Holmes II,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\David Duke.jpg,David Duke,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\David Jones-Garcia.jpg,David Jones-Garcia,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\David Roddy.jpg,David Roddy,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Davion Mitchell.jpg,Davion Mitchell,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Dawson Garcia - R.jpg,Dawson Garcia,Detroit Pistons,..\public\assets\img\det.svg,true
+..\public\assets\img\Base\Day'Ron Sharpe.jpg,Day'Ron Sharpe,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\De'Aaron Fox.jpg,De'Aaron Fox,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\De'Andre Hunter.jpg,De'Andre Hunter,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\De'Anthony Melton.jpg,De'Anthony Melton,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Dean Wade.jpg,Dean Wade,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Deandre Ayton.jpg,Deandre Ayton,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Dejounte Murray.jpg,Dejounte Murray,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Delon Wright.jpg,Delon Wright,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Demar Derozan.jpg,Demar Derozan,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Dennis Schroder.jpg,Dennis Schroder,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Dereck Lively II.jpg,Dereck Lively II,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Derik Queen - R.jpg,Derik Queen,New Orleans Pelicans,..\public\assets\img\nop.svg,true
+..\public\assets\img\Base\Derrick Jones.jpg,Derrick Jones,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Derrick White.jpg,Derrick White,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Desmond Bane.jpg,Desmond Bane,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Devin Booker.jpg,Devin Booker,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Devin Carter.jpg,Devin Carter,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Devin Vassell.jpg,Devin Vassell,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Dexter Dennis.jpg,Dexter Dennis,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Dillon Brooks.jpg,Dillon Brooks,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Dillon Jones.jpg,Dillon Jones,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Domantas Sabonis.jpg,Domantas Sabonis,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Dominick Barlow.jpg,Dominick Barlow,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Donovan Clingan.jpg,Donovan Clingan,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Donte DiVincenzo.jpg,Donte DiVincenzo,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Doug McDermott.jpg,Doug McDermott,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Drake Powell - R.jpg,Drake Powell,Brooklyn Nets,..\public\assets\img\bkn.svg,true
+..\public\assets\img\Base\Draymond Green.jpg,Draymond Green,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Drew Peterson.jpg,Drew Peterson,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Drew Timme.jpg,Drew Timme,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Dru Smith.jpg,Dru Smith,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Duncan Robinson.jpg,Duncan Robinson,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Duop Reath.jpg,Duop Reath,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Dwight Powell.jpg,Dwight Powell,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Dylan Cardwell - R.jpg,Dylan Cardwell,Sacramento Kings,..\public\assets\img\sac.svg,true
+..\public\assets\img\Base\Dylan Harper - R.jpg,Dylan Harper,SA,..\public\assets\img\sa.svg,true
+..\public\assets\img\Base\Dyson Daniels.jpg,Dyson Daniels,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\E.J. Harkless.jpg,EJ Harkless,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Egor Demin - R.jpg,Egor Demin,Brooklyn Nets,..\public\assets\img\bkn.svg,true
+..\public\assets\img\Base\Eli N'Diaye - R.jpg,Eli N'Diaye,Atlanta Hawks,..\public\assets\img\atl.svg,true
+..\public\assets\img\Base\Emanuel Miller.jpg,Emanuel Miller,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Emoni Bates.jpg,Emoni Bates,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Enrique Freeman.jpg,Enrique Freeman,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Eric Gordon.jpg,Eric Gordon,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Ethan Thompson.jpg,Ethan Thompson,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Evan Mobley.jpg,Evan Mobley,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Fanbo Zeng - R.jpg,Fanbo Zeng,Brooklyn Nets,..\public\assets\img\bkn.svg,true
+..\public\assets\img\Base\Franz Wagner.jpg,Franz Wagner,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Fred VanVleet.jpg,Fred VanVleet,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\G.G. Jackson.jpg,GG Jackson,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Gabe Vincent.jpg,Gabe Vincent,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Garrett Temple.jpg,Garrett Temple,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Garrison Mathews.jpg,Garrison Mathews,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Gary Harris.jpg,Gary Harris,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Gary Payton.jpg,Gary Payton II,Golden State Warriors,..\public\assets\img\gsw.svg,false
+"..\public\assets\img\Base\Gary Trent, Jr..jpg","Gary Trent, Jr",Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Georges Niang.jpg,Georges Niang,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Giannis Antetokounmpo.jpg,Giannis Antetokounmpo,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Goga Bitadze.jpg,Goga Bitadze,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Gradey Dick.jpg,Gradey Dick,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Grant Williams.jpg,Grant Williams,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Grayson Allen.jpg,Grayson Allen,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Guerschon Yabusele.jpg,Guerschon Yabusele,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Gui Santos.jpg,Gui Santos,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Harrison Barnes.jpg,Harrison Barnes,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Harrison Ingram.jpg,Harrison Ingram,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Haywood Highsmith.jpg,Haywood Highsmith,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Herb Jones.jpg,Herb Jones,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Hunter Dickinson - R.jpg,Hunter Dickinson,New Orleans Pelicans,..\public\assets\img\nop.svg,true
+..\public\assets\img\Base\Hunter Sallis - R.jpg,Hunter Sallis,Philadelphia 76ers,..\public\assets\img\phi.svg,true
+..\public\assets\img\Base\Hunter Tyson.jpg,Hunter Tyson,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Ibou Badji.jpg,Ibou Badji,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Isaac Jones.jpg,Isaac Jones,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Isaac Okoro.jpg,Isaac Okoro,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Isaiah Collier.jpg,Isaiah Collier,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Isaiah Crawford.jpg,Isaiah Crawford,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Isaiah Hartenstein.jpg,Isaiah Hartenstein,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Isaiah Jackson.jpg,Isaiah Jackson,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Isaiah Joe.jpg,Isaiah Joe,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Isaiah Livers.jpg,Isaiah Livers,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Isaiah Stevens.jpg,Isaiah Stevens,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Ivica Zubac.jpg,Ivica Zubac,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\J.D. Davison.jpg,JD Davison,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Ja Morant.jpg,Ja Morant,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Ja'Kobe Walter.jpg,Ja'Kobe Walter,Toronto Raptors,..\public\assets\img\tor.svg,false
+"..\public\assets\img\Base\Jabari Smith, Jr..jpg","Jabari Smith, Jr",Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Jabari Walker.jpg,Jabari Walker,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Jackson Rowe.jpg,Jackson Rowe,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Jacob Toppin.jpg,Jacob Toppin,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Jaden Hardy.jpg,Jaden Hardy,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Jaden Ivey.jpg,Jaden Ivey,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Jaden Springer.jpg,Jaden Springer,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Jahmir Young.jpg,Jahmir Young,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Jahmyl Telfort - R.jpg,Jahmyl Telfort,Los Angeles Clippers,..\public\assets\img\lac.svg,true
+"..\public\assets\img\Base\Jaime Jaquez, Jr..jpg","Jaime Jaquez, Jr",Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Jake LaRavia.jpg,Jake LaRavia,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Jakob Poeltl.jpg,Jakob Poeltl,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Jalen Bridges.jpg,Jalen Bridges,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Jalen Brunson.jpg,Jalen Brunson,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Jalen Duren.jpg,Jalen Duren,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Jalen Green.jpg,Jalen Green,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Jalen Johnson.jpg,Jalen Johnson,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Jalen McDaniels.jpg,Jalen McDaniels,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Jalen Slawson.jpg,Jalen Slawson,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Jalen Smith.jpg,Jalen Smith,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Jalen Williams.jpg,Jalen Williams,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Jalen Wilson.jpg,Jalen Wilson,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Jamal Cain.jpg,Jamal Cain,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Jamal Murray.jpg,Jamal Murray,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Jamal Shead.jpg,Jamal Shead,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Jamaree Bouyea.jpg,Jamaree Bouyea,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\James Harden.jpg,James Harden,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\James Huff.jpg,James Huff,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\James Wiseman.jpg,James Wiseman,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Jamir Watkins - R.jpg,Jamir Watkins,Washington Wizards,..\public\assets\img\was.svg,true
+..\public\assets\img\Base\Jamison Battle.jpg,Jamison Battle,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Jarace Walker.jpg,Jarace Walker,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Jared Butler.jpg,Jared Butler,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Jared McCain.jpg,Jared McCain,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Jared Rhoden.jpg,Jared Rhoden,Toronto Raptors,..\public\assets\img\tor.svg,false
+"..\public\assets\img\Base\Jaren Jackson, Jr..jpg","Jaren Jackson, Jr",Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Jarred Vanderbilt.jpg,Jarred Vanderbilt,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Jarrett Allen.jpg,Jarrett Allen,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Jase Richardson - R.jpg,Jase Richardson,Orlando Magic,..\public\assets\img\orl.png,true
+..\public\assets\img\Base\Javon Small - R.jpg,Javon Small,Memphis Grizzlies,..\public\assets\img\mem.svg,true
+..\public\assets\img\Base\Javonte Green.jpg,Javonte Green,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Jaxson Hayes.jpg,Jaxson Hayes,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Jaylen Brown.jpg,Jaylen Brown,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Jaylen Clark.jpg,Jaylen Clark,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Jaylin Williams.jpg,Jaylin Williams,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Jaylon Tyson.jpg,Jaylon Tyson,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Jayson Tatum.jpg,Jayson Tatum,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Jazian Gortman.jpg,Jazian Gortman,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Jeff Green.jpg,Jeff Green,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Jeremiah Fears - R.jpg,Jeremiah Fears,New Orleans Pelicans,..\public\assets\img\nop.svg,true
+..\public\assets\img\Base\Jeremiah Robinson-Earl.jpg,Jeremiah Robinson-Earl,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Jeremy Sochan.jpg,Jeremy Sochan,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Jericho Sims.jpg,Jericho Sims,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Jett Howard.jpg,Jett Howard,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Jevon Carter.jpg,Jevon Carter,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Jimmy Butler.jpg,Jimmy Butler,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Joan Beringer - R.jpg,Joan Beringer,Minnesota Timberwolves,..\public\assets\img\min.svg,true
+..\public\assets\img\Base\Jock Landale.jpg,Jock Landale,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Joe Ingles.jpg,Joe Ingles,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Joel embiid.jpg,Joel embiid,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\John Collins.jpg,John Collins,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\John Konchar.jpg,John Konchar,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\John Poulakidas - R.jpg,John Poulakidas,Los Angeles Clippers,..\public\assets\img\lac.svg,true
+..\public\assets\img\Base\John Tonje - R.jpg,John Tonje,Utah Jazz,..\public\assets\img\uta.svg,true
+..\public\assets\img\Base\Johni Broome - R.jpg,Johni Broome,Philadelphia 76ers,..\public\assets\img\phi.svg,true
+..\public\assets\img\Base\Johnny Furphy.jpg,Johnny Furphy,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Jonas Valanciunas.jpg,Jonas Valanciunas,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Jonathan Isaac.jpg,Jonathan Isaac,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Jonathan Kuminga.jpg,Jonathan Kuminga,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Jonathan Mogbo.jpg,Jonathan Mogbo,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Jordan Clarkson.jpg,Jordan Clarkson,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Jordan Goodwin.jpg,Jordan Goodwin,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Jordan Hawkins.jpg,Jordan Hawkins,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Jordan McLaughlin.jpg,Jordan McLaughlin,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Jordan Miller.jpg,Jordan Miller,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Jordan Poole.jpg,Jordan Poole,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Jordan Walsh.jpg,Jordan Walsh,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Jose Alvarado.jpg,Jose Alvarado,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Josh Giddey.jpg,Josh Giddey,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Josh Green.jpg,Josh Green,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Josh Hart.jpg,Josh Hart,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Josh Minott.jpg,Josh Minott,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Josh Okogie.jpg,Josh Okogie,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Jrue Holiday.jpg,Jrue Holiday,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Jules Bernard.jpg,Jules Bernard,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Julian Phillips.jpg,Julian Phillips,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Julian Strawther.jpg,Julian Strawther,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Julis Randle.jpg,Julis Randle,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Justin Champagnie.jpg,Justin Champagnie,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Justin Edwards.jpg,Justin Edwards,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Jusuf Nurkic.jpg,Jusuf Nurkic,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\K.J. Simpson.jpg,KJ Simpson,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Kam Jones - R.jpg,Kam Jones,Indiana Pacers,..\public\assets\img\ind.svg,true
+..\public\assets\img\Base\Karl-Anthony Towns.jpg,Karl-Anthony Towns,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Karlo Matkovic.jpg,Karlo Matkovic,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Kasparas Jakucionis - R.jpg,Kasparas Jakucionis,Miami Heat,..\public\assets\img\mia.png,true
+..\public\assets\img\Base\Keaton Wallace.jpg,Keaton Wallace,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Keegan Murray.jpg,Keegan Murray,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Kel'el Ware.jpg,Kel'el Ware,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Keldon Johnson.jpg,Keldon Johnson,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Kelly Olynyk.jpg,Kelly Olynyk,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Kelly Oubre Jr.jpg,Kelly Oubre Jr,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Kendall Brown.jpg,Kendall Brown,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Kennedy Chandler.jpg,Kennedy Chandler,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Kenrich Williams.jpg,Kenrich Williams,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Kentavious Caldwell Pope.jpg,Kentavious Caldwell Pope,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Keon Ellis.jpg,Keon Ellis,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Keshad Johnson.jpg,Keshad Johnson,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Kessler Edwards.jpg,Kessler Edwards,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Kevin Durant.jpg,Kevin Durant,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Kevin Huerter.jpg,Kevin Huerter,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Kevin Love.jpg,Kevin Love,Utah Jazz,..\public\assets\img\uta.svg,false
+"..\public\assets\img\Base\Kevin Porter, Jr..jpg","Kevin Porter, Jr",Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Kevon Looney.jpg,Kevon Looney,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Keyonte George.jpg,Keyonte George,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Khaman Maluach - R.jpg,Khaman Maluach,Phoenix Suns,..\public\assets\img\pho.svg,true
+..\public\assets\img\Base\Khris Middleton.jpg,Khris Middleton,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Killian Hayes.jpg,Killian Hayes,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Klay Thompson.jpg,Klay Thompson,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Kobe Bufkin.jpg,Kobe Bufkin,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Kobe Sanders - R.jpg,Kobe Sanders,Los Angeles Clippers,..\public\assets\img\lac.svg,true
+..\public\assets\img\Base\Koby Brea - R.jpg,Koby Brea,Phoenix Suns,..\public\assets\img\pho.svg,true
+..\public\assets\img\Base\Kon Knueppel - R.jpg,Kon Knueppel,Charlotte Hornets,..\public\assets\img\cha.svg,true
+..\public\assets\img\Base\Kris Dunn.jpg,Kris Dunn,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Kris Murray.jpg,Kris Murray,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Krisaps Porzingis.jpg,Krisaps Porzingis,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Kyle Filipowski.jpg,Kyle Filipowski,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Kyle Kuzma.jpg,Kyle Kuzma,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Kyle Lowry.jpg,Kyle Lowry,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Kyrie irving.jpg,Kyrie irving,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Kyshawn George.jpg,Kyshawn George,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\L.J. Cryer - R.jpg,LJ Cryer,Golden State Warriors,..\public\assets\img\gsw.svg,true
+..\public\assets\img\Base\Lachlan Olbrich - R.jpg,Lachlan Olbrich,Chicago Bulls,..\public\assets\img\chi.svg,true
+..\public\assets\img\Base\LaMelo Ball.jpg,LaMelo Ball,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Landry Shamet.jpg,Landry Shamet,New York Knicks,..\public\assets\img\ny.svg,false
+"..\public\assets\img\Base\Larry Nance, Jr..jpg","Larry Nance, Jr",Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Lauri Markkanen.jpg,Lauri Markkanen,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Leaky Black.jpg,Leaky Black,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Lebron James.jpg,Lebron James,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Leonard Miller.jpg,Leonard Miller,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Lester Quinones.jpg,Lester Quinones,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Liam McNeeley - R.jpg,Liam McNeeley,Charlotte Hornets,..\public\assets\img\cha.svg,true
+..\public\assets\img\Base\Liam Robbins.jpg,Liam Robbins,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Lindy Waters III.jpg,Lindy Waters III,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Lonzo Ball.jpg,Lonzo Ball,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Luka Doncic.jpg,Luka Doncic,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Luka Garza.jpg,Luka Garza,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Luke Kennard.jpg,Luke Kennard,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Luke Kornet.jpg,Luke Kornet,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Luke Travers.jpg,Luke Travers,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Malaki Branham.jpg,Malaki Branham,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Malcolm Brogdon.jpg,Malcolm Brogdon,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Malcolm Hill.jpg,Malcolm Hill,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Malevy Leons.jpg,Malevy Leons,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Marcus Sasser.jpg,Marcus Sasser,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Marcus Smart.jpg,Marcus Smart,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\MarJon Beauchamp.jpg,MarJon Beauchamp,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Mark Sears - R.jpg,Mark Sears,Milwaukee Bucks,..\public\assets\img\mil.svg,true
+..\public\assets\img\Base\Mark Williams.jpg,Mark Williams,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Marques Bolden.jpg,Marques Bolden,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Marvin Bagley III.jpg,Marvin Bagley III,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Mason Plumlee.jpg,Mason Plumlee,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Matas Buzelis.jpg,Matas Buzelis,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Matisse Thybulle.jpg,Matisse Thybulle,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Matt Ryan.jpg,Matt Ryan,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Matthew Cleveland - R.jpg,Matthew Cleveland,Dallas Mavericks,..\public\assets\img\dal.svg,true
+..\public\assets\img\Base\Max Christie.jpg,Max Christie,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Max Shulga - R.jpg,Max Shulga,Boston Celtics,..\public\assets\img\bos.png,true
+..\public\assets\img\Base\Max Strus.jpg,Max Strus,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Maxi Kleber.jpg,Maxi Kleber,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Micah Peavy - R.jpg,Micah Peavy,New Orleans Pelicans,..\public\assets\img\nop.svg,true
+"..\public\assets\img\Base\Michael Porter, Jr..jpg","Michael Porter, Jr",Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Mikal Bridges.jpg,Mikal Bridges,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Mike Conley.jpg,Mike Conley,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Miles Bridges.jpg,Miles Bridges,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Miles Kelly - R.jpg,Miles Kelly,Dallas Mavericks,..\public\assets\img\dal.svg,true
+..\public\assets\img\Base\Miles McBride.jpg,Miles McBride,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Miller Kopp - R.jpg,Miller Kopp,Cleveland Cavaliers,..\public\assets\img\cle.svg,true
+..\public\assets\img\Base\Mitchell Robinson.jpg,Mitchell Robinson,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Mo Bamba.jpg,Mo Bamba,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Moe Wagner.jpg,Moe Wagner,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Mohamed Diawara - R.jpg,Mohamed Diawara,New York Knicks,..\public\assets\img\ny.svg,true
+..\public\assets\img\Base\Moses Moody.jpg,Moses Moody,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Mouhamadou Gueye.jpg,Mouhamadou Gueye,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Mouhamed Gueye.jpg,Mouhamed Gueye,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Moussa Diabate.jpg,Moussa Diabate,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Myles Turner.jpg,Myles Turner,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Myron Gardner - R.jpg,Myron Gardner,Miami Heat,..\public\assets\img\mia.png,true
+..\public\assets\img\Base\N'Faly Dante.jpg,N'Faly Dante,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Nae'qwan Tomlin.jpg,Nae'qwan Tomlin,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Naji Marshall.jpg,Naji Marshall,Dallas Mavericks,..\public\assets\img\dal.svg,false
+"..\public\assets\img\Base\Nate Williams, Jr.jpg","Nate Williams, Jr",Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Naz Reid.jpg,Naz Reid,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Nick Richards.jpg,Nick Richards,Phoenix Suns,..\public\assets\img\pho.svg,false
+"..\public\assets\img\Base\Nick Smith, Jr..jpg","Nick Smith, Jr",Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Nickeil Alexander-Walker.jpg,Nickeil Alexander-Walker,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Nicolas Batum.jpg,Nicolas Batum,Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Nicolas Claxton.jpg,Nicolas Claxton,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Nigel Hayes-Davis.jpg,Nigel Hayes-Davis,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Nikola Djurisic - R.jpg,Nikola Djurisic,Atlanta Hawks,..\public\assets\img\atl.svg,true
+..\public\assets\img\Base\Nikola Jokic.jpg,Nikola Jokic,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Nikola Jovic.jpg,Nikola Jovic,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Nikola Topic.jpg,Nikola Topic,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Nique Clifford - r.jpg,Nique Clifford,Sacramento Kings,..\public\assets\img\sac.svg,true
+..\public\assets\img\Base\Noa Essengue - R.jpg,Noa Essengue,Chicago Bulls,..\public\assets\img\chi.svg,true
+..\public\assets\img\Base\Noah Clowney.jpg,Noah Clowney,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Noah Penda - R.jpg,Noah Penda,Orlando Magic,..\public\assets\img\orl.png,true
+..\public\assets\img\Base\Nolan Traore - R.jpg,Nolan Traore,Brooklyn Nets,..\public\assets\img\bkn.svg,true
+..\public\assets\img\Base\Norchad Omier - R.jpg,Norchad Omier,Cleveland Cavaliers,..\public\assets\img\cle.svg,true
+..\public\assets\img\Base\Obi Toppin.jpg,Obi Toppin,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Ochai Agbaji.jpg,Ochai Agbaji,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\OG Anunoby.jpg,OG Anunoby,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Olivier Sarr.jpg,Olivier Sarr,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Olivier-Maxence Prosper.jpg,Olivier-Maxence Prosper,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Onyeka Okongwu.jpg,Onyeka Okongwu,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Oscar Tshiebwe.jpg,Oscar Tshiebwe,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Oso Ighodaro.jpg,Oso Ighodaro,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Ousmane Dieng.jpg,Ousmane Dieng,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\P.J. Hall.jpg,PJ Hall,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\P.J. Washington.jpg,PJ Washington,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Pacome Dadiet.jpg,Pacome Dadiet,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Paolo Banchero.jpg,Paolo Banchero,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Pascal Siakam.jpg,Pascal Siakam,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Pat Connaughton.jpg,Pat Connaughton,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Pat Spencer.jpg,Pat Spencer,Golden State Warriors,..\public\assets\img\gsw.svg,false
+"..\public\assets\img\Base\Patrick Baldwin, Jr..jpg","Patrick Baldwin, Jr",Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Paul George.jpg,Paul George,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+"..\public\assets\img\Base\Paul Reed, Jr..jpg","Paul Reed, Jr",Los Angeles Clippers,..\public\assets\img\lac.svg,false
+..\public\assets\img\Base\Payton Pritchard.jpg,Payton Pritchard,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Pelle Larsson.jpg,Pelle Larsson,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Pete Nance.jpg,Pete Nance,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Peyton Watson.jpg,Peyton Watson,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Precious Achiuwa.jpg,Precious Achiuwa,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Quentin Grimes.jpg,Quentin Grimes,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Quenton Jackson.jpg,Quenton Jackson,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Quinten Post.jpg,Quinten Post,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\R.J. Barrett.jpg,RJ Barrett,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\R.J. Davis - R.jpg,RJ Davis,Los Angeles Lakers,..\public\assets\img\lal.svg,true
+..\public\assets\img\Base\R.J. Luis - R.jpg,RJ Luis,Boston Celtics,..\public\assets\img\bos.png,true
+..\public\assets\img\Base\Rasheer Fleming - R.jpg,Rasheer Fleming,Phoenix Suns,..\public\assets\img\pho.svg,true
+..\public\assets\img\Base\Rayan Rupert.jpg,Rayan Rupert,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\RayJ Dennis.jpg,RayJ Dennis,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Reed Sheppard.jpg,Reed Sheppard,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Riley Minix.jpg,Riley Minix,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Rob Dillingham.jpg,Rob Dillingham,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Robert Williams.jpg,Robert Williams,Dallas Mavericks,..\public\assets\img\dal.svg,false
+..\public\assets\img\Base\Rocco Zikarsky - R.jpg,Rocco Zikarsky,Minnesota Timberwolves,..\public\assets\img\min.svg,true
+..\public\assets\img\Base\Ron Harper.jpg,Ron Harper,Boston Celtics,..\public\assets\img\bos.svg,false
+..\public\assets\img\Base\Ron Holland.jpg,Ron Holland,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Royce O'Neale.jpg,Royce O'Neale,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Rudy Gobert.jpg,Rudy Gobert,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Rui Hachimura.jpg,Rui Hachimura,Los Angeles Lakers,..\public\assets\img\lal.svg,false
+..\public\assets\img\Base\Ryan Dunn.jpg,Ryan Dunn,Phoenix Suns,..\public\assets\img\pho.svg,false
+..\public\assets\img\Base\Ryan Kalkbrenner - R.jpg,Ryan Kalkbrenner,Charlotte Hornets,..\public\assets\img\cha.svg,true
+..\public\assets\img\Base\Ryan Nembhard - R.jpg,Ryan Nembhard,Dallas Mavericks,..\public\assets\img\dal.svg,true
+..\public\assets\img\Base\Ryan Rollins.jpg,Ryan Rollins,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Saddiq Bey.jpg,Saddiq Bey,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Saint Thomas - R.jpg,Saint Thomas,Philadelphia Sixers,..\public\assets\img\phi.svg,true
+..\public\assets\img\Base\Sam Hauser.jpg,Sam Hauser,Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Sam Merrill.jpg,Sam Merrill,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Sandro Mamukelashvili.jpg,Sandro Mamukelashvili,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Santi Aldama.jpg,Santi Aldama,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Scoot Henderson.jpg,Scoot Henderson,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Scottie Barnes.jpg,Scottie Barnes,Toronto Raptors,..\public\assets\img\tor.svg,false
+"..\public\assets\img\Base\Scotty Pippen, Jr..jpg","Scotty Pippen, Jr",Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Seth Curry.jpg,Seth Curry,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Shaedon Sharpe.jpg,Shaedon Sharpe,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Shai Gilgeous-Alexander.jpg,Shai Gilgeous-Alexander,Oklahoma City Thunder,..\public\assets\img\okc.png,false
+..\public\assets\img\Base\Sharife Cooper.jpg,Sharife Cooper,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Sidy Cissoko.jpg,Sidy Cissoko,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Simone Fontecchio.jpg,Simone Fontecchio,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Sion James - R.jpg,Sion James,Charlotte Hornets,..\public\assets\img\cha.svg,true
+..\public\assets\img\Base\Spencer dinwiddie.jpg,Spencer dinwiddie,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Spencer Jones.jpg,Spencer Jones,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Stanley Umude.jpg,Stanley Umude,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Stephen Curry.jpg,Stephen Curry,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Stephon Castle.jpg,Stephon Castle,SA,..\public\assets\img\sa.svg,false
+..\public\assets\img\Base\Steven Adams.jpg,Steven Adams,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Svi Mykhailiuk.jpg,Svi Mykhailiuk,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\T.J McConnell.jpg,TJ McConnell,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Taelon Peter - R.jpg,Taelon Peter,Indiana Pacers,..\public\assets\img\ind.svg,true
+..\public\assets\img\Base\Taevion Kinsey.jpg,Taevion Kinsey,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Tamar Bates - R.jpg,Tamar Bates,Denver Nuggets,..\public\assets\img\den.svg,true
+..\public\assets\img\Base\Tari Eason.jpg,Tari Eason,Houston Rockets,..\public\assets\img\hou.svg,false
+..\public\assets\img\Base\Taurean Prince.jpg,Taurean Prince,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Taylor Hendricks.jpg,Taylor Hendricks,Utah Jazz,..\public\assets\img\uta.svg,false
+..\public\assets\img\Base\Terance Mann.jpg,Terance Mann,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Terence Davis.jpg,Terence Davis,Sacramento Kings,..\public\assets\img\sac.svg,false
+"..\public\assets\img\Base\Terrence Shannon, Jr..jpg","Terrence Shannon, Jr",Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Thanasis Antetokounmpo.jpg,Thanasis Antetokounmpo,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Thomas Bryant.jpg,Thomas Bryant,Cleveland Cavaliers,..\public\assets\img\cle.svg,false
+..\public\assets\img\Base\Thomas Sorber - R.jpg,Thomas Sorber,Oklahoma City Thunder,..\public\assets\img\okc.png,true
+..\public\assets\img\Base\Tidjane Salaun.jpg,Tidjane Salaun,Charlotte Hornets,..\public\assets\img\cha.svg,false
+..\public\assets\img\Base\Tim Hardaway jr.jpg,Tim Hardaway jr,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Tobias Harris.jpg,Tobias Harris,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Tolu Smith.jpg,Tolu Smith,Detroit Pistons,..\public\assets\img\det.svg,false
+..\public\assets\img\Base\Tony Bradley.jpg,Tony Bradley,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Tosan Evbuomwan.jpg,Tosan Evbuomwan,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Toumani Camara.jpg,Toumani Camara,Portland Trail Blazers,..\public\assets\img\por.svg,false
+..\public\assets\img\Base\Trae Young.jpg,Trae Young,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Trayce Jackson-Davis.jpg,Trayce Jackson-Davis,Golden State Warriors,..\public\assets\img\gsw.svg,false
+..\public\assets\img\Base\Tre Johnson - R.jpg,Tre Johnson,Washington Wizards,..\public\assets\img\was.svg,true
+..\public\assets\img\Base\Tre Jones.jpg,Tre Jones,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Trendon Watford.jpg,Trendon Watford,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Trevor Keels.jpg,Trevor Keels,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Trey Alexander.jpg,Trey Alexander,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Trey Jemison.jpg,Trey Jemison,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Trey Murphy III.jpg,Trey Murphy III,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Tristan Da Silva.jpg,Tristan Da Silva,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Tristan Enaruna - R.jpg,Tristan Enaruna,Cleveland Cavaliers,..\public\assets\img\cle.svg,true
+..\public\assets\img\Base\Tristan Vukcevic.jpg,Tristan Vukcevic,Washington Wizards,..\public\assets\img\was.svg,false
+..\public\assets\img\Base\Tristen Newton.jpg,Tristen Newton,Minnesota Timberwolves,..\public\assets\img\min.svg,false
+..\public\assets\img\Base\Ty Jerome.jpg,Ty Jerome,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Tyler Burton - R.jpg,Tyler Burton,Memphis Grizzlies,..\public\assets\img\mem.svg,true
+..\public\assets\img\Base\Tyler Herro.jpg,Tyler Herro,Miami Heat,..\public\assets\img\mia.png,false
+..\public\assets\img\Base\Tyler Kolek.jpg,Tyler Kolek,New York Knicks,..\public\assets\img\ny.svg,false
+..\public\assets\img\Base\Tyler Smith.jpg,Tyler Smith,Milwaukee Bucks,..\public\assets\img\mil.svg,false
+..\public\assets\img\Base\Tyrese Haliburton.jpg,Tyrese Haliburton,Indiana Pacers,..\public\assets\img\ind.svg,false
+..\public\assets\img\Base\Tyrese Martin.jpg,Tyrese Martin,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Tyrese Maxey.jpg,Tyrese Maxey,Philadelphia 76ers,..\public\assets\img\phi.svg,false
+..\public\assets\img\Base\Tyrese Proctor - R.jpg,Tyrese Proctor,Cleveland Cavaliers,..\public\assets\img\cle.svg,true
+..\public\assets\img\Base\Tyrese Samuel - R.jpg,Tyrese Samuel,Phoenix Suns,..\public\assets\img\pho.svg,true
+..\public\assets\img\Base\Tyson Etienne.jpg,Tyson Etienne,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Tyus Jones.jpg,Tyus Jones,Orlando Magic,..\public\assets\img\orl.png,false
+..\public\assets\img\Base\Ulrich Chomche.jpg,Ulrich Chomche,Toronto Raptors,..\public\assets\img\tor.svg,false
+..\public\assets\img\Base\Victor Wembanyama.jpg,Victor Wembanyama,SA,..\public\assets\img\sa.svg,false
+"..\public\assets\img\Base\Vincent Williams, Jr..jpg","Vincent Williams, Jr",Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Vit Krejci.jpg,Vit Krejci,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Vladislav Goldin - R.jpg,Vladislav Goldin,Miami Heat,..\public\assets\img\mia.png,true
+..\public\assets\img\Base\Walker Kessler.jpg,Walker Kessler,Utah Jazz,..\public\assets\img\uta.svg,false
+"..\public\assets\img\Base\Walter Clayton, Jr. - R.jpg","Walter Clayton, Jr",Utah Jazz,..\public\assets\img\uta.svg,true
+"..\public\assets\img\Base\Wendell Moore, Jr..jpg","Wendell Moore, Jr",Boston Celtics,..\public\assets\img\bos.png,false
+..\public\assets\img\Base\Will Richard - R.jpg,Will Richard,Golden State Warriors,..\public\assets\img\gsw.svg,true
+..\public\assets\img\Base\Will Riley - R.jpg,Will Riley,Washington Wizards,..\public\assets\img\was.svg,true
+"..\public\assets\img\Base\Xavier Tillman, Sr..jpg","Xavier Tillman, Sr",Boston Celtics,..\public\assets\img\bos.svg,false
+..\public\assets\img\Base\Yang Hansen - R.jpg,Yang Hansen,Portland Trail Blazers,..\public\assets\img\por.svg,true
+..\public\assets\img\Base\Yanic Konan Niederhauser - R.jpg,Yanic Konan Niederhauser,Los Angeles Clippers,..\public\assets\img\lac.svg,true
+..\public\assets\img\Base\Yuki Kawamura.jpg,Yuki Kawamura,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Zaccharie Risacher.jpg,Zaccharie Risacher,Atlanta Hawks,..\public\assets\img\atl.svg,false
+..\public\assets\img\Base\Zach Collins.jpg,Zach Collins,Chicago Bulls,..\public\assets\img\chi.svg,false
+..\public\assets\img\Base\Zach Edey.jpg,Zach Edey,Memphis Grizzlies,..\public\assets\img\mem.svg,false
+..\public\assets\img\Base\Zach Lavine.jpg,Zach Lavine,Sacramento Kings,..\public\assets\img\sac.svg,false
+..\public\assets\img\Base\Zack Austin - R.jpg,Zack Austin,Oklahoma City Thunder,..\public\assets\img\okc.png,true
+..\public\assets\img\Base\Zeke Nnaji.jpg,Zeke Nnaji,Denver Nuggets,..\public\assets\img\den.svg,false
+..\public\assets\img\Base\Ziaire Williams.jpg,Ziaire Williams,Brooklyn Nets,..\public\assets\img\bkn.svg,false
+..\public\assets\img\Base\Zion Williamson.jpg,Zion Williamson,New Orleans Pelicans,..\public\assets\img\nop.svg,false
+..\public\assets\img\Base\Zyon Pullin.jpg,Zyon Pullin,Minnesota Timberwolves,..\public\assets\img\min.svg,false
