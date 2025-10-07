@@ -4,24 +4,19 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
 # ----------------------------
-# Path anchors (SCRIPT-BASED)
+# Config (paths relative to this script's working dir = cards/)
 # ----------------------------
-# This script lives at: <repo>/cards/scripts/make_cards_csv.py
-SCRIPT_FILE = Path(__file__).resolve()
-SCRIPTS_DIR = SCRIPT_FILE.parent              # .../cards/scripts
-CARDS_DIR   = SCRIPTS_DIR.parent              # .../cards
-REPO_ROOT   = CARDS_DIR.parent                # <repo>
-PUBLIC_DIR  = (REPO_ROOT / "public").resolve()
-
-# Assets:
+REPO_ROOT = Path.cwd()                      # e.g., D:/PlayMaker/cards
+PUBLIC_DIR = (REPO_ROOT / "../public").resolve()
 IMAGES_DIR = (PUBLIC_DIR / "assets" / "img" / "Base")   # player images
-LOGOS_SCAN_DIR = (PUBLIC_DIR / "assets" / "img")        # logos anywhere under here
-OUTPUT_CSV = (CARDS_DIR / "players.csv")                # CSV goes inside /cards
+LOGOS_SCAN_DIR = (PUBLIC_DIR / "assets" / "img")        # logos live here (any names, any subfolders)
+OUTPUT_CSV = (REPO_ROOT / "players.csv")
 
 # Proxy to enrich teams (optional but recommended)
 PROXY_BASE = os.environ.get("PROXY_BASE", "https://proxy.eocyber.net")
@@ -29,14 +24,14 @@ PROXY_BASE = os.environ.get("PROXY_BASE", "https://proxy.eocyber.net")
 # Allowed logo extensions
 LOGO_EXTS = {".svg", ".png", ".webp", ".jpg", ".jpeg"}
 
-# Known NBA team abbreviations
+# Known NBA team abbreviations (for quick sanity)
 KNOWN_ABBRS = {
     "ATL","BOS","BKN","CHA","CHI","CLE","DAL","DEN","DET","GSW",
     "HOU","IND","LAC","LAL","MEM","MIA","MIL","MIN","NOP","NYK",
     "OKC","ORL","PHI","PHX","PHO","POR","SAC","SAS","TOR","UTA","WAS","NY"
 }
 
-# Aliases
+# Aliases and normalizers for team codes/names
 ALIAS_ABBR = {
     "PHO": "PHX",
     "NO":  "NOP",
@@ -45,43 +40,92 @@ ALIAS_ABBR = {
     "PHX": "PHX",
 }
 
-# Full name -> abbr (for logo matching by filename)
+# Full name -> abbr overrides (helpful if your logo filenames use full names)
 FULLNAME_TO_ABBR = {
-    "atlantahawks": "ATL",
-    "bostonceltics": "BOS",
-    "brooklynnets": "BKN",
-    "charlottehornets": "CHA",
-    "chicagobulls": "CHI",
-    "clevelandcavaliers": "CLE",
-    "dallasmavericks": "DAL",
-    "denvernuggets": "DEN",
-    "detroitpistons": "DET",
-    "goldenstatewarriors": "GSW",
-    "houstonrockets": "HOU",
-    "indianapacers": "IND",
-    "losangelesclippers": "LAC",
-    "losangeleslakers": "LAL",
-    "memphisgrizzlies": "MEM",
-    "miamiheat": "MIA",
-    "milwaukeebucks": "MIL",
-    "minnesotatimberwolves": "MIN",
-    "neworleanspelicans": "NOP",
-    "newyorkknicks": "NYK",
-    "oklahomacitythunder": "OKC",
-    "orlandomagic": "ORL",
-    "philadelphia76ers": "PHI",
-    "phoenixsuns": "PHX",
-    "portlandtrailblazers": "POR",
-    "sacramentokings": "SAC",
-    "sanantoniospurs": "SAS",
-    "torontoraptors": "TOR",
-    "utahjazz": "UTA",
-    "washingtonwizards": "WAS",
+    "ATLANTAHawks".lower(): "ATL",
+    "BOSTONCeltics".lower(): "BOS",
+    "BROOKLYNNets".lower(): "BKN",
+    "CHARLOTTEHornets".lower(): "CHA",
+    "CHICAGOBulls".lower(): "CHI",
+    "CLEVELANDCavaliers".lower(): "CLE",
+    "DALLASMavericks".lower(): "DAL",
+    "DENVERNuggets".lower(): "DEN",
+    "DETROITPistons".lower(): "DET",
+    "GOLDENSTATEWarriors".lower(): "GSW",
+    "HOUSTONRockets".lower(): "HOU",
+    "INDIANAPacers".lower(): "IND",
+    "LOSANGELESClippers".lower(): "LAC",
+    "LOSANGELESLakers".lower(): "LAL",
+    "MEMPHISGrizzlies".lower(): "MEM",
+    "MIAMIHeat".lower(): "MIA",
+    "MILWAUKEEBucks".lower(): "MIL",
+    "MINNESOTATimberwolves".lower(): "MIN",
+    "NEWORLEANSPelicans".lower(): "NOP",
+    "NEWYORKKnicks".lower(): "NYK",
+    "OKLAHOMACITYThunder".lower(): "OKC",
+    "ORLANDOMagic".lower(): "ORL",
+    "PHILADELPHIA76ers".lower(): "PHI",
+    "PHOENIXSuns".lower(): "PHX",
+    "PORTLANDTrailBlazers".lower(): "POR",
+    "SACRAMENTOKings".lower(): "SAC",
+    "SANANTONIOSpurs".lower(): "SAS",
+    "TORONTORaptors".lower(): "TOR",
+    "UTAHJazz".lower(): "UTA",
+    "WASHINGTONWizards".lower(): "WAS",
 }
 
+# Common nickname <-> formal mapping (lowercased keys)
+# (add more as you encounter misses)
+NICKNAME_TO_FORMAL = {
+    "cam": ["cameron"],
+    "mike": ["michael"],
+    "tony": ["anthony"],
+    "ant": ["anthony", "anton"],
+    "aj": ["anthony jr", "aj"],  # leave aj as-is too
+    "tj": ["tj"],  # many T.J. keep as TJ (we already strip dots)
+    "cj": ["cj"],
+    "pj": ["pj"],
+    "rj": ["rj"],
+    "jp": ["jordan poole","jp"],  # example of specific known alias
+    "nick": ["nicholas"],
+    "kyrie": ["kyrie"],  # example identity (no change)
+    "kris": ["kristopher","christopher"],  # some go by Kris/Chris
+    "chris": ["christopher"],
+    "brad": ["bradley"],
+    "rick": ["richard"],
+    "rob": ["robert","robbie","bob"],
+    "bob": ["robert"],
+    "al": ["alan","allan","albert","al"],
+    "tre": ["trevon","trey","tre"],
+    "jrue": ["jrue"],  # identity
+    "pat": ["patrick"],
+    "steve": ["steven","stephen"],
+    "steph": ["stephen"],
+    "jon": ["jonathan"],
+    "john": ["johnathan","john"],
+    "zac": ["zach","zachary"],
+    "zach": ["zachary"],
+    "ben": ["benjamin","ben"],
+    "josh": ["joshua"],
+    "sam": ["samuel"],
+    "bronny james": ["lebron james jr","lebron james jr."],
+    "GG Jackson": ["GG Jackson II", "G.G. Jackson", "G.G. Jackson II"],
+    "Xavier Tillman, Sr": ["Xavier Tillman Sr", "Xavier Tillman"],
+}
+
+def strip_diacritics(s: str) -> str:
+    """
+    Remove diacritics (accents) so 'Sarić' -> 'Saric'
+    """
+    if not isinstance(s, str):
+        s = str(s or "")
+    nfkd = unicodedata.normalize("NFKD", s)
+    return "".join([c for c in nfkd if not unicodedata.combining(c)])
+
 def norm(s: str) -> str:
-    """Normalize string for matching: lowercase, remove non-alphanumerics."""
-    return re.sub(r'[^a-z0-9]+', '', str(s).lower())
+    """Normalize for matching: strip diacritics, lowercase, remove non-alphanumerics."""
+    s = strip_diacritics(s)
+    return re.sub(r'[^a-z0-9]+', '', s.lower())
 
 def clean_display_name(basename: str) -> (str, bool):
     """
@@ -90,19 +134,22 @@ def clean_display_name(basename: str) -> (str, bool):
     """
     s = basename.strip()
     is_rookie = False
+    # Rookie marker " - R" anywhere at end
     if re.search(r'\s-\sR$', s, flags=re.IGNORECASE):
         s = re.sub(r'\s-\sR$', '', s, flags=re.IGNORECASE)
         is_rookie = True
-    s = s.replace('.', '')                          # "A.J. Green" -> "AJ Green"
+    # Remove periods in names like "A.J." -> "AJ"
+    s = s.replace('.', '')
+    # Collapse multiple spaces
     s = re.sub(r'\s+', ' ', s).strip()
     return s, is_rookie
 
 def rel_to_cards(p: Path) -> str:
-    """Return path relative to the CARDS_DIR (for CSV)."""
+    """Return path relative to cards/ folder for CSV."""
     try:
-        return str(p.relative_to(CARDS_DIR))
+        return str(p.relative_to(REPO_ROOT))
     except ValueError:
-        return os.path.relpath(p, CARDS_DIR)
+        return os.path.relpath(p, REPO_ROOT)
 
 def fetch_json(url: str):
     try:
@@ -125,21 +172,73 @@ def load_roster_index():
         return []
     return data
 
+def tokenize_name(s: str):
+    s = strip_diacritics(s).replace('.', ' ')
+    s = re.sub(r"['’]", '', s)   # drop apostrophes
+    tokens = [t for t in re.split(r'\s+', s.strip()) if t]
+    return tokens
+
+def nickname_variants(first: str):
+    """
+    Given a first name, return set of variants including nickname/formal.
+    """
+    out = set()
+    f = strip_diacritics(first).lower()
+    out.add(f)
+    if f in NICKNAME_TO_FORMAL:
+        for formal in NICKNAME_TO_FORMAL[f]:
+            out.add(formal.lower())
+    # reverse: if the given is formal, include common nickname key that maps to it
+    for nick, formals in NICKNAME_TO_FORMAL.items():
+        if f in [strip_diacritics(x).lower() for x in formals]:
+            out.add(nick)
+    return out
+
 def build_player_team_map(roster_index):
-    """Build { normalized_full_name -> team_abbr } from roster index."""
+    """
+    Build a rich index:
+      key -> team_abbr
+      where key can be:
+        - norm("first last")
+        - norm("preferredname last") if present
+        - norm("firstinitial last")
+        - nickname variants ("cam" <-> "cameron")
+        - hyphen/apostrophe removed variants
+    """
     m = {}
+
     for p in roster_index:
         first = (p.get("FirstName") or p.get("first_name") or "").strip()
         last  = (p.get("LastName")  or p.get("last_name")  or "").strip()
+        pref  = (p.get("PreferredName") or p.get("preferred_name") or "").strip()
         team  = (p.get("Team")      or p.get("team")       or "").strip().upper()
         if not first or not last or not team:
             continue
-        key = norm(f"{first} {last}")
-        m[key] = team
+
+        # full name
+        full = f"{first} {last}"
+        m[norm(full)] = team
+
+        # preferred + last
+        if pref:
+            m[norm(f"{pref} {last}")] = team
+
+        # first initial + last
+        m[norm(f"{first[:1]} {last}")] = team
+
+        # nickname/formal variants
+        for v in nickname_variants(first):
+            m[norm(f"{v} {last}")] = team
+
+        # also add versions with hyphenated or apostrophe last names flattened already via norm()
+        # (norm() handles it)
+
     return m
 
 def scan_logo_files() -> dict:
-    """Scan LOGOS_SCAN_DIR recursively and build key -> Path index for logos."""
+    """
+    Scan LOGOS_SCAN_DIR recursively and build a lookup of possible keys -> logo path.
+    """
     if not LOGOS_SCAN_DIR.exists():
         print(f"[warn] Logos folder not found: {LOGOS_SCAN_DIR}", file=sys.stderr)
         return {}
@@ -147,7 +246,9 @@ def scan_logo_files() -> dict:
     key_to_path = {}
 
     def reg(k, p):
-        if k and k not in key_to_path:
+        if not k:
+            return
+        if k not in key_to_path:
             key_to_path[k] = p
 
     for p in LOGOS_SCAN_DIR.rglob("*"):
@@ -174,7 +275,6 @@ def scan_logo_files() -> dict:
     return key_to_path
 
 def choose_logo_for_team(team_abbr: str, team_fullname: str, logo_index: dict) -> Path | None:
-    """Best-effort match for logo given team abbr/full name."""
     if not logo_index:
         return None
 
@@ -221,9 +321,10 @@ def main():
     roster_index = load_roster_index()
     print(f"[info] Loaded {len(roster_index)} players from proxy roster index")
 
+    # Build team name helpers
     name_to_team = build_player_team_map(roster_index)
-
     abbr_to_full = {}
+    # try to populate abbr->full from roster
     for p in roster_index:
         ab = (p.get("Team") or "").strip().upper()
         full = (p.get("TeamName") or p.get("TeamFullName") or p.get("FullTeamName") or "").strip()
@@ -233,6 +334,8 @@ def main():
     logo_index = scan_logo_files()
     print(f"[info] Indexed {len(logo_index)} logo keys")
 
+    unmatched = []
+
     rows = []
     for img in sorted(IMAGES_DIR.glob("*")):
         if not img.is_file():
@@ -240,24 +343,68 @@ def main():
         if img.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
             continue
 
-        base = img.stem
+        base = img.stem  # filename without extension
         display_name, is_rookie = clean_display_name(base)
 
-        team_abbr = name_to_team.get(norm(display_name), "")
+        # Attempt direct map
+        key_full = norm(display_name)
+        team_abbr = name_to_team.get(key_full, "")
+
+        # If not found, try FIRST + LAST token heuristics (nickname/formal & initial)
+        if not team_abbr:
+            tokens = tokenize_name(display_name)
+            if len(tokens) >= 2:
+                first, last = tokens[0], tokens[-1]
+                # try nickname variants
+                for v in nickname_variants(first):
+                    k = norm(f"{v} {last}")
+                    team_abbr = name_to_team.get(k, "")
+                    if team_abbr:
+                        break
+                # try first initial + last
+                if not team_abbr:
+                    k = norm(f"{first[:1]} {last}")
+                    team_abbr = name_to_team.get(k, "")
+
+        # If still not found, try last-name + same-first-initial across index (loose)
+        if not team_abbr:
+            tokens = tokenize_name(display_name)
+            if len(tokens) >= 2:
+                first, last = tokens[0], tokens[-1]
+                target_last = norm(last)
+                first_variants = {v[:1] for v in nickname_variants(first)}
+                # scan name_to_team keys for same last and initial (cheap heuristic)
+                for k in name_to_team.keys():
+                    # reconstruct rough first+last from key by splitting on alpha groups
+                    # (since norm() removed separators, we approximate: end with last)
+                    if k.endswith(target_last):
+                        # get leading part (roughly first) by removing last suffix
+                        lead = k[:len(k)-len(target_last)]
+                        if not lead:
+                            continue
+                        fi = lead[0]  # first initial char in normalized
+                        if fi in first_variants:
+                            team_abbr = name_to_team[k]
+                            break
+
         team_full = abbr_to_full.get(team_abbr, "")
 
+        # Resolve logo by abbr/full
         logo_path = None
         if team_abbr or team_full:
             lp = choose_logo_for_team(team_abbr, team_full, logo_index)
             if lp:
                 logo_path = rel_to_cards(lp)
 
+        if not team_abbr:
+            unmatched.append(display_name)
+
         row = [
-            rel_to_cards(img),              # image_file (relative to /cards)
-            display_name,                   # name_text
-            team_full or team_abbr,         # team_text (prefer full)
-            logo_path or "",                # logo_file (relative to /cards)
-            "true" if is_rookie else "false",  # is_rookie
+            rel_to_cards(img),                # image_file (relative to /cards)
+            display_name,                     # name_text
+            team_full or team_abbr,           # team_text
+            logo_path or "",                  # logo_file
+            "true" if is_rookie else "false"  # is_rookie
         ]
         rows.append(row)
 
@@ -268,9 +415,11 @@ def main():
         w.writerows(rows)
 
     print(f"[done] Wrote {len(rows)} rows → {OUTPUT_CSV}")
+    if unmatched:
+        print(f"[note] {len(unmatched)} names didn’t auto-map to a team (showing up to 20):")
+        for nm in unmatched[:20]:
+            print("  -", nm)
+        print("      Add a nickname to NICKNAME_TO_FORMAL or adjust the filename to help mapping.")
 
 if __name__ == "__main__":
     main()
-
-
-## python3 cards/scripts/make_cards_csv.py
