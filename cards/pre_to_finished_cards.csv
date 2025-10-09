@@ -1,0 +1,596 @@
+name,is_rookie,team,card_file,source_pre,finished_file
+AJ Green,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_001.jpg,cards\Pre\A.J. Green.jpg,public\assets\img\Base\Finished\JPEG\Card_001.jpg
+AJ Johnson,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_002.jpg,cards\Pre\A.J. Johnson.jpg,public\assets\img\Base\Finished\JPEG\Card_002.jpg
+AJ Lawson,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_003.jpg,cards\Pre\A.J. Lawson.jpg,public\assets\img\Base\Finished\JPEG\Card_003.jpg
+Aaron Gordon,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_004.jpg,cards\Pre\Aaron Gordon.jpg,public\assets\img\Base\Finished\JPEG\Card_004.jpg
+Aaron Holiday,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_005.jpg,cards\Pre\Aaron Holiday.jpg,public\assets\img\Base\Finished\JPEG\Card_005.jpg
+Aaron Nesmith,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_006.jpg,cards\Pre\Aaron Nesmith.jpg,public\assets\img\Base\Finished\JPEG\Card_006.jpg
+Aaron Wiggins,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_007.jpg,cards\Pre\Aaron Wiggins.jpg,public\assets\img\Base\Finished\JPEG\Card_007.jpg
+Ace Bailey,true,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_008.jpg,cards\Pre\Ace Bailey - R.jpg,public\assets\img\Base\Finished\JPEG\Card_008.jpg
+Adam Flagler,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_009.jpg,cards\Pre\Adam Flagler.jpg,public\assets\img\Base\Finished\JPEG\Card_009.jpg
+Adem Bona,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_010.jpg,cards\Pre\Adem Bona.jpg,public\assets\img\Base\Finished\JPEG\Card_010.jpg
+Adou Thiero,true,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_011.jpg,cards\Pre\Adou Thiero - R.jpg,public\assets\img\Base\Finished\JPEG\Card_011.jpg
+Ajay Mitchell,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_012.jpg,cards\Pre\Ajay Mitchell.jpg,public\assets\img\Base\Finished\JPEG\Card_012.jpg
+Al Horford,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_013.jpg,cards\Pre\Al Horford.jpg,public\assets\img\Base\Finished\JPEG\Card_013.jpg
+Alex Caruso,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_014.jpg,cards\Pre\Alex Caruso.jpg,public\assets\img\Base\Finished\JPEG\Card_014.jpg
+Alex Len,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_015.jpg,cards\Pre\Alex Len.jpg,public\assets\img\Base\Finished\JPEG\Card_015.jpg
+Alex Morales,true,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_016.jpg,cards\Pre\Alex Morales - R.jpg,public\assets\img\Base\Finished\JPEG\Card_016.jpg
+Alex Sarr,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_017.jpg,cards\Pre\Alex Sarr.jpg,public\assets\img\Base\Finished\JPEG\Card_017.jpg
+Alex Toohey,true,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_018.jpg,cards\Pre\Alex Toohey - R.jpg,public\assets\img\Base\Finished\JPEG\Card_018.jpg
+Alijah Martin,true,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_019.jpg,cards\Pre\Alijah Martin - R.jpg,public\assets\img\Base\Finished\JPEG\Card_019.jpg
+Alperen Sengun,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_020.jpg,cards\Pre\Alperen Sengun.jpg,public\assets\img\Base\Finished\JPEG\Card_020.jpg
+Amari Williams,true,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_021.jpg,cards\Pre\Amari Williams - R.jpg,public\assets\img\Base\Finished\JPEG\Card_021.jpg
+Amen Thompson,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_022.jpg,cards\Pre\Amen Thompson.jpg,public\assets\img\Base\Finished\JPEG\Card_022.jpg
+Amir Coffey,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_023.jpg,cards\Pre\Amir Coffey.jpg,public\assets\img\Base\Finished\JPEG\Card_023.jpg
+Andre Drummond,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_024.jpg,cards\Pre\Andre Drummond.jpg,public\assets\img\Base\Finished\JPEG\Card_024.jpg
+"Andre Jackson Jr",false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_025.jpg,"cards\Pre\Andre Jackson, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_025.jpg
+Andrew Nembhard,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_027.jpg,cards\Pre\Andrew Nembhard.jpg,public\assets\img\Base\Finished\JPEG\Card_027.jpg
+Andrew Wiggins,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_028.jpg,cards\Pre\Andrew Wiggins.jpg,public\assets\img\Base\Finished\JPEG\Card_028.jpg
+Anfernee Simons,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_029.jpg,cards\Pre\Anfernee Simons.jpg,public\assets\img\Base\Finished\JPEG\Card_029.jpg
+Anthony Black,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_030.jpg,cards\Pre\Anthony Black.jpg,public\assets\img\Base\Finished\JPEG\Card_030.jpg
+Anthony Davis,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_031.jpg,cards\Pre\Anthony Davis.jpg,public\assets\img\Base\Finished\JPEG\Card_031.jpg
+Anthony Edwards,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_032.jpg,cards\Pre\Anthony Edwards.jpg,public\assets\img\Base\Finished\JPEG\Card_032.jpg
+Anthony Gill,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_033.jpg,cards\Pre\Anthony Gill.jpg,public\assets\img\Base\Finished\JPEG\Card_033.jpg
+Anton Watson,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_034.jpg,cards\Pre\Anton Watson.jpg,public\assets\img\Base\Finished\JPEG\Card_034.jpg
+Antonio Reeves,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_035.jpg,cards\Pre\Antonio Reeves.jpg,public\assets\img\Base\Finished\JPEG\Card_035.jpg
+Ariel Hukporti,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_036.jpg,cards\Pre\Ariel Hukporti.jpg,public\assets\img\Base\Finished\JPEG\Card_036.jpg
+Asa Newell,true,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_037.jpg,cards\Pre\Asa Newell - R.jpg,public\assets\img\Base\Finished\JPEG\Card_037.jpg
+Augustas Marciulionis,true,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_038.jpg,cards\Pre\Augustas Marciulionis - R.jpg,public\assets\img\Base\Finished\JPEG\Card_038.jpg
+Ausar Thompson,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_039.jpg,cards\Pre\Ausar Thompson.jpg,public\assets\img\Base\Finished\JPEG\Card_039.jpg
+Austin Reaves,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_040.jpg,cards\Pre\Austin Reaves.jpg,public\assets\img\Base\Finished\JPEG\Card_040.jpg
+Ayo Dosunmu,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_041.jpg,cards\Pre\Ayo Dosunmu.jpg,public\assets\img\Base\Finished\JPEG\Card_041.jpg
+Bam Adebayo,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_042.jpg,cards\Pre\Bam Adebayo.jpg,public\assets\img\Base\Finished\JPEG\Card_042.jpg
+Baylor Scheierman,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_043.jpg,cards\Pre\Baylor Scheierman.jpg,public\assets\img\Base\Finished\JPEG\Card_043.jpg
+Ben Saraf,true,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_044.jpg,cards\Pre\Ben Saraf - R.jpg,public\assets\img\Base\Finished\JPEG\Card_044.jpg
+Ben Sheppard,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_045.jpg,cards\Pre\Ben Sheppard.jpg,public\assets\img\Base\Finished\JPEG\Card_045.jpg
+Bennedict Mathurin,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_046.jpg,cards\Pre\Bennedict Mathurin.jpg,public\assets\img\Base\Finished\JPEG\Card_046.jpg
+Bilal Coulibaly,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_047.jpg,cards\Pre\Bilal Coulibaly.jpg,public\assets\img\Base\Finished\JPEG\Card_047.jpg
+Bismack Biyombo,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_048.jpg,cards\Pre\Bismack Biyombo.jpg,public\assets\img\Base\Finished\JPEG\Card_048.jpg
+Blake Wesley,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_049.jpg,cards\Pre\Blake Wesley.jpg,public\assets\img\Base\Finished\JPEG\Card_049.jpg
+Bobby Portis,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_050.jpg,cards\Pre\Bobby Portis.jpg,public\assets\img\Base\Finished\JPEG\Card_050.jpg
+Bobi Klintman,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_051.jpg,cards\Pre\Bobi Klintman.jpg,public\assets\img\Base\Finished\JPEG\Card_051.jpg
+Bogdan Bogdanovic,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_052.jpg,cards\Pre\Bogdan Bogdanovic.jpg,public\assets\img\Base\Finished\JPEG\Card_052.jpg
+Bones Hyland,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_053.jpg,cards\Pre\Bones Hyland.jpg,public\assets\img\Base\Finished\JPEG\Card_053.jpg
+Bradley Beal,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_054.jpg,cards\Pre\Bradley Beal.jpg,public\assets\img\Base\Finished\JPEG\Card_054.jpg
+Branden Carlson,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_055.jpg,cards\Pre\Branden Carlson.jpg,public\assets\img\Base\Finished\JPEG\Card_055.jpg
+Brandin Podziemski,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_056.jpg,cards\Pre\Brandin Podziemski.jpg,public\assets\img\Base\Finished\JPEG\Card_056.jpg
+Brandon Clarke,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_057.jpg,cards\Pre\Brandon Clarke.jpg,public\assets\img\Base\Finished\JPEG\Card_057.jpg
+Brandon Ingram,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_058.jpg,cards\Pre\Brandon Ingram.jpg,public\assets\img\Base\Finished\JPEG\Card_058.jpg
+Brandon Miller,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_059.jpg,cards\Pre\Brandon Miller.jpg,public\assets\img\Base\Finished\JPEG\Card_059.jpg
+Brandon Williams,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_060.jpg,cards\Pre\Brandon Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_060.jpg
+Braxton Key,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_061.jpg,cards\Pre\Braxton Key.jpg,public\assets\img\Base\Finished\JPEG\Card_061.jpg
+Brice Sensabaugh,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_062.jpg,cards\Pre\Brice Sensabaugh.jpg,public\assets\img\Base\Finished\JPEG\Card_062.jpg
+Brice Williams,true,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_063.jpg,cards\Pre\Brice Williams - R.jpg,public\assets\img\Base\Finished\JPEG\Card_063.jpg
+Bronny James,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_064.jpg,cards\Pre\Bronny James.jpg,public\assets\img\Base\Finished\JPEG\Card_064.jpg
+Brook Lopez,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_065.jpg,cards\Pre\Brook Lopez.jpg,public\assets\img\Base\Finished\JPEG\Card_065.jpg
+Brooks Barnhizer,true,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_066.jpg,cards\Pre\Brooks Barnhizer - R.jpg,public\assets\img\Base\Finished\JPEG\Card_066.jpg
+"Bruce Brown Jr",false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_067.jpg,"cards\Pre\Bruce Brown, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_067.jpg
+Bryce McGowens,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_068.jpg,cards\Pre\Bryce McGowens.jpg,public\assets\img\Base\Finished\JPEG\Card_068.jpg
+Bub Carrington,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_069.jpg,cards\Pre\Bub Carrington.jpg,public\assets\img\Base\Finished\JPEG\Card_069.jpg
+Buddy Hield,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_070.jpg,cards\Pre\Buddy Hield.jpg,public\assets\img\Base\Finished\JPEG\Card_070.jpg
+CJ Mccollum,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_071.jpg,cards\Pre\C.J Mccollum.jpg,public\assets\img\Base\Finished\JPEG\Card_071.jpg
+CJ Huntley,true,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_072.jpg,cards\Pre\C.J. Huntley - R.jpg,public\assets\img\Base\Finished\JPEG\Card_072.jpg
+Cade Cunningham,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_073.jpg,cards\Pre\Cade Cunningham.jpg,public\assets\img\Base\Finished\JPEG\Card_073.jpg
+Caleb Houstan,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_074.jpg,cards\Pre\Caleb Houstan.jpg,public\assets\img\Base\Finished\JPEG\Card_074.jpg
+Caleb Love,true,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_075.jpg,cards\Pre\Caleb Love - R.jpg,public\assets\img\Base\Finished\JPEG\Card_075.jpg
+Caleb Martin,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_076.jpg,cards\Pre\Caleb Martin.jpg,public\assets\img\Base\Finished\JPEG\Card_076.jpg
+Cam Spencer,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_077.jpg,cards\Pre\Cam Spencer.jpg,public\assets\img\Base\Finished\JPEG\Card_077.jpg
+Cam Thomas,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_078.jpg,cards\Pre\Cam Thomas.jpg,public\assets\img\Base\Finished\JPEG\Card_078.jpg
+Cam Whitmore,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_079.jpg,cards\Pre\Cam Whitmore.jpg,public\assets\img\Base\Finished\JPEG\Card_079.jpg
+Cameron Christie,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_080.jpg,cards\Pre\Cameron Christie.jpg,public\assets\img\Base\Finished\JPEG\Card_080.jpg
+Cameron Johnson,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_081.jpg,cards\Pre\Cameron Johnson.jpg,public\assets\img\Base\Finished\JPEG\Card_081.jpg
+Cameron Matthews,true,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_082.jpg,cards\Pre\Cameron Matthews - R.jpg,public\assets\img\Base\Finished\JPEG\Card_082.jpg
+Caris LeVert,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_083.jpg,cards\Pre\Caris LeVert.jpg,public\assets\img\Base\Finished\JPEG\Card_083.jpg
+Carter Bryant,true,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_084.jpg,cards\Pre\Carter Bryant - R.jpg,public\assets\img\Base\Finished\JPEG\Card_084.jpg
+Cason Wallace,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_085.jpg,cards\Pre\Cason Wallace.jpg,public\assets\img\Base\Finished\JPEG\Card_085.jpg
+Cedric Coward,true,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_086.jpg,cards\Pre\Cedric Coward - R.jpg,public\assets\img\Base\Finished\JPEG\Card_086.jpg
+Chaney Johnson,true,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_087.jpg,cards\Pre\Chaney Johnson - R.jpg,public\assets\img\Base\Finished\JPEG\Card_087.jpg
+Charles Bassey,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_088.jpg,cards\Pre\Charles Bassey.jpg,public\assets\img\Base\Finished\JPEG\Card_088.jpg
+Charles Bediako,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_089.jpg,cards\Pre\Charles Bediako.jpg,public\assets\img\Base\Finished\JPEG\Card_089.jpg
+Chaz Lanier,true,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_090.jpg,cards\Pre\Chaz Lanier - R.jpg,public\assets\img\Base\Finished\JPEG\Card_090.jpg
+Chet Holmgren,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_091.jpg,cards\Pre\Chet Holmgren.jpg,public\assets\img\Base\Finished\JPEG\Card_091.jpg
+Chris Boucher,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_092.jpg,cards\Pre\Chris Boucher.jpg,public\assets\img\Base\Finished\JPEG\Card_092.jpg
+Chris Livingston,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_093.jpg,cards\Pre\Chris Livingston.jpg,public\assets\img\Base\Finished\JPEG\Card_093.jpg
+Chris Manon,true,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_094.jpg,cards\Pre\Chris Manon - R.jpg,public\assets\img\Base\Finished\JPEG\Card_094.jpg
+Chris Paul,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_095.jpg,cards\Pre\Chris Paul.jpg,public\assets\img\Base\Finished\JPEG\Card_095.jpg
+Chris Youngblood,true,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_096.jpg,cards\Pre\Chris Youngblood - R.jpg,public\assets\img\Base\Finished\JPEG\Card_096.jpg
+Christian Braun,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_097.jpg,cards\Pre\Christian Braun.jpg,public\assets\img\Base\Finished\JPEG\Card_097.jpg
+Christian Koloko,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_098.jpg,cards\Pre\Christian Koloko.jpg,public\assets\img\Base\Finished\JPEG\Card_098.jpg
+Christian Shumate,true,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_099.jpg,cards\Pre\Christian Shumate - R.jpg,public\assets\img\Base\Finished\JPEG\Card_099.jpg
+Chucky Hepburn,true,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_100.jpg,cards\Pre\Chucky Hepburn - R.jpg,public\assets\img\Base\Finished\JPEG\Card_100.jpg
+clint capela,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_101.jpg,cards\Pre\clint capela.jpg,public\assets\img\Base\Finished\JPEG\Card_101.jpg
+Coby White,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_102.jpg,cards\Pre\Coby White.jpg,public\assets\img\Base\Finished\JPEG\Card_102.jpg
+Cody Williams,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_103.jpg,cards\Pre\Cody Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_103.jpg
+Colby Jones,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_104.jpg,cards\Pre\Colby Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_104.jpg
+Cole Anthony,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_105.jpg,cards\Pre\Cole Anthony.jpg,public\assets\img\Base\Finished\JPEG\Card_105.jpg
+Colin Castleton,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_106.jpg,cards\Pre\Colin Castleton.jpg,public\assets\img\Base\Finished\JPEG\Card_106.jpg
+Collin Gillespie,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_107.jpg,cards\Pre\Collin Gillespie.jpg,public\assets\img\Base\Finished\JPEG\Card_107.jpg
+Collin Murray-Boyles,true,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_108.jpg,cards\Pre\Collin Murray-Boyles - R.jpg,public\assets\img\Base\Finished\JPEG\Card_108.jpg
+Collin Sexton,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_109.jpg,cards\Pre\Collin Sexton.jpg,public\assets\img\Base\Finished\JPEG\Card_109.jpg
+Cooper Flagg,true,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_110.jpg,cards\Pre\Cooper Flagg - R.jpg,public\assets\img\Base\Finished\JPEG\Card_110.jpg
+Corey Kispert,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_111.jpg,cards\Pre\Corey Kispert.jpg,public\assets\img\Base\Finished\JPEG\Card_111.jpg
+Cormac Ryan,true,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_112.jpg,cards\Pre\Cormac Ryan - R.jpg,public\assets\img\Base\Finished\JPEG\Card_112.jpg
+"Craig Porter Jr",false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_113.jpg,"cards\Pre\Craig Porter, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_113.jpg
+Curtis Jones,true,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_114.jpg,cards\Pre\Curtis Jones - R.jpg,public\assets\img\Base\Finished\JPEG\Card_114.jpg
+D'Angelo Russell,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_115.jpg,cards\Pre\D'Angelo Russell.jpg,public\assets\img\Base\Finished\JPEG\Card_115.jpg
+Daeqwon Plowden,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_117.jpg,cards\Pre\Daeqwon Plowden.jpg,public\assets\img\Base\Finished\JPEG\Card_117.jpg
+Dain Dainja,true,Miami Heat,/assets/img/Base/Finished/JPEG/Card_118.jpg,cards\Pre\Dain Dainja - R.jpg,public\assets\img\Base\Finished\JPEG\Card_118.jpg
+Dalen Terry,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_119.jpg,cards\Pre\Dalen Terry.jpg,public\assets\img\Base\Finished\JPEG\Card_119.jpg
+Dalton Knecht,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_120.jpg,cards\Pre\Dalton Knecht.jpg,public\assets\img\Base\Finished\JPEG\Card_120.jpg
+Damian Lillard,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_121.jpg,cards\Pre\Damian Lillard.jpg,public\assets\img\Base\Finished\JPEG\Card_121.jpg
+Damion Baugh,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_122.jpg,cards\Pre\Damion Baugh.jpg,public\assets\img\Base\Finished\JPEG\Card_122.jpg
+Daniel Gafford,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_123.jpg,cards\Pre\Daniel Gafford.jpg,public\assets\img\Base\Finished\JPEG\Card_123.jpg
+Daniss Jenkins,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_124.jpg,cards\Pre\Daniss Jenkins.jpg,public\assets\img\Base\Finished\JPEG\Card_124.jpg
+Danny Wolf,true,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_125.jpg,cards\Pre\Danny Wolf - R.jpg,public\assets\img\Base\Finished\JPEG\Card_125.jpg
+Dante Exum,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_126.jpg,cards\Pre\Dante Exum.jpg,public\assets\img\Base\Finished\JPEG\Card_126.jpg
+Dario Saric,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_127.jpg,cards\Pre\Dario Saric.jpg,public\assets\img\Base\Finished\JPEG\Card_127.jpg
+Dariq Whitehead,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_128.jpg,cards\Pre\Dariq Whitehead.jpg,public\assets\img\Base\Finished\JPEG\Card_128.jpg
+Darius Garland,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_129.jpg,cards\Pre\Darius Garland.jpg,public\assets\img\Base\Finished\JPEG\Card_129.jpg
+DaRon Holmes II,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_130.jpg,cards\Pre\DaRon Holmes II.jpg,public\assets\img\Base\Finished\JPEG\Card_130.jpg
+David Duke,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_131.jpg,cards\Pre\David Duke.jpg,public\assets\img\Base\Finished\JPEG\Card_131.jpg
+David Jones-Garcia,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_132.jpg,cards\Pre\David Jones-Garcia.jpg,public\assets\img\Base\Finished\JPEG\Card_132.jpg
+David Roddy,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_133.jpg,cards\Pre\David Roddy.jpg,public\assets\img\Base\Finished\JPEG\Card_133.jpg
+Davion Mitchell,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_134.jpg,cards\Pre\Davion Mitchell.jpg,public\assets\img\Base\Finished\JPEG\Card_134.jpg
+Dawson Garcia,true,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_135.jpg,cards\Pre\Dawson Garcia - R.jpg,public\assets\img\Base\Finished\JPEG\Card_135.jpg
+Day'Ron Sharpe,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_136.jpg,cards\Pre\Day'Ron Sharpe.jpg,public\assets\img\Base\Finished\JPEG\Card_136.jpg
+De'Aaron Fox,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_137.jpg,cards\Pre\De'Aaron Fox.jpg,public\assets\img\Base\Finished\JPEG\Card_137.jpg
+De'Andre Hunter,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_138.jpg,cards\Pre\De'Andre Hunter.jpg,public\assets\img\Base\Finished\JPEG\Card_138.jpg
+De'Anthony Melton,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_139.jpg,cards\Pre\De'Anthony Melton.jpg,public\assets\img\Base\Finished\JPEG\Card_139.jpg
+Dean Wade,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_140.jpg,cards\Pre\Dean Wade.jpg,public\assets\img\Base\Finished\JPEG\Card_140.jpg
+Deandre Ayton,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_141.jpg,cards\Pre\Deandre Ayton.jpg,public\assets\img\Base\Finished\JPEG\Card_141.jpg
+Dejounte Murray,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_142.jpg,cards\Pre\Dejounte Murray.jpg,public\assets\img\Base\Finished\JPEG\Card_142.jpg
+Demar Derozan,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_144.jpg,cards\Pre\Demar Derozan.jpg,public\assets\img\Base\Finished\JPEG\Card_144.jpg
+Deni Avdija,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_145.jpg,cards\Pre\Deni Avdija.jpg,public\assets\img\Base\Finished\JPEG\Card_145.jpg
+Dennis Schroder,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_146.jpg,cards\Pre\Dennis Schroder.jpg,public\assets\img\Base\Finished\JPEG\Card_146.jpg
+Dennis Smith,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_147.jpg,cards\Pre\Dennis Smith.jpg,public\assets\img\Base\Finished\JPEG\Card_147.jpg
+Dereck Lively II,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_148.jpg,cards\Pre\Dereck Lively II.jpg,public\assets\img\Base\Finished\JPEG\Card_148.jpg
+Derik Queen,true,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_149.jpg,cards\Pre\Derik Queen - R.jpg,public\assets\img\Base\Finished\JPEG\Card_149.jpg
+Derrick Jones,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_150.jpg,cards\Pre\Derrick Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_150.jpg
+Derrick White,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_151.jpg,cards\Pre\Derrick White.jpg,public\assets\img\Base\Finished\JPEG\Card_151.jpg
+Desmond Bane,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_152.jpg,cards\Pre\Desmond Bane.jpg,public\assets\img\Base\Finished\JPEG\Card_152.jpg
+Devin Booker,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_153.jpg,cards\Pre\Devin Booker.jpg,public\assets\img\Base\Finished\JPEG\Card_153.jpg
+Devin Carter,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_154.jpg,cards\Pre\Devin Carter.jpg,public\assets\img\Base\Finished\JPEG\Card_154.jpg
+Devin Vassell,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_155.jpg,cards\Pre\Devin Vassell.jpg,public\assets\img\Base\Finished\JPEG\Card_155.jpg
+Dillon Brooks,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_157.jpg,cards\Pre\Dillon Brooks.jpg,public\assets\img\Base\Finished\JPEG\Card_157.jpg
+Dillon Jones,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_158.jpg,cards\Pre\Dillon Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_158.jpg
+Domantas Sabonis,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_159.jpg,cards\Pre\Domantas Sabonis.jpg,public\assets\img\Base\Finished\JPEG\Card_159.jpg
+Dominick Barlow,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_160.jpg,cards\Pre\Dominick Barlow.jpg,public\assets\img\Base\Finished\JPEG\Card_160.jpg
+Donovan Clingan,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_161.jpg,cards\Pre\Donovan Clingan.jpg,public\assets\img\Base\Finished\JPEG\Card_161.jpg
+Donovan Mitchell,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_162.jpg,cards\Pre\Donovan Mitchell.jpg,public\assets\img\Base\Finished\JPEG\Card_162.jpg
+Donte DiVincenzo,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_163.jpg,cards\Pre\Donte DiVincenzo.jpg,public\assets\img\Base\Finished\JPEG\Card_163.jpg
+Dorian Finney-Smith,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_164.jpg,cards\Pre\Dorian Finney-Smith.jpg,public\assets\img\Base\Finished\JPEG\Card_164.jpg
+Doug McDermott,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_165.jpg,cards\Pre\Doug McDermott.jpg,public\assets\img\Base\Finished\JPEG\Card_165.jpg
+Drake Powell,true,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_166.jpg,cards\Pre\Drake Powell - R.jpg,public\assets\img\Base\Finished\JPEG\Card_166.jpg
+Draymond Green,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_167.jpg,cards\Pre\Draymond Green.jpg,public\assets\img\Base\Finished\JPEG\Card_167.jpg
+Drew Peterson,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_168.jpg,cards\Pre\Drew Peterson.jpg,public\assets\img\Base\Finished\JPEG\Card_168.jpg
+Drew Timme,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_169.jpg,cards\Pre\Drew Timme.jpg,public\assets\img\Base\Finished\JPEG\Card_169.jpg
+Dru Smith,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_170.jpg,cards\Pre\Dru Smith.jpg,public\assets\img\Base\Finished\JPEG\Card_170.jpg
+Duncan Robinson,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_171.jpg,cards\Pre\Duncan Robinson.jpg,public\assets\img\Base\Finished\JPEG\Card_171.jpg
+Duop Reath,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_172.jpg,cards\Pre\Duop Reath.jpg,public\assets\img\Base\Finished\JPEG\Card_172.jpg
+Dwight Powell,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_173.jpg,cards\Pre\Dwight Powell.jpg,public\assets\img\Base\Finished\JPEG\Card_173.jpg
+Dylan Cardwell,true,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_174.jpg,cards\Pre\Dylan Cardwell - R.jpg,public\assets\img\Base\Finished\JPEG\Card_174.jpg
+Dylan Harper,true,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_175.jpg,cards\Pre\Dylan Harper - R.jpg,public\assets\img\Base\Finished\JPEG\Card_175.jpg
+Dyson Daniels,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_176.jpg,cards\Pre\Dyson Daniels.jpg,public\assets\img\Base\Finished\JPEG\Card_176.jpg
+EJ Harkless,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_177.jpg,cards\Pre\E.J. Harkless.jpg,public\assets\img\Base\Finished\JPEG\Card_177.jpg
+Egor Demin,true,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_178.jpg,cards\Pre\Egor Demin - R.jpg,public\assets\img\Base\Finished\JPEG\Card_178.jpg
+Eli N'Diaye,true,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_179.jpg,cards\Pre\Eli N'Diaye - R.jpg,public\assets\img\Base\Finished\JPEG\Card_179.jpg
+Emanuel Miller,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_180.jpg,cards\Pre\Emanuel Miller.jpg,public\assets\img\Base\Finished\JPEG\Card_180.jpg
+Emoni Bates,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_181.jpg,cards\Pre\Emoni Bates.jpg,public\assets\img\Base\Finished\JPEG\Card_181.jpg
+Enrique Freeman,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_182.jpg,cards\Pre\Enrique Freeman.jpg,public\assets\img\Base\Finished\JPEG\Card_182.jpg
+Eric Gordon,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_183.jpg,cards\Pre\Eric Gordon.jpg,public\assets\img\Base\Finished\JPEG\Card_183.jpg
+Ethan Thompson,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_184.jpg,cards\Pre\Ethan Thompson.jpg,public\assets\img\Base\Finished\JPEG\Card_184.jpg
+Evan Mobley,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_185.jpg,cards\Pre\Evan Mobley.jpg,public\assets\img\Base\Finished\JPEG\Card_185.jpg
+Fanbo Zeng,true,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_186.jpg,cards\Pre\Fanbo Zeng - R.jpg,public\assets\img\Base\Finished\JPEG\Card_186.jpg
+Franz Wagner,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_187.jpg,cards\Pre\Franz Wagner.jpg,public\assets\img\Base\Finished\JPEG\Card_187.jpg
+Fred VanVleet,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_188.jpg,cards\Pre\Fred VanVleet.jpg,public\assets\img\Base\Finished\JPEG\Card_188.jpg
+GG Jackson,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_189.jpg,cards\Pre\G.G. Jackson.jpg,public\assets\img\Base\Finished\JPEG\Card_189.jpg
+Gabe Vincent,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_190.jpg,cards\Pre\Gabe Vincent.jpg,public\assets\img\Base\Finished\JPEG\Card_190.jpg
+Garrett Temple,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_191.jpg,cards\Pre\Garrett Temple.jpg,public\assets\img\Base\Finished\JPEG\Card_191.jpg
+Garrison Mathews,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_192.jpg,cards\Pre\Garrison Mathews.jpg,public\assets\img\Base\Finished\JPEG\Card_192.jpg
+Gary Harris,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_193.jpg,cards\Pre\Gary Harris.jpg,public\assets\img\Base\Finished\JPEG\Card_193.jpg
+Gary Payton,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_194.jpg,cards\Pre\Gary Payton.jpg,public\assets\img\Base\Finished\JPEG\Card_194.jpg
+"Gary Trent Jr",false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_195.jpg,"cards\Pre\Gary Trent, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_195.jpg
+Georges Niang,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_196.jpg,cards\Pre\Georges Niang.jpg,public\assets\img\Base\Finished\JPEG\Card_196.jpg
+Giannis Antetokounmpo,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_197.jpg,cards\Pre\Giannis Antetokounmpo.jpg,public\assets\img\Base\Finished\JPEG\Card_197.jpg
+Goga Bitadze,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_198.jpg,cards\Pre\Goga Bitadze.jpg,public\assets\img\Base\Finished\JPEG\Card_198.jpg
+Gradey Dick,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_199.jpg,cards\Pre\Gradey Dick.jpg,public\assets\img\Base\Finished\JPEG\Card_199.jpg
+Grant Williams,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_200.jpg,cards\Pre\Grant Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_200.jpg
+Grayson Allen,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_201.jpg,cards\Pre\Grayson Allen.jpg,public\assets\img\Base\Finished\JPEG\Card_201.jpg
+Guerschon Yabusele,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_202.jpg,cards\Pre\Guerschon Yabusele.jpg,public\assets\img\Base\Finished\JPEG\Card_202.jpg
+Gui Santos,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_203.jpg,cards\Pre\Gui Santos.jpg,public\assets\img\Base\Finished\JPEG\Card_203.jpg
+Harrison Barnes,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_204.jpg,cards\Pre\Harrison Barnes.jpg,public\assets\img\Base\Finished\JPEG\Card_204.jpg
+Harrison Ingram,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_205.jpg,cards\Pre\Harrison Ingram.jpg,public\assets\img\Base\Finished\JPEG\Card_205.jpg
+Haywood Highsmith,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_206.jpg,cards\Pre\Haywood Highsmith.jpg,public\assets\img\Base\Finished\JPEG\Card_206.jpg
+Herb Jones,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_207.jpg,cards\Pre\Herb Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_207.jpg
+Hugo Gonzalez,true,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_208.jpg,cards\Pre\Hugo Gonzalez - R.jpg,public\assets\img\Base\Finished\JPEG\Card_208.jpg
+Hunter Dickinson,true,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_209.jpg,cards\Pre\Hunter Dickinson - R.jpg,public\assets\img\Base\Finished\JPEG\Card_209.jpg
+Hunter Sallis,true,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_210.jpg,cards\Pre\Hunter Sallis - R.jpg,public\assets\img\Base\Finished\JPEG\Card_210.jpg
+Hunter Tyson,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_211.jpg,cards\Pre\Hunter Tyson.jpg,public\assets\img\Base\Finished\JPEG\Card_211.jpg
+Ibou Badji,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_212.jpg,cards\Pre\Ibou Badji.jpg,public\assets\img\Base\Finished\JPEG\Card_212.jpg
+Immanuel Quickley,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_213.jpg,cards\Pre\Immanuel Quickley.jpg,public\assets\img\Base\Finished\JPEG\Card_213.jpg
+Isaac Jones,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_214.jpg,cards\Pre\Isaac Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_214.jpg
+Isaac Okoro,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_215.jpg,cards\Pre\Isaac Okoro.jpg,public\assets\img\Base\Finished\JPEG\Card_215.jpg
+Isaiah Collier,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_216.jpg,cards\Pre\Isaiah Collier.jpg,public\assets\img\Base\Finished\JPEG\Card_216.jpg
+Isaiah Crawford,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_217.jpg,cards\Pre\Isaiah Crawford.jpg,public\assets\img\Base\Finished\JPEG\Card_217.jpg
+Isaiah Hartenstein,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_218.jpg,cards\Pre\Isaiah Hartenstein.jpg,public\assets\img\Base\Finished\JPEG\Card_218.jpg
+Isaiah Jackson,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_219.jpg,cards\Pre\Isaiah Jackson.jpg,public\assets\img\Base\Finished\JPEG\Card_219.jpg
+Isaiah Joe,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_220.jpg,cards\Pre\Isaiah Joe.jpg,public\assets\img\Base\Finished\JPEG\Card_220.jpg
+Isaiah Livers,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_221.jpg,cards\Pre\Isaiah Livers.jpg,public\assets\img\Base\Finished\JPEG\Card_221.jpg
+Isaiah Stevens,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_222.jpg,cards\Pre\Isaiah Stevens.jpg,public\assets\img\Base\Finished\JPEG\Card_222.jpg
+Isaiah Stewart II,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_223.jpg,cards\Pre\Isaiah Stewart II.jpg,public\assets\img\Base\Finished\JPEG\Card_223.jpg
+Ivica Zubac,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_224.jpg,cards\Pre\Ivica Zubac.jpg,public\assets\img\Base\Finished\JPEG\Card_224.jpg
+JD Davison,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_225.jpg,cards\Pre\J.D. Davison.jpg,public\assets\img\Base\Finished\JPEG\Card_225.jpg
+Ja Morant,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_226.jpg,cards\Pre\Ja Morant.jpg,public\assets\img\Base\Finished\JPEG\Card_226.jpg
+Ja Kobe Walter,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_227.jpg,cards\Pre\Ja. Kobe Walter.jpg,public\assets\img\Base\Finished\JPEG\Card_227.jpg
+"Jabari Smith Jr",false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_228.jpg,"cards\Pre\Jabari Smith, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_228.jpg
+Jabari Walker,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_229.jpg,cards\Pre\Jabari Walker.jpg,public\assets\img\Base\Finished\JPEG\Card_229.jpg
+Jackson Rowe,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_230.jpg,cards\Pre\Jackson Rowe.jpg,public\assets\img\Base\Finished\JPEG\Card_230.jpg
+Jacob Toppin,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_231.jpg,cards\Pre\Jacob Toppin.jpg,public\assets\img\Base\Finished\JPEG\Card_231.jpg
+Jaden Hardy,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_232.jpg,cards\Pre\Jaden Hardy.jpg,public\assets\img\Base\Finished\JPEG\Card_232.jpg
+Jaden Ivey,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_233.jpg,cards\Pre\Jaden Ivey.jpg,public\assets\img\Base\Finished\JPEG\Card_233.jpg
+Jaden McDaniels,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_234.jpg,cards\Pre\Jaden McDaniels.jpg,public\assets\img\Base\Finished\JPEG\Card_234.jpg
+Jaden Springer,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_235.jpg,cards\Pre\Jaden Springer.jpg,public\assets\img\Base\Finished\JPEG\Card_235.jpg
+Jae'sean Tate,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_236.jpg,cards\Pre\Jae'sean Tate.jpg,public\assets\img\Base\Finished\JPEG\Card_236.jpg
+Jahmir Young,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_237.jpg,cards\Pre\Jahmir Young.jpg,public\assets\img\Base\Finished\JPEG\Card_237.jpg
+Jahmyl Telfort,true,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_238.jpg,cards\Pre\Jahmyl Telfort - R.jpg,public\assets\img\Base\Finished\JPEG\Card_238.jpg
+"Jaime Jaquez Jr",false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_239.jpg,"cards\Pre\Jaime Jaquez, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_239.jpg
+Jake LaRavia,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_240.jpg,cards\Pre\Jake LaRavia.jpg,public\assets\img\Base\Finished\JPEG\Card_240.jpg
+Jakob Poeltl,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_241.jpg,cards\Pre\Jakob Poeltl.jpg,public\assets\img\Base\Finished\JPEG\Card_241.jpg
+Jalen Bridges,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_242.jpg,cards\Pre\Jalen Bridges.jpg,public\assets\img\Base\Finished\JPEG\Card_242.jpg
+Jalen Brunson,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_243.jpg,cards\Pre\Jalen Brunson.jpg,public\assets\img\Base\Finished\JPEG\Card_243.jpg
+Jalen Duren,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_244.jpg,cards\Pre\Jalen Duren.jpg,public\assets\img\Base\Finished\JPEG\Card_244.jpg
+Jalen Green,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_245.jpg,cards\Pre\Jalen Green.jpg,public\assets\img\Base\Finished\JPEG\Card_245.jpg
+Jalen Johnson,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_246.jpg,cards\Pre\Jalen Johnson.jpg,public\assets\img\Base\Finished\JPEG\Card_246.jpg
+Jalen McDaniels,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_247.jpg,cards\Pre\Jalen McDaniels.jpg,public\assets\img\Base\Finished\JPEG\Card_247.jpg
+Jalen Slawson,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_248.jpg,cards\Pre\Jalen Slawson.jpg,public\assets\img\Base\Finished\JPEG\Card_248.jpg
+Jalen Smith,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_249.jpg,cards\Pre\Jalen Smith.jpg,public\assets\img\Base\Finished\JPEG\Card_249.jpg
+Jalen Suggs,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_250.jpg,cards\Pre\Jalen Suggs.jpg,public\assets\img\Base\Finished\JPEG\Card_250.jpg
+Jalen Williams,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_251.jpg,cards\Pre\Jalen Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_251.jpg
+Jalen Wilson,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_252.jpg,cards\Pre\Jalen Wilson.jpg,public\assets\img\Base\Finished\JPEG\Card_252.jpg
+Jamal Cain,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_253.jpg,cards\Pre\Jamal Cain.jpg,public\assets\img\Base\Finished\JPEG\Card_253.jpg
+Jamal Murray,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_254.jpg,cards\Pre\Jamal Murray.jpg,public\assets\img\Base\Finished\JPEG\Card_254.jpg
+Jamal Shead,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_255.jpg,cards\Pre\Jamal Shead.jpg,public\assets\img\Base\Finished\JPEG\Card_255.jpg
+Jamaree Bouyea,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_256.jpg,cards\Pre\Jamaree Bouyea.jpg,public\assets\img\Base\Finished\JPEG\Card_256.jpg
+James Harden,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_257.jpg,cards\Pre\James Harden.jpg,public\assets\img\Base\Finished\JPEG\Card_257.jpg
+James Huff,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_258.jpg,cards\Pre\James Huff.jpg,public\assets\img\Base\Finished\JPEG\Card_258.jpg
+James Wiseman,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_259.jpg,cards\Pre\James Wiseman.jpg,public\assets\img\Base\Finished\JPEG\Card_259.jpg
+Jamir Watkins,true,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_260.jpg,cards\Pre\Jamir Watkins - R.jpg,public\assets\img\Base\Finished\JPEG\Card_260.jpg
+Jamison Battle,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_261.jpg,cards\Pre\Jamison Battle.jpg,public\assets\img\Base\Finished\JPEG\Card_261.jpg
+Jarace Walker,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_262.jpg,cards\Pre\Jarace Walker.jpg,public\assets\img\Base\Finished\JPEG\Card_262.jpg
+Jared Butler,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_263.jpg,cards\Pre\Jared Butler.jpg,public\assets\img\Base\Finished\JPEG\Card_263.jpg
+Jared McCain,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_264.jpg,cards\Pre\Jared McCain.jpg,public\assets\img\Base\Finished\JPEG\Card_264.jpg
+Jared Rhoden,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_265.jpg,cards\Pre\Jared Rhoden.jpg,public\assets\img\Base\Finished\JPEG\Card_265.jpg
+"Jaren Jackson Jr",false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_266.jpg,"cards\Pre\Jaren Jackson, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_266.jpg
+Jarred Vanderbilt,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_267.jpg,cards\Pre\Jarred Vanderbilt.jpg,public\assets\img\Base\Finished\JPEG\Card_267.jpg
+Jarrett Allen,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_268.jpg,cards\Pre\Jarrett Allen.jpg,public\assets\img\Base\Finished\JPEG\Card_268.jpg
+Jase Richardson,true,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_269.jpg,cards\Pre\Jase Richardson - R.jpg,public\assets\img\Base\Finished\JPEG\Card_269.jpg
+Javon Small,true,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_270.jpg,cards\Pre\Javon Small - R.jpg,public\assets\img\Base\Finished\JPEG\Card_270.jpg
+Javonte Green,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_271.jpg,cards\Pre\Javonte Green.jpg,public\assets\img\Base\Finished\JPEG\Card_271.jpg
+Jaxson Hayes,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_272.jpg,cards\Pre\Jaxson Hayes.jpg,public\assets\img\Base\Finished\JPEG\Card_272.jpg
+Jaylen Brown,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_273.jpg,cards\Pre\Jaylen Brown.jpg,public\assets\img\Base\Finished\JPEG\Card_273.jpg
+Jaylen Clark,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_274.jpg,cards\Pre\Jaylen Clark.jpg,public\assets\img\Base\Finished\JPEG\Card_274.jpg
+Jaylen Wells,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_275.jpg,cards\Pre\Jaylen Wells.jpg,public\assets\img\Base\Finished\JPEG\Card_275.jpg
+Jaylin Williams,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_276.jpg,cards\Pre\Jaylin Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_276.jpg
+Jaylon Tyson,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_277.jpg,cards\Pre\Jaylon Tyson.jpg,public\assets\img\Base\Finished\JPEG\Card_277.jpg
+Jayson Tatum,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_278.jpg,cards\Pre\Jayson Tatum.jpg,public\assets\img\Base\Finished\JPEG\Card_278.jpg
+Jazian Gortman,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_279.jpg,cards\Pre\Jazian Gortman.jpg,public\assets\img\Base\Finished\JPEG\Card_279.jpg
+Jeff Green,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_280.jpg,cards\Pre\Jeff Green.jpg,public\assets\img\Base\Finished\JPEG\Card_280.jpg
+Jerami Grant,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_281.jpg,cards\Pre\Jerami Grant.jpg,public\assets\img\Base\Finished\JPEG\Card_281.jpg
+Jeremiah Fears,true,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_282.jpg,cards\Pre\Jeremiah Fears - R.jpg,public\assets\img\Base\Finished\JPEG\Card_282.jpg
+Jeremiah Robinson-Earl,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_283.jpg,cards\Pre\Jeremiah Robinson-Earl.jpg,public\assets\img\Base\Finished\JPEG\Card_283.jpg
+Jeremy Sochan,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_284.jpg,cards\Pre\Jeremy Sochan.jpg,public\assets\img\Base\Finished\JPEG\Card_284.jpg
+Jericho Sims,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_285.jpg,cards\Pre\Jericho Sims.jpg,public\assets\img\Base\Finished\JPEG\Card_285.jpg
+Jett Howard,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_286.jpg,cards\Pre\Jett Howard.jpg,public\assets\img\Base\Finished\JPEG\Card_286.jpg
+Jevon Carter,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_287.jpg,cards\Pre\Jevon Carter.jpg,public\assets\img\Base\Finished\JPEG\Card_287.jpg
+Jimmy Butler,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_288.jpg,cards\Pre\Jimmy Butler.jpg,public\assets\img\Base\Finished\JPEG\Card_288.jpg
+Joan Beringer,true,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_289.jpg,cards\Pre\Joan Beringer - R.jpg,public\assets\img\Base\Finished\JPEG\Card_289.jpg
+Jock Landale,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_290.jpg,cards\Pre\Jock Landale.jpg,public\assets\img\Base\Finished\JPEG\Card_290.jpg
+Joe Ingles,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_291.jpg,cards\Pre\Joe Ingles.jpg,public\assets\img\Base\Finished\JPEG\Card_291.jpg
+Joel embiid,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_292.jpg,cards\Pre\Joel embiid.jpg,public\assets\img\Base\Finished\JPEG\Card_292.jpg
+John Collins,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_293.jpg,cards\Pre\John Collins.jpg,public\assets\img\Base\Finished\JPEG\Card_293.jpg
+John Konchar,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_294.jpg,cards\Pre\John Konchar.jpg,public\assets\img\Base\Finished\JPEG\Card_294.jpg
+John Poulakidas,true,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_295.jpg,cards\Pre\John Poulakidas - R.jpg,public\assets\img\Base\Finished\JPEG\Card_295.jpg
+John Tonje,true,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_296.jpg,cards\Pre\John Tonje - R.jpg,public\assets\img\Base\Finished\JPEG\Card_296.jpg
+Johni Broome,true,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_297.jpg,cards\Pre\Johni Broome - R.jpg,public\assets\img\Base\Finished\JPEG\Card_297.jpg
+Johnny Furphy,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_298.jpg,cards\Pre\Johnny Furphy.jpg,public\assets\img\Base\Finished\JPEG\Card_298.jpg
+Johnny Juzang,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_299.jpg,cards\Pre\Johnny Juzang.jpg,public\assets\img\Base\Finished\JPEG\Card_299.jpg
+Jonas Valanciunas,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_300.jpg,cards\Pre\Jonas Valanciunas.jpg,public\assets\img\Base\Finished\JPEG\Card_300.jpg
+Jonathan Isaac,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_301.jpg,cards\Pre\Jonathan Isaac.jpg,public\assets\img\Base\Finished\JPEG\Card_301.jpg
+Jonathan Kuminga,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_302.jpg,cards\Pre\Jonathan Kuminga.jpg,public\assets\img\Base\Finished\JPEG\Card_302.jpg
+Jonathan Mogbo,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_303.jpg,cards\Pre\Jonathan Mogbo.jpg,public\assets\img\Base\Finished\JPEG\Card_303.jpg
+Jordan Clarkson,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_304.jpg,cards\Pre\Jordan Clarkson.jpg,public\assets\img\Base\Finished\JPEG\Card_304.jpg
+Jordan Goodwin,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_305.jpg,cards\Pre\Jordan Goodwin.jpg,public\assets\img\Base\Finished\JPEG\Card_305.jpg
+Jordan Hawkins,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_306.jpg,cards\Pre\Jordan Hawkins.jpg,public\assets\img\Base\Finished\JPEG\Card_306.jpg
+Jordan McLaughlin,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_307.jpg,cards\Pre\Jordan McLaughlin.jpg,public\assets\img\Base\Finished\JPEG\Card_307.jpg
+Jordan Miller,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_308.jpg,cards\Pre\Jordan Miller.jpg,public\assets\img\Base\Finished\JPEG\Card_308.jpg
+Jordan Poole,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_309.jpg,cards\Pre\Jordan Poole.jpg,public\assets\img\Base\Finished\JPEG\Card_309.jpg
+Jordan Walsh,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_310.jpg,cards\Pre\Jordan Walsh.jpg,public\assets\img\Base\Finished\JPEG\Card_310.jpg
+Jose Alvarado,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_311.jpg,cards\Pre\Jose Alvarado.jpg,public\assets\img\Base\Finished\JPEG\Card_311.jpg
+Josh Giddey,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_312.jpg,cards\Pre\Josh Giddey.jpg,public\assets\img\Base\Finished\JPEG\Card_312.jpg
+Josh Green,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_313.jpg,cards\Pre\Josh Green.jpg,public\assets\img\Base\Finished\JPEG\Card_313.jpg
+Josh Hart,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_314.jpg,cards\Pre\Josh Hart.jpg,public\assets\img\Base\Finished\JPEG\Card_314.jpg
+Josh Minott,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_315.jpg,cards\Pre\Josh Minott.jpg,public\assets\img\Base\Finished\JPEG\Card_315.jpg
+Josh Okogie,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_316.jpg,cards\Pre\Josh Okogie.jpg,public\assets\img\Base\Finished\JPEG\Card_316.jpg
+Jrue Holiday,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_317.jpg,cards\Pre\Jrue Holiday.jpg,public\assets\img\Base\Finished\JPEG\Card_317.jpg
+Jules Bernard,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_318.jpg,cards\Pre\Jules Bernard.jpg,public\assets\img\Base\Finished\JPEG\Card_318.jpg
+Julian Champagnie,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_319.jpg,cards\Pre\Julian Champagnie.jpg,public\assets\img\Base\Finished\JPEG\Card_319.jpg
+Julian Phillips,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_320.jpg,cards\Pre\Julian Phillips.jpg,public\assets\img\Base\Finished\JPEG\Card_320.jpg
+Julian Strawther,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_321.jpg,cards\Pre\Julian Strawther.jpg,public\assets\img\Base\Finished\JPEG\Card_321.jpg
+Julis Randle,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_322.jpg,cards\Pre\Julis Randle.jpg,public\assets\img\Base\Finished\JPEG\Card_322.jpg
+Justin Champagnie,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_323.jpg,cards\Pre\Justin Champagnie.jpg,public\assets\img\Base\Finished\JPEG\Card_323.jpg
+Justin Edwards,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_324.jpg,cards\Pre\Justin Edwards.jpg,public\assets\img\Base\Finished\JPEG\Card_324.jpg
+Jusuf Nurkic,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_325.jpg,cards\Pre\Jusuf Nurkic.jpg,public\assets\img\Base\Finished\JPEG\Card_325.jpg
+KJ Simpson,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_326.jpg,cards\Pre\K.J. Simpson.jpg,public\assets\img\Base\Finished\JPEG\Card_326.jpg
+Kam Jones,true,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_327.jpg,cards\Pre\Kam Jones - R.jpg,public\assets\img\Base\Finished\JPEG\Card_327.jpg
+Karl-Anthony Towns,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_328.jpg,cards\Pre\Karl-Anthony Towns.jpg,public\assets\img\Base\Finished\JPEG\Card_328.jpg
+Karlo Matkovic,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_329.jpg,cards\Pre\Karlo Matkovic.jpg,public\assets\img\Base\Finished\JPEG\Card_329.jpg
+Kasparas Jakucionis,true,Miami Heat,/assets/img/Base/Finished/JPEG/Card_330.jpg,cards\Pre\Kasparas Jakucionis - R.jpg,public\assets\img\Base\Finished\JPEG\Card_330.jpg
+Keaton Wallace,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_331.jpg,cards\Pre\Keaton Wallace.jpg,public\assets\img\Base\Finished\JPEG\Card_331.jpg
+Keegan Murray,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_332.jpg,cards\Pre\Keegan Murray.jpg,public\assets\img\Base\Finished\JPEG\Card_332.jpg
+Kel'el Ware,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_333.jpg,cards\Pre\Kel'el Ware.jpg,public\assets\img\Base\Finished\JPEG\Card_333.jpg
+Keldon Johnson,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_334.jpg,cards\Pre\Keldon Johnson.jpg,public\assets\img\Base\Finished\JPEG\Card_334.jpg
+Kelly Olynyk,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_335.jpg,cards\Pre\Kelly Olynyk.jpg,public\assets\img\Base\Finished\JPEG\Card_335.jpg
+Kelly Oubre Jr,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_336.jpg,cards\Pre\Kelly Oubre Jr.jpg,public\assets\img\Base\Finished\JPEG\Card_336.jpg
+Kendall Brown,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_337.jpg,cards\Pre\Kendall Brown.jpg,public\assets\img\Base\Finished\JPEG\Card_337.jpg
+Kennedy Chandler,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_338.jpg,cards\Pre\Kennedy Chandler.jpg,public\assets\img\Base\Finished\JPEG\Card_338.jpg
+Kenrich Williams,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_339.jpg,cards\Pre\Kenrich Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_339.jpg
+Kentavious Caldwell Pope,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_340.jpg,cards\Pre\Kentavious Caldwell Pope.jpg,public\assets\img\Base\Finished\JPEG\Card_340.jpg
+Keon Ellis,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_341.jpg,cards\Pre\Keon Ellis.jpg,public\assets\img\Base\Finished\JPEG\Card_341.jpg
+Keshad Johnson,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_342.jpg,cards\Pre\Keshad Johnson.jpg,public\assets\img\Base\Finished\JPEG\Card_342.jpg
+Kessler Edwards,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_343.jpg,cards\Pre\Kessler Edwards.jpg,public\assets\img\Base\Finished\JPEG\Card_343.jpg
+Kevin Durant,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_344.jpg,cards\Pre\Kevin Durant.jpg,public\assets\img\Base\Finished\JPEG\Card_344.jpg
+Kevin Huerter,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_345.jpg,cards\Pre\Kevin Huerter.jpg,public\assets\img\Base\Finished\JPEG\Card_345.jpg
+Kevin Love,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_346.jpg,cards\Pre\Kevin Love.jpg,public\assets\img\Base\Finished\JPEG\Card_346.jpg
+"Kevin McCullar Jr",false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_347.jpg,"cards\Pre\Kevin McCullar, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_347.jpg
+"Kevin Porter Jr",false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_348.jpg,"cards\Pre\Kevin Porter, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_348.jpg
+Kevon Harris,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_349.jpg,cards\Pre\Kevon Harris.jpg,public\assets\img\Base\Finished\JPEG\Card_349.jpg
+Kevon Looney,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_350.jpg,cards\Pre\Kevon Looney.jpg,public\assets\img\Base\Finished\JPEG\Card_350.jpg
+Keyonte George,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_351.jpg,cards\Pre\Keyonte George.jpg,public\assets\img\Base\Finished\JPEG\Card_351.jpg
+Khaman Maluach,true,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_352.jpg,cards\Pre\Khaman Maluach - R.jpg,public\assets\img\Base\Finished\JPEG\Card_352.jpg
+Khris Middleton,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_353.jpg,cards\Pre\Khris Middleton.jpg,public\assets\img\Base\Finished\JPEG\Card_353.jpg
+Killian Hayes,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_354.jpg,cards\Pre\Killian Hayes.jpg,public\assets\img\Base\Finished\JPEG\Card_354.jpg
+Klay Thompson,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_355.jpg,cards\Pre\Klay Thompson.jpg,public\assets\img\Base\Finished\JPEG\Card_355.jpg
+Kobe Brown,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_356.jpg,cards\Pre\Kobe Brown.jpg,public\assets\img\Base\Finished\JPEG\Card_356.jpg
+Kobe Bufkin,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_357.jpg,cards\Pre\Kobe Bufkin.jpg,public\assets\img\Base\Finished\JPEG\Card_357.jpg
+Kobe Sanders,true,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_358.jpg,cards\Pre\Kobe Sanders - R.jpg,public\assets\img\Base\Finished\JPEG\Card_358.jpg
+Koby Brea,true,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_359.jpg,cards\Pre\Koby Brea - R.jpg,public\assets\img\Base\Finished\JPEG\Card_359.jpg
+Kon Knueppel,true,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_360.jpg,cards\Pre\Kon Knueppel - R.jpg,public\assets\img\Base\Finished\JPEG\Card_360.jpg
+Kris Dunn,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_361.jpg,cards\Pre\Kris Dunn.jpg,public\assets\img\Base\Finished\JPEG\Card_361.jpg
+Kris Murray,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_362.jpg,cards\Pre\Kris Murray.jpg,public\assets\img\Base\Finished\JPEG\Card_362.jpg
+Krisaps Porzingis,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_363.jpg,cards\Pre\Krisaps Porzingis.jpg,public\assets\img\Base\Finished\JPEG\Card_363.jpg
+Kyle Anderson,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_364.jpg,cards\Pre\Kyle Anderson.jpg,public\assets\img\Base\Finished\JPEG\Card_364.jpg
+Kyle Filipowski,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_365.jpg,cards\Pre\Kyle Filipowski.jpg,public\assets\img\Base\Finished\JPEG\Card_365.jpg
+Kyle Kuzma,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_366.jpg,cards\Pre\Kyle Kuzma.jpg,public\assets\img\Base\Finished\JPEG\Card_366.jpg
+Kyle Lowry,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_367.jpg,cards\Pre\Kyle Lowry.jpg,public\assets\img\Base\Finished\JPEG\Card_367.jpg
+Kyrie irving,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_368.jpg,cards\Pre\Kyrie irving.jpg,public\assets\img\Base\Finished\JPEG\Card_368.jpg
+Kyshawn George,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_369.jpg,cards\Pre\Kyshawn George.jpg,public\assets\img\Base\Finished\JPEG\Card_369.jpg
+LJ Cryer,true,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_370.jpg,cards\Pre\L.J. Cryer - R.jpg,public\assets\img\Base\Finished\JPEG\Card_370.jpg
+Lachlan Olbrich,true,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_371.jpg,cards\Pre\Lachlan Olbrich - R.jpg,public\assets\img\Base\Finished\JPEG\Card_371.jpg
+LaMelo Ball,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_372.jpg,cards\Pre\LaMelo Ball.jpg,public\assets\img\Base\Finished\JPEG\Card_372.jpg
+Landry Shamet,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_373.jpg,cards\Pre\Landry Shamet.jpg,public\assets\img\Base\Finished\JPEG\Card_373.jpg
+"Larry Nance Jr",false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_374.jpg,"cards\Pre\Larry Nance, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_374.jpg
+Lauri Markkanen,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_375.jpg,cards\Pre\Lauri Markkanen.jpg,public\assets\img\Base\Finished\JPEG\Card_375.jpg
+Lawson Lovering,true,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_376.jpg,cards\Pre\Lawson Lovering - R.jpg,public\assets\img\Base\Finished\JPEG\Card_376.jpg
+Leaky Black,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_377.jpg,cards\Pre\Leaky Black.jpg,public\assets\img\Base\Finished\JPEG\Card_377.jpg
+Lebron James,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_378.jpg,cards\Pre\Lebron James.jpg,public\assets\img\Base\Finished\JPEG\Card_378.jpg
+Leonard Miller,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_379.jpg,cards\Pre\Leonard Miller.jpg,public\assets\img\Base\Finished\JPEG\Card_379.jpg
+Lester Quinones,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_380.jpg,cards\Pre\Lester Quinones.jpg,public\assets\img\Base\Finished\JPEG\Card_380.jpg
+Liam McNeeley,true,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_381.jpg,cards\Pre\Liam McNeeley - R.jpg,public\assets\img\Base\Finished\JPEG\Card_381.jpg
+Lindy Waters III,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_383.jpg,cards\Pre\Lindy Waters III.jpg,public\assets\img\Base\Finished\JPEG\Card_383.jpg
+Lonzo Ball,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_384.jpg,cards\Pre\Lonzo Ball.jpg,public\assets\img\Base\Finished\JPEG\Card_384.jpg
+Luguentz Dort,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_385.jpg,cards\Pre\Luguentz Dort.jpg,public\assets\img\Base\Finished\JPEG\Card_385.jpg
+Luka Doncic,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_386.jpg,cards\Pre\Luka Doncic.jpg,public\assets\img\Base\Finished\JPEG\Card_386.jpg
+Luka Garza,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_387.jpg,cards\Pre\Luka Garza.jpg,public\assets\img\Base\Finished\JPEG\Card_387.jpg
+Luke Kennard,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_388.jpg,cards\Pre\Luke Kennard.jpg,public\assets\img\Base\Finished\JPEG\Card_388.jpg
+Luke Kornet,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_389.jpg,cards\Pre\Luke Kornet.jpg,public\assets\img\Base\Finished\JPEG\Card_389.jpg
+Luke Travers,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_390.jpg,cards\Pre\Luke Travers.jpg,public\assets\img\Base\Finished\JPEG\Card_390.jpg
+Malaki Branham,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_391.jpg,cards\Pre\Malaki Branham.jpg,public\assets\img\Base\Finished\JPEG\Card_391.jpg
+Malcolm Brogdon,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_392.jpg,cards\Pre\Malcolm Brogdon.jpg,public\assets\img\Base\Finished\JPEG\Card_392.jpg
+Malcolm Hill,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_393.jpg,cards\Pre\Malcolm Hill.jpg,public\assets\img\Base\Finished\JPEG\Card_393.jpg
+Malevy Leons,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_394.jpg,cards\Pre\Malevy Leons.jpg,public\assets\img\Base\Finished\JPEG\Card_394.jpg
+Malik Monk,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_395.jpg,cards\Pre\Malik Monk.jpg,public\assets\img\Base\Finished\JPEG\Card_395.jpg
+Marcus Sasser,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_396.jpg,cards\Pre\Marcus Sasser.jpg,public\assets\img\Base\Finished\JPEG\Card_396.jpg
+Marcus Smart,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_397.jpg,cards\Pre\Marcus Smart.jpg,public\assets\img\Base\Finished\JPEG\Card_397.jpg
+Mark Sears,true,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_399.jpg,cards\Pre\Mark Sears - R.jpg,public\assets\img\Base\Finished\JPEG\Card_399.jpg
+Mark Williams,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_400.jpg,cards\Pre\Mark Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_400.jpg
+Marques Bolden,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_401.jpg,cards\Pre\Marques Bolden.jpg,public\assets\img\Base\Finished\JPEG\Card_401.jpg
+Marvin Bagley III,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_402.jpg,cards\Pre\Marvin Bagley III.jpg,public\assets\img\Base\Finished\JPEG\Card_402.jpg
+Mason Plumlee,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_403.jpg,cards\Pre\Mason Plumlee.jpg,public\assets\img\Base\Finished\JPEG\Card_403.jpg
+Matas Buzelis,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_404.jpg,cards\Pre\Matas Buzelis.jpg,public\assets\img\Base\Finished\JPEG\Card_404.jpg
+Matisse Thybulle,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_405.jpg,cards\Pre\Matisse Thybulle.jpg,public\assets\img\Base\Finished\JPEG\Card_405.jpg
+Matt Ryan,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_406.jpg,cards\Pre\Matt Ryan.jpg,public\assets\img\Base\Finished\JPEG\Card_406.jpg
+Max Christie,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_408.jpg,cards\Pre\Max Christie.jpg,public\assets\img\Base\Finished\JPEG\Card_408.jpg
+Max Shulga,true,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_409.jpg,cards\Pre\Max Shulga - R.jpg,public\assets\img\Base\Finished\JPEG\Card_409.jpg
+Max Strus,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_410.jpg,cards\Pre\Max Strus.jpg,public\assets\img\Base\Finished\JPEG\Card_410.jpg
+Maxi Kleber,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_411.jpg,cards\Pre\Maxi Kleber.jpg,public\assets\img\Base\Finished\JPEG\Card_411.jpg
+Maxime Raynaud,true,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_412.jpg,cards\Pre\Maxime Raynaud - R.jpg,public\assets\img\Base\Finished\JPEG\Card_412.jpg
+Micah Peavy,true,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_413.jpg,cards\Pre\Micah Peavy - R.jpg,public\assets\img\Base\Finished\JPEG\Card_413.jpg
+Micah Potter,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_414.jpg,cards\Pre\Micah Potter.jpg,public\assets\img\Base\Finished\JPEG\Card_414.jpg
+"Michael Porter Jr",false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_415.jpg,"cards\Pre\Michael Porter, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_415.jpg
+Mikal Bridges,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_416.jpg,cards\Pre\Mikal Bridges.jpg,public\assets\img\Base\Finished\JPEG\Card_416.jpg
+Mike Conley,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_417.jpg,cards\Pre\Mike Conley.jpg,public\assets\img\Base\Finished\JPEG\Card_417.jpg
+Miles Bridges,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_418.jpg,cards\Pre\Miles Bridges.jpg,public\assets\img\Base\Finished\JPEG\Card_418.jpg
+Miles Kelly,true,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_419.jpg,cards\Pre\Miles Kelly - R.jpg,public\assets\img\Base\Finished\JPEG\Card_419.jpg
+Miles McBride,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_420.jpg,cards\Pre\Miles McBride.jpg,public\assets\img\Base\Finished\JPEG\Card_420.jpg
+Miller Kopp,true,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_421.jpg,cards\Pre\Miller Kopp - R.jpg,public\assets\img\Base\Finished\JPEG\Card_421.jpg
+Mitchell Robinson,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_422.jpg,cards\Pre\Mitchell Robinson.jpg,public\assets\img\Base\Finished\JPEG\Card_422.jpg
+Mo Bamba,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_423.jpg,cards\Pre\Mo Bamba.jpg,public\assets\img\Base\Finished\JPEG\Card_423.jpg
+Moe Wagner,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_424.jpg,cards\Pre\Moe Wagner.jpg,public\assets\img\Base\Finished\JPEG\Card_424.jpg
+Mohamed Diawara,true,New York Knicks,/assets/img/Base/Finished/JPEG/Card_425.jpg,cards\Pre\Mohamed Diawara - R.jpg,public\assets\img\Base\Finished\JPEG\Card_425.jpg
+Moses Moody,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_426.jpg,cards\Pre\Moses Moody.jpg,public\assets\img\Base\Finished\JPEG\Card_426.jpg
+Mouhamadou Gueye,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_427.jpg,cards\Pre\Mouhamadou Gueye.jpg,public\assets\img\Base\Finished\JPEG\Card_427.jpg
+Mouhamed Gueye,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_428.jpg,cards\Pre\Mouhamed Gueye.jpg,public\assets\img\Base\Finished\JPEG\Card_428.jpg
+Moussa Cisse,true,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_429.jpg,cards\Pre\Moussa Cisse - R.jpg,public\assets\img\Base\Finished\JPEG\Card_429.jpg
+Moussa Diabate,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_430.jpg,cards\Pre\Moussa Diabate.jpg,public\assets\img\Base\Finished\JPEG\Card_430.jpg
+Myles Turner,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_431.jpg,cards\Pre\Myles Turner.jpg,public\assets\img\Base\Finished\JPEG\Card_431.jpg
+Myron Gardner,true,Miami Heat,/assets/img/Base/Finished/JPEG/Card_432.jpg,cards\Pre\Myron Gardner - R.jpg,public\assets\img\Base\Finished\JPEG\Card_432.jpg
+N'Faly Dante,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_433.jpg,cards\Pre\N'Faly Dante.jpg,public\assets\img\Base\Finished\JPEG\Card_433.jpg
+Nae'qwan Tomlin,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_434.jpg,cards\Pre\Nae'qwan Tomlin.jpg,public\assets\img\Base\Finished\JPEG\Card_434.jpg
+Naji Marshall,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_435.jpg,cards\Pre\Naji Marshall.jpg,public\assets\img\Base\Finished\JPEG\Card_435.jpg
+"Nate Williams Jr",false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_436.jpg,"cards\Pre\Nate Williams, Jr.jpg",public\assets\img\Base\Finished\JPEG\Card_436.jpg
+Naz Reid,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_437.jpg,cards\Pre\Naz Reid.jpg,public\assets\img\Base\Finished\JPEG\Card_437.jpg
+Neemias Queta,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_438.jpg,cards\Pre\Neemias Queta.jpg,public\assets\img\Base\Finished\JPEG\Card_438.jpg
+Nick Richards,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_439.jpg,cards\Pre\Nick Richards.jpg,public\assets\img\Base\Finished\JPEG\Card_439.jpg
+"Nick Smith Jr",false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_440.jpg,"cards\Pre\Nick Smith, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_440.jpg
+Nickeil Alexander-Walker,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_441.jpg,cards\Pre\Nickeil Alexander-Walker.jpg,public\assets\img\Base\Finished\JPEG\Card_441.jpg
+Nicolas Batum,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_442.jpg,cards\Pre\Nicolas Batum.jpg,public\assets\img\Base\Finished\JPEG\Card_442.jpg
+Nicolas Claxton,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_443.jpg,cards\Pre\Nicolas Claxton.jpg,public\assets\img\Base\Finished\JPEG\Card_443.jpg
+Nigel Hayes-Davis,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_444.jpg,cards\Pre\Nigel Hayes-Davis.jpg,public\assets\img\Base\Finished\JPEG\Card_444.jpg
+Nikola Djurisic,true,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_445.jpg,cards\Pre\Nikola Djurisic - R.jpg,public\assets\img\Base\Finished\JPEG\Card_445.jpg
+Nikola Jokic,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_446.jpg,cards\Pre\Nikola Jokic.jpg,public\assets\img\Base\Finished\JPEG\Card_446.jpg
+Nikola Jovic,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_447.jpg,cards\Pre\Nikola Jovic.jpg,public\assets\img\Base\Finished\JPEG\Card_447.jpg
+Nikola Topic,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_448.jpg,cards\Pre\Nikola Topic.jpg,public\assets\img\Base\Finished\JPEG\Card_448.jpg
+Nikola Vucevic,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_449.jpg,cards\Pre\Nikola Vucevic.jpg,public\assets\img\Base\Finished\JPEG\Card_449.jpg
+Nique Clifford,true,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_450.jpg,cards\Pre\Nique Clifford - r.jpg,public\assets\img\Base\Finished\JPEG\Card_450.jpg
+Noa Essengue,true,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_451.jpg,cards\Pre\Noa Essengue - R.jpg,public\assets\img\Base\Finished\JPEG\Card_451.jpg
+Noah Clowney,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_452.jpg,cards\Pre\Noah Clowney.jpg,public\assets\img\Base\Finished\JPEG\Card_452.jpg
+Noah Penda,true,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_453.jpg,cards\Pre\Noah Penda - R.jpg,public\assets\img\Base\Finished\JPEG\Card_453.jpg
+Nolan Traore,true,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_454.jpg,cards\Pre\Nolan Traore - R.jpg,public\assets\img\Base\Finished\JPEG\Card_454.jpg
+Norchad Omier,true,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_455.jpg,cards\Pre\Norchad Omier - R.jpg,public\assets\img\Base\Finished\JPEG\Card_455.jpg
+Norman Powell,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_456.jpg,cards\Pre\Norman Powell.jpg,public\assets\img\Base\Finished\JPEG\Card_456.jpg
+Obi Toppin,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_457.jpg,cards\Pre\Obi Toppin.jpg,public\assets\img\Base\Finished\JPEG\Card_457.jpg
+Ochai Agbaji,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_458.jpg,cards\Pre\Ochai Agbaji.jpg,public\assets\img\Base\Finished\JPEG\Card_458.jpg
+OG Anunoby,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_459.jpg,cards\Pre\OG Anunoby.jpg,public\assets\img\Base\Finished\JPEG\Card_459.jpg
+Olivier Sarr,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_460.jpg,cards\Pre\Olivier Sarr.jpg,public\assets\img\Base\Finished\JPEG\Card_460.jpg
+Olivier-Maxence Prosper,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_461.jpg,cards\Pre\Olivier-Maxence Prosper.jpg,public\assets\img\Base\Finished\JPEG\Card_461.jpg
+Onyeka Okongwu,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_462.jpg,cards\Pre\Onyeka Okongwu.jpg,public\assets\img\Base\Finished\JPEG\Card_462.jpg
+Orlando Robinson,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_463.jpg,cards\Pre\Orlando Robinson.jpg,public\assets\img\Base\Finished\JPEG\Card_463.jpg
+Oscar Tshiebwe,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_464.jpg,cards\Pre\Oscar Tshiebwe.jpg,public\assets\img\Base\Finished\JPEG\Card_464.jpg
+Oso Ighodaro,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_465.jpg,cards\Pre\Oso Ighodaro.jpg,public\assets\img\Base\Finished\JPEG\Card_465.jpg
+Ousmane Dieng,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_466.jpg,cards\Pre\Ousmane Dieng.jpg,public\assets\img\Base\Finished\JPEG\Card_466.jpg
+PJ Hall,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_467.jpg,cards\Pre\P.J. Hall.jpg,public\assets\img\Base\Finished\JPEG\Card_467.jpg
+PJ Washington,false,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_468.jpg,cards\Pre\P.J. Washington.jpg,public\assets\img\Base\Finished\JPEG\Card_468.jpg
+Pacome Dadiet,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_469.jpg,cards\Pre\Pacome Dadiet.jpg,public\assets\img\Base\Finished\JPEG\Card_469.jpg
+Paolo Banchero,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_470.jpg,cards\Pre\Paolo Banchero.jpg,public\assets\img\Base\Finished\JPEG\Card_470.jpg
+Pascal Siakam,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_471.jpg,cards\Pre\Pascal Siakam.jpg,public\assets\img\Base\Finished\JPEG\Card_471.jpg
+Pat Connaughton,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_472.jpg,cards\Pre\Pat Connaughton.jpg,public\assets\img\Base\Finished\JPEG\Card_472.jpg
+Pat Spencer,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_473.jpg,cards\Pre\Pat Spencer.jpg,public\assets\img\Base\Finished\JPEG\Card_473.jpg
+"Patrick Baldwin Jr",false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_474.jpg,"cards\Pre\Patrick Baldwin, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_474.jpg
+Patrick Williams,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_475.jpg,cards\Pre\Patrick Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_475.jpg
+Paul George,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_476.jpg,cards\Pre\Paul George.jpg,public\assets\img\Base\Finished\JPEG\Card_476.jpg
+"Paul Reed Jr",false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_477.jpg,"cards\Pre\Paul Reed, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_477.jpg
+Payton Pritchard,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_478.jpg,cards\Pre\Payton Pritchard.jpg,public\assets\img\Base\Finished\JPEG\Card_478.jpg
+Pelle Larsson,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_479.jpg,cards\Pre\Pelle Larsson.jpg,public\assets\img\Base\Finished\JPEG\Card_479.jpg
+Pete Nance,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_480.jpg,cards\Pre\Pete Nance.jpg,public\assets\img\Base\Finished\JPEG\Card_480.jpg
+Peyton Watson,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_481.jpg,cards\Pre\Peyton Watson.jpg,public\assets\img\Base\Finished\JPEG\Card_481.jpg
+Precious Achiuwa,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_482.jpg,cards\Pre\Precious Achiuwa.jpg,public\assets\img\Base\Finished\JPEG\Card_482.jpg
+Quentin Grimes,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_483.jpg,cards\Pre\Quentin Grimes.jpg,public\assets\img\Base\Finished\JPEG\Card_483.jpg
+Quenton Jackson,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_484.jpg,cards\Pre\Quenton Jackson.jpg,public\assets\img\Base\Finished\JPEG\Card_484.jpg
+Quinten Post,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_485.jpg,cards\Pre\Quinten Post.jpg,public\assets\img\Base\Finished\JPEG\Card_485.jpg
+RJ Barrett,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_486.jpg,cards\Pre\R.J. Barrett.jpg,public\assets\img\Base\Finished\JPEG\Card_486.jpg
+RJ Davis,true,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_487.jpg,cards\Pre\R.J. Davis - R.jpg,public\assets\img\Base\Finished\JPEG\Card_487.jpg
+RJ Luis,true,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_488.jpg,cards\Pre\R.J. Luis - R.jpg,public\assets\img\Base\Finished\JPEG\Card_488.jpg
+Rasheer Fleming,true,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_489.jpg,cards\Pre\Rasheer Fleming - R.jpg,public\assets\img\Base\Finished\JPEG\Card_489.jpg
+Rayan Rupert,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_490.jpg,cards\Pre\Rayan Rupert.jpg,public\assets\img\Base\Finished\JPEG\Card_490.jpg
+RayJ Dennis,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_491.jpg,cards\Pre\RayJ Dennis.jpg,public\assets\img\Base\Finished\JPEG\Card_491.jpg
+Reece Beekman,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_492.jpg,cards\Pre\Reece Beekman.jpg,public\assets\img\Base\Finished\JPEG\Card_492.jpg
+Reed Sheppard,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_493.jpg,cards\Pre\Reed Sheppard.jpg,public\assets\img\Base\Finished\JPEG\Card_493.jpg
+Riley Minix,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_494.jpg,cards\Pre\Riley Minix.jpg,public\assets\img\Base\Finished\JPEG\Card_494.jpg
+Rob Dillingham,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_495.jpg,cards\Pre\Rob Dillingham.jpg,public\assets\img\Base\Finished\JPEG\Card_495.jpg
+Robert Williams,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_496.jpg,cards\Pre\Robert Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_496.jpg
+Rocco Zikarsky,true,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_497.jpg,cards\Pre\Rocco Zikarsky - R.jpg,public\assets\img\Base\Finished\JPEG\Card_497.jpg
+Ron Harper,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_498.jpg,cards\Pre\Ron Harper.jpg,public\assets\img\Base\Finished\JPEG\Card_498.jpg
+Ron Holland,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_499.jpg,cards\Pre\Ron Holland.jpg,public\assets\img\Base\Finished\JPEG\Card_499.jpg
+Royce O'Neale,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_500.jpg,cards\Pre\Royce O'Neale.jpg,public\assets\img\Base\Finished\JPEG\Card_500.jpg
+Rudy Gobert,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_501.jpg,cards\Pre\Rudy Gobert.jpg,public\assets\img\Base\Finished\JPEG\Card_501.jpg
+Rui Hachimura,false,Los Angeles Lakers,/assets/img/Base/Finished/JPEG/Card_502.jpg,cards\Pre\Rui Hachimura.jpg,public\assets\img\Base\Finished\JPEG\Card_502.jpg
+Ryan Dunn,false,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_503.jpg,cards\Pre\Ryan Dunn.jpg,public\assets\img\Base\Finished\JPEG\Card_503.jpg
+Ryan Kalkbrenner,true,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_504.jpg,cards\Pre\Ryan Kalkbrenner - R.jpg,public\assets\img\Base\Finished\JPEG\Card_504.jpg
+Ryan Nembhard,true,Dallas Mavericks,/assets/img/Base/Finished/JPEG/Card_505.jpg,cards\Pre\Ryan Nembhard - R.jpg,public\assets\img\Base\Finished\JPEG\Card_505.jpg
+Ryan Rollins,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_506.jpg,cards\Pre\Ryan Rollins.jpg,public\assets\img\Base\Finished\JPEG\Card_506.jpg
+Saddiq Bey,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_507.jpg,cards\Pre\Saddiq Bey.jpg,public\assets\img\Base\Finished\JPEG\Card_507.jpg
+Saint Thomas,true,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_508.jpg,cards\Pre\Saint Thomas - R.jpg,public\assets\img\Base\Finished\JPEG\Card_508.jpg
+Sam Hauser,false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_509.jpg,cards\Pre\Sam Hauser.jpg,public\assets\img\Base\Finished\JPEG\Card_509.jpg
+Sam Merrill,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_510.jpg,cards\Pre\Sam Merrill.jpg,public\assets\img\Base\Finished\JPEG\Card_510.jpg
+Sandro Mamukelashvili,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_511.jpg,cards\Pre\Sandro Mamukelashvili.jpg,public\assets\img\Base\Finished\JPEG\Card_511.jpg
+Santi Aldama,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_512.jpg,cards\Pre\Santi Aldama.jpg,public\assets\img\Base\Finished\JPEG\Card_512.jpg
+Scoot Henderson,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_513.jpg,cards\Pre\Scoot Henderson.jpg,public\assets\img\Base\Finished\JPEG\Card_513.jpg
+Scottie Barnes,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_514.jpg,cards\Pre\Scottie Barnes.jpg,public\assets\img\Base\Finished\JPEG\Card_514.jpg
+"Scotty Pippen Jr",false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_515.jpg,"cards\Pre\Scotty Pippen, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_515.jpg
+Seth Curry,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_516.jpg,cards\Pre\Seth Curry.jpg,public\assets\img\Base\Finished\JPEG\Card_516.jpg
+Shaedon Sharpe,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_517.jpg,cards\Pre\Shaedon Sharpe.jpg,public\assets\img\Base\Finished\JPEG\Card_517.jpg
+Shai Gilgeous-Alexander,false,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_518.jpg,cards\Pre\Shai Gilgeous-Alexander.jpg,public\assets\img\Base\Finished\JPEG\Card_518.jpg
+Sharife Cooper,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_519.jpg,cards\Pre\Sharife Cooper.jpg,public\assets\img\Base\Finished\JPEG\Card_519.jpg
+Sidy Cissoko,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_520.jpg,cards\Pre\Sidy Cissoko.jpg,public\assets\img\Base\Finished\JPEG\Card_520.jpg
+Simone Fontecchio,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_521.jpg,cards\Pre\Simone Fontecchio.jpg,public\assets\img\Base\Finished\JPEG\Card_521.jpg
+Sion James,true,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_522.jpg,cards\Pre\Sion James - R.jpg,public\assets\img\Base\Finished\JPEG\Card_522.jpg
+Spencer dinwiddie,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_523.jpg,cards\Pre\Spencer dinwiddie.jpg,public\assets\img\Base\Finished\JPEG\Card_523.jpg
+Spencer Jones,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_524.jpg,cards\Pre\Spencer Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_524.jpg
+Stanley Umude,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_525.jpg,cards\Pre\Stanley Umude.jpg,public\assets\img\Base\Finished\JPEG\Card_525.jpg
+Stephen Curry,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_526.jpg,cards\Pre\Stephen Curry.jpg,public\assets\img\Base\Finished\JPEG\Card_526.jpg
+Stephon Castle,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_527.jpg,cards\Pre\Stephon Castle.jpg,public\assets\img\Base\Finished\JPEG\Card_527.jpg
+Steven Adams,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_528.jpg,cards\Pre\Steven Adams.jpg,public\assets\img\Base\Finished\JPEG\Card_528.jpg
+Svi Mykhailiuk,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_529.jpg,cards\Pre\Svi Mykhailiuk.jpg,public\assets\img\Base\Finished\JPEG\Card_529.jpg
+TJ McConnell,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_530.jpg,cards\Pre\T.J McConnell.jpg,public\assets\img\Base\Finished\JPEG\Card_530.jpg
+Taelon Peter,true,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_531.jpg,cards\Pre\Taelon Peter - R.jpg,public\assets\img\Base\Finished\JPEG\Card_531.jpg
+Taevion Kinsey,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_532.jpg,cards\Pre\Taevion Kinsey.jpg,public\assets\img\Base\Finished\JPEG\Card_532.jpg
+Tamar Bates,true,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_533.jpg,cards\Pre\Tamar Bates - R.jpg,public\assets\img\Base\Finished\JPEG\Card_533.jpg
+Tari Eason,false,Houston Rockets,/assets/img/Base/Finished/JPEG/Card_534.jpg,cards\Pre\Tari Eason.jpg,public\assets\img\Base\Finished\JPEG\Card_534.jpg
+Taurean Prince,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_535.jpg,cards\Pre\Taurean Prince.jpg,public\assets\img\Base\Finished\JPEG\Card_535.jpg
+Taylor Hendricks,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_536.jpg,cards\Pre\Taylor Hendricks.jpg,public\assets\img\Base\Finished\JPEG\Card_536.jpg
+Terance Mann,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_537.jpg,cards\Pre\Terance Mann.jpg,public\assets\img\Base\Finished\JPEG\Card_537.jpg
+Terence Davis,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_538.jpg,cards\Pre\Terence Davis.jpg,public\assets\img\Base\Finished\JPEG\Card_538.jpg
+"Terrence Shannon Jr",false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_539.jpg,"cards\Pre\Terrence Shannon, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_539.jpg
+Terry Rozier,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_540.jpg,cards\Pre\Terry Rozier.jpg,public\assets\img\Base\Finished\JPEG\Card_540.jpg
+Thanasis Antetokounmpo,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_541.jpg,cards\Pre\Thanasis Antetokounmpo.jpg,public\assets\img\Base\Finished\JPEG\Card_541.jpg
+Thomas Bryant,false,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_542.jpg,cards\Pre\Thomas Bryant.jpg,public\assets\img\Base\Finished\JPEG\Card_542.jpg
+Thomas Sorber,true,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_543.jpg,cards\Pre\Thomas Sorber - R.jpg,public\assets\img\Base\Finished\JPEG\Card_543.jpg
+Tidjane Salaun,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_544.jpg,cards\Pre\Tidjane Salaun.jpg,public\assets\img\Base\Finished\JPEG\Card_544.jpg
+Tim Hardaway jr,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_545.jpg,cards\Pre\Tim Hardaway jr.jpg,public\assets\img\Base\Finished\JPEG\Card_545.jpg
+Tobias Harris,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_546.jpg,cards\Pre\Tobias Harris.jpg,public\assets\img\Base\Finished\JPEG\Card_546.jpg
+Tolu Smith,false,Detroit Pistons,/assets/img/Base/Finished/JPEG/Card_547.jpg,cards\Pre\Tolu Smith.jpg,public\assets\img\Base\Finished\JPEG\Card_547.jpg
+Tony Bradley,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_548.jpg,cards\Pre\Tony Bradley.jpg,public\assets\img\Base\Finished\JPEG\Card_548.jpg
+Tosan Evbuomwan,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_549.jpg,cards\Pre\Tosan Evbuomwan.jpg,public\assets\img\Base\Finished\JPEG\Card_549.jpg
+Toumani Camara,false,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_550.jpg,cards\Pre\Toumani Camara.jpg,public\assets\img\Base\Finished\JPEG\Card_550.jpg
+Trae Young,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_551.jpg,cards\Pre\Trae Young.jpg,public\assets\img\Base\Finished\JPEG\Card_551.jpg
+Trayce Jackson-Davis,false,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_552.jpg,cards\Pre\Trayce Jackson-Davis.jpg,public\assets\img\Base\Finished\JPEG\Card_552.jpg
+Tre Johnson,true,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_553.jpg,cards\Pre\Tre Johnson - R.jpg,public\assets\img\Base\Finished\JPEG\Card_553.jpg
+Tre Jones,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_554.jpg,cards\Pre\Tre Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_554.jpg
+Tre Mann,false,Charlotte Hornets,/assets/img/Base/Finished/JPEG/Card_555.jpg,cards\Pre\Tre Mann.jpg,public\assets\img\Base\Finished\JPEG\Card_555.jpg
+Trendon Watford,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_556.jpg,cards\Pre\Trendon Watford.jpg,public\assets\img\Base\Finished\JPEG\Card_556.jpg
+Trentyn Flowers,false,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_557.jpg,cards\Pre\Trentyn Flowers.jpg,public\assets\img\Base\Finished\JPEG\Card_557.jpg
+Trevor Keels,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_558.jpg,cards\Pre\Trevor Keels.jpg,public\assets\img\Base\Finished\JPEG\Card_558.jpg
+Trey Alexander,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_559.jpg,cards\Pre\Trey Alexander.jpg,public\assets\img\Base\Finished\JPEG\Card_559.jpg
+Trey Jemison,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_560.jpg,cards\Pre\Trey Jemison.jpg,public\assets\img\Base\Finished\JPEG\Card_560.jpg
+Trey Murphy III,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_561.jpg,cards\Pre\Trey Murphy III.jpg,public\assets\img\Base\Finished\JPEG\Card_561.jpg
+Tristan Da Silva,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_562.jpg,cards\Pre\Tristan Da Silva.jpg,public\assets\img\Base\Finished\JPEG\Card_562.jpg
+Tristan Enaruna,true,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_563.jpg,cards\Pre\Tristan Enaruna - R.jpg,public\assets\img\Base\Finished\JPEG\Card_563.jpg
+Tristan Vukcevic,false,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_564.jpg,cards\Pre\Tristan Vukcevic.jpg,public\assets\img\Base\Finished\JPEG\Card_564.jpg
+Tristen Newton,false,Minnesota Timberwolves,/assets/img/Base/Finished/JPEG/Card_565.jpg,cards\Pre\Tristen Newton.jpg,public\assets\img\Base\Finished\JPEG\Card_565.jpg
+Ty Jerome,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_566.jpg,cards\Pre\Ty Jerome.jpg,public\assets\img\Base\Finished\JPEG\Card_566.jpg
+Tyler Burton,true,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_567.jpg,cards\Pre\Tyler Burton - R.jpg,public\assets\img\Base\Finished\JPEG\Card_567.jpg
+Tyler Herro,false,Miami Heat,/assets/img/Base/Finished/JPEG/Card_568.jpg,cards\Pre\Tyler Herro.jpg,public\assets\img\Base\Finished\JPEG\Card_568.jpg
+Tyler Kolek,false,New York Knicks,/assets/img/Base/Finished/JPEG/Card_569.jpg,cards\Pre\Tyler Kolek.jpg,public\assets\img\Base\Finished\JPEG\Card_569.jpg
+Tyler Smith,false,Milwaukee Bucks,/assets/img/Base/Finished/JPEG/Card_570.jpg,cards\Pre\Tyler Smith.jpg,public\assets\img\Base\Finished\JPEG\Card_570.jpg
+Tyrese Haliburton,false,Indiana Pacers,/assets/img/Base/Finished/JPEG/Card_571.jpg,cards\Pre\Tyrese Haliburton.jpg,public\assets\img\Base\Finished\JPEG\Card_571.jpg
+Tyrese Martin,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_572.jpg,cards\Pre\Tyrese Martin.jpg,public\assets\img\Base\Finished\JPEG\Card_572.jpg
+Tyrese Maxey,false,Philadelphia 76ers,/assets/img/Base/Finished/JPEG/Card_573.jpg,cards\Pre\Tyrese Maxey.jpg,public\assets\img\Base\Finished\JPEG\Card_573.jpg
+Tyrese Proctor,true,Cleveland Cavaliers,/assets/img/Base/Finished/JPEG/Card_574.jpg,cards\Pre\Tyrese Proctor - R.jpg,public\assets\img\Base\Finished\JPEG\Card_574.jpg
+Tyrese Samuel,true,Phoenix Suns,/assets/img/Base/Finished/JPEG/Card_575.jpg,cards\Pre\Tyrese Samuel - R.jpg,public\assets\img\Base\Finished\JPEG\Card_575.jpg
+Tyson Etienne,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_576.jpg,cards\Pre\Tyson Etienne.jpg,public\assets\img\Base\Finished\JPEG\Card_576.jpg
+Tyus Jones,false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_577.jpg,cards\Pre\Tyus Jones.jpg,public\assets\img\Base\Finished\JPEG\Card_577.jpg
+Ulrich Chomche,false,Toronto Raptors,/assets/img/Base/Finished/JPEG/Card_578.jpg,cards\Pre\Ulrich Chomche.jpg,public\assets\img\Base\Finished\JPEG\Card_578.jpg
+Victor Wembanyama,false,San Antonio Spurs,/assets/img/Base/Finished/JPEG/Card_579.jpg,cards\Pre\Victor Wembanyama.jpg,public\assets\img\Base\Finished\JPEG\Card_579.jpg
+"Vincent Williams Jr",false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_580.jpg,"cards\Pre\Vincent Williams, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_580.jpg
+Vit Krejci,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_581.jpg,cards\Pre\Vit Krejci.jpg,public\assets\img\Base\Finished\JPEG\Card_581.jpg
+Vladislav Goldin,true,Miami Heat,/assets/img/Base/Finished/JPEG/Card_582.jpg,cards\Pre\Vladislav Goldin - R.jpg,public\assets\img\Base\Finished\JPEG\Card_582.jpg
+Walker Kessler,false,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_583.jpg,cards\Pre\Walker Kessler.jpg,public\assets\img\Base\Finished\JPEG\Card_583.jpg
+"Walter Clayton Jr",true,Utah Jazz,/assets/img/Base/Finished/JPEG/Card_584.jpg,"cards\Pre\Walter Clayton, Jr. - R.jpg",public\assets\img\Base\Finished\JPEG\Card_584.jpg
+"Wendell Carter Jr",false,Orlando Magic,/assets/img/Base/Finished/JPEG/Card_585.jpg,"cards\Pre\Wendell Carter, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_585.jpg
+"Wendell Moore Jr",false,Boston Celtics,/assets/img/Base/Finished/JPEG/Card_586.jpg,"cards\Pre\Wendell Moore, Jr..jpg",public\assets\img\Base\Finished\JPEG\Card_586.jpg
+Will Richard,true,Golden State Warriors,/assets/img/Base/Finished/JPEG/Card_587.jpg,cards\Pre\Will Richard - R.jpg,public\assets\img\Base\Finished\JPEG\Card_587.jpg
+Will Riley,true,Washington Wizards,/assets/img/Base/Finished/JPEG/Card_588.jpg,cards\Pre\Will Riley - R.jpg,public\assets\img\Base\Finished\JPEG\Card_588.jpg
+"Xavier Tillman Sr",false,,/assets/img/Base/Finished/JPEG/Card_589.jpg,"cards\Pre\Xavier Tillman, Sr..jpg",public\assets\img\Base\Finished\JPEG\Card_589.jpg
+Yang Hansen,true,Portland Trail Blazers,/assets/img/Base/Finished/JPEG/Card_590.jpg,cards\Pre\Yang Hansen - R.jpg,public\assets\img\Base\Finished\JPEG\Card_590.jpg
+Yanic Konan Niederhauser,true,Los Angeles Clippers,/assets/img/Base/Finished/JPEG/Card_591.jpg,cards\Pre\Yanic Konan Niederhauser - R.jpg,public\assets\img\Base\Finished\JPEG\Card_591.jpg
+Yuki Kawamura,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_592.jpg,cards\Pre\Yuki Kawamura.jpg,public\assets\img\Base\Finished\JPEG\Card_592.jpg
+Yves Missi,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_593.jpg,cards\Pre\Yves Missi.jpg,public\assets\img\Base\Finished\JPEG\Card_593.jpg
+Zaccharie Risacher,false,Atlanta Hawks,/assets/img/Base/Finished/JPEG/Card_594.jpg,cards\Pre\Zaccharie Risacher.jpg,public\assets\img\Base\Finished\JPEG\Card_594.jpg
+Zach Collins,false,Chicago Bulls,/assets/img/Base/Finished/JPEG/Card_595.jpg,cards\Pre\Zach Collins.jpg,public\assets\img\Base\Finished\JPEG\Card_595.jpg
+Zach Edey,false,Memphis Grizzlies,/assets/img/Base/Finished/JPEG/Card_596.jpg,cards\Pre\Zach Edey.jpg,public\assets\img\Base\Finished\JPEG\Card_596.jpg
+Zach Lavine,false,Sacramento Kings,/assets/img/Base/Finished/JPEG/Card_597.jpg,cards\Pre\Zach Lavine.jpg,public\assets\img\Base\Finished\JPEG\Card_597.jpg
+Zack Austin,true,Oklahoma City Thunder,/assets/img/Base/Finished/JPEG/Card_598.jpg,cards\Pre\Zack Austin - R.jpg,public\assets\img\Base\Finished\JPEG\Card_598.jpg
+Zeke Nnaji,false,Denver Nuggets,/assets/img/Base/Finished/JPEG/Card_599.jpg,cards\Pre\Zeke Nnaji.jpg,public\assets\img\Base\Finished\JPEG\Card_599.jpg
+Ziaire Williams,false,Brooklyn Nets,/assets/img/Base/Finished/JPEG/Card_600.jpg,cards\Pre\Ziaire Williams.jpg,public\assets\img\Base\Finished\JPEG\Card_600.jpg
+Zion Williamson,false,New Orleans Pelicans,/assets/img/Base/Finished/JPEG/Card_601.jpg,cards\Pre\Zion Williamson.jpg,public\assets\img\Base\Finished\JPEG\Card_601.jpg
+Zyon Pullin,false,,/assets/img/Base/Finished/JPEG/Card_602.jpg,cards\Pre\Zyon Pullin.jpg,public\assets\img\Base\Finished\JPEG\Card_602.jpg
