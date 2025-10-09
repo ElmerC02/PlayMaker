@@ -311,6 +311,61 @@ app.get("/api/picks/:user_id", async (req, res) => {
   }
 });
 
+/* =============== CARDS (NEW) =============== */
+/**
+ * Minimal, safe Cards API to power your Locker & Pack UI.
+ * - Returns [] if the 'cards' table doesn't exist yet (no hard crash).
+ * - Add the table when you’re ready:
+ *   CREATE TABLE cards (
+ *     id SERIAL PRIMARY KEY,
+ *     name TEXT NOT NULL,
+ *     team TEXT,
+ *     rarity TEXT DEFAULT 'common',
+ *     image_url TEXT,
+ *     is_rookie BOOLEAN DEFAULT FALSE,
+ *     created_at TIMESTAMP DEFAULT NOW()
+ *   );
+ */
+
+// GET /api/cards
+app.get("/api/cards", async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, name, team, rarity, image_url, is_rookie, created_at FROM cards ORDER BY name ASC"
+    );
+    res.json(rows);
+  } catch (e) {
+    // If table doesn't exist yet, return [] so the UI can still render
+    if (e && e.code === "42P01") {
+      return res.json([]);
+    }
+    console.error("cards list error:", e);
+    res.status(500).json({ error: e.message || "cards_failed" });
+  }
+});
+
+// GET /api/cards/search?q=...
+app.get("/api/cards/search", async (req, res) => {
+  const q = (req.query.q || "").trim();
+  if (!q) return res.json([]);
+  try {
+    const { rows } = await pool.query(
+      `
+      SELECT id, name, team, rarity, image_url, is_rookie, created_at
+      FROM cards
+      WHERE name ILIKE $1 OR team ILIKE $1
+      ORDER BY name ASC
+      `,
+      [`%${q}%`]
+    );
+    res.json(rows);
+  } catch (e) {
+    if (e && e.code === "42P01") return res.json([]);
+    console.error("cards search error:", e);
+    res.status(500).json({ error: e.message || "cards_search_failed" });
+  }
+});
+
 /* ================= AUTH ================== */
 // POST /api/register { email, password, display_name }  (also accepts {username,email,password})
 app.post("/api/register", async (req, res) => {
