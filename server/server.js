@@ -197,6 +197,78 @@ app.post("/api/wallet/grant", async (req, res) => {
   }
 });
 
+// POST /api/shop/purchase { user_id, pack_type_id }
+app.post("/api/shop/purchase", async (req, res) => {
+  const { user_id, pack_type_id } = req.body || {};
+  if (!user_id || !pack_type_id) {
+    return res.status(400).json({ error: "user_id and pack_type_id are required" });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // 1) find pack + cost
+    const p = await client.query(
+      "SELECT id, name, cost FROM pack_types WHERE id = $1",
+      [pack_type_id]
+    );
+    if (!p.rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "pack_type_not_found" });
+    }
+    const pack = p.rows[0];
+
+    // 2) current balance
+    const balQ = await client.query(
+      "SELECT COALESCE(SUM(amount),0)::int AS balance FROM wallet_transactions WHERE user_id = $1",
+      [user_id]
+    );
+    const balance = balQ.rows[0].balance || 0;
+    if (balance < pack.cost) {
+      await client.query("ROLLBACK");
+      return res.status(402).json({ error: "insufficient_funds", balance, cost: pack.cost });
+    }
+
+    // 3) debit wallet
+    await client.query(
+      `
+      INSERT INTO wallet_transactions (user_id, amount, reason, meta_json)
+      VALUES ($1, $2, $3, $4)
+      `,
+      [user_id, -pack.cost, "pack_purchase", JSON.stringify({ pack_type_id: pack.id, pack_name: pack.name })]
+    );
+
+    // 4) create sealed pack
+    const up = await client.query(
+      `
+      INSERT INTO user_packs (user_id, pack_type_id, status)
+      VALUES ($1, $2, 'sealed')
+      RETURNING id, status, created_at
+      `,
+      [user_id, pack.id]
+    );
+
+    await client.query("COMMIT");
+    res.json({
+      ok: true,
+      purchase: {
+        pack_type_id: pack.id,
+        pack_name: pack.name,
+        cost: pack.cost,
+        new_balance: balance - pack.cost,
+      },
+      user_pack: up.rows[0],
+    });
+  } catch (e) {
+    await client.query("ROLLBACK");
+    console.error("purchase error:", e);
+    res.status(500).json({ error: e.message || "purchase_failed" });
+  } finally {
+    client.release();
+  }
+});
+
 /* ============== ADMIN (1A) ============== */
 // Set this in Azure App Service > Configuration > Application settings
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
