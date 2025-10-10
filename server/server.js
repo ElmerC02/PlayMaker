@@ -55,6 +55,148 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
+/* =============== WALLET (PlayCoins) =============== */
+/**
+ * Endpoints:
+ *  - GET  /api/wallet?user_id=...                  -> { balance }
+ *  - GET  /api/wallet/transactions?user_id=...     -> [{...}]
+ *  - POST /api/wallet/earn                         -> credit (+)
+ *  - POST /api/wallet/spend                        -> debit  (-) with insufficient-funds protection
+ *  - POST /api/wallet/grant (admin)                -> credit (+) with x-admin-key
+ *
+ * All amounts are integers (coins). Use positive numbers on earn/grant/spend (spend will be negated on server).
+ */
+
+// Normalize/validate an integer > 0
+const asPositiveInt = (v) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
+// Call the SQL function credit_debit_wallet once
+async function applyWalletDelta({ user_id, amount, reason, meta = {} }) {
+  // amount can be positive (credit) or negative (debit)
+  const sql = `SELECT new_balance FROM credit_debit_wallet($1::uuid, $2::int, $3::text, $4::jsonb)`;
+  const { rows } = await pool.query(sql, [user_id, amount, reason || "misc", meta]);
+  return rows[0]?.new_balance ?? null;
+}
+
+// GET /api/wallet?user_id=UUID
+app.get("/api/wallet", async (req, res) => {
+  const user_id = (req.query.user_id || "").trim();
+  if (!user_id) return res.status(400).json({ error: "user_id is required" });
+
+  try {
+    // Ensure wallet row exists even if new user (same pattern as DB function does)
+    await pool.query(
+      `INSERT INTO user_wallets (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`,
+      [user_id]
+    );
+    const { rows } = await pool.query(
+      `SELECT balance, updated_at FROM user_wallets WHERE user_id = $1`,
+      [user_id]
+    );
+    if (!rows.length) return res.json({ balance: 0, updated_at: null });
+    res.json({ balance: rows[0].balance, updated_at: rows[0].updated_at });
+  } catch (e) {
+    console.error("wallet get error:", e);
+    res.status(500).json({ error: e.message || "wallet_failed" });
+  }
+});
+
+// GET /api/wallet/transactions?user_id=UUID&limit=50
+app.get("/api/wallet/transactions", async (req, res) => {
+  const user_id = (req.query.user_id || "").trim();
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit || "50", 10)));
+  if (!user_id) return res.status(400).json({ error: "user_id is required" });
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, amount, reason, meta, created_at
+       FROM wallet_transactions
+       WHERE user_id = $1
+       ORDER BY created_at DESC
+       LIMIT $2`,
+      [user_id, limit]
+    );
+    res.json(rows);
+  } catch (e) {
+    console.error("wallet tx error:", e);
+    res.status(500).json({ error: e.message || "wallet_tx_failed" });
+  }
+});
+
+// POST /api/wallet/earn  { user_id, amount, reason?, meta? }  -> credit (+)
+app.post("/api/wallet/earn", async (req, res) => {
+  const { user_id, amount, reason, meta } = req.body || {};
+  const amt = asPositiveInt(amount);
+  if (!user_id || !amt) return res.status(400).json({ error: "user_id and positive amount are required" });
+
+  try {
+    const newBalance = await applyWalletDelta({
+      user_id,
+      amount: amt, // credit
+      reason: reason || "earn_generic",
+      meta: meta || {},
+    });
+    res.json({ ok: true, balance: newBalance });
+  } catch (e) {
+    console.error("earn error:", e);
+    res.status(500).json({ error: e.message || "earn_failed" });
+  }
+});
+
+// POST /api/wallet/spend { user_id, amount, reason?, meta? }  -> debit (-)
+app.post("/api/wallet/spend", async (req, res) => {
+  const { user_id, amount, reason, meta } = req.body || {};
+  const amt = asPositiveInt(amount);
+  if (!user_id || !amt) return res.status(400).json({ error: "user_id and positive amount are required" });
+
+  try {
+    const newBalance = await applyWalletDelta({
+      user_id,
+      amount: -amt, // debit
+      reason: reason || "spend_generic",
+      meta: meta || {},
+    });
+    res.json({ ok: true, balance: newBalance });
+  } catch (e) {
+    // If DB function threw insufficient funds (check_violation), surface a 409
+    if (e?.code === "23514" || e?.code === "23502" || e?.code === "check_violation") {
+      return res.status(409).json({ error: "insufficient_funds" });
+    }
+    if (String(e?.message || "").toLowerCase().includes("insufficient")) {
+      return res.status(409).json({ error: "insufficient_funds" });
+    }
+    console.error("spend error:", e);
+    res.status(500).json({ error: e.message || "spend_failed" });
+  }
+});
+
+// POST /api/wallet/grant (admin) { user_id, amount, reason?, meta? } -> credit (+)
+app.post("/api/wallet/grant", async (req, res) => {
+  const key = req.header("x-admin-key") || req.query.key || "";
+  if (!ADMIN_KEY || key !== ADMIN_KEY) {
+    return res.status(403).json({ error: "forbidden" });
+  }
+  const { user_id, amount, reason, meta } = req.body || {};
+  const amt = asPositiveInt(amount);
+  if (!user_id || !amt) return res.status(400).json({ error: "user_id and positive amount are required" });
+
+  try {
+    const newBalance = await applyWalletDelta({
+      user_id,
+      amount: amt, // credit
+      reason: reason || "admin_grant",
+      meta: meta || {},
+    });
+    res.json({ ok: true, balance: newBalance });
+  } catch (e) {
+    console.error("grant error:", e);
+    res.status(500).json({ error: e.message || "grant_failed" });
+  }
+});
+
 /* ============== ADMIN (1A) ============== */
 // Set this in Azure App Service > Configuration > Application settings
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
