@@ -96,7 +96,7 @@ async function injectHeader() {
       loadBalance(uid);
     } else {
       const el = document.querySelector("#user-balance");
-      if (el) el.textContent = "0 🪙";
+      if (el) el.textContent = "0 PC";
     }
   } catch (e) {
     console.error("Failed to inject header:", e);

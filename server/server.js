@@ -469,6 +469,56 @@ app.post("/api/packs/open", async (req, res) => {
   }
 });
 
+// GET /api/user/cards/:user_id  -> the user's collection
+app.get("/api/user/cards/:user_id", async (req, res) => {
+  const { user_id } = req.params;
+  try {
+    const { rows } = await pool.query(`
+      SELECT uc.id            AS user_card_id,
+             c.id             AS card_id,
+             c.name,
+             c.team,
+             c.rarity,
+             c.image_url,
+             c.is_rookie,
+             uc.obtained_at
+      FROM user_cards uc
+      JOIN cards c ON c.id = uc.card_id
+      WHERE uc.user_id = $1
+      ORDER BY uc.obtained_at DESC
+    `, [user_id]);
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ error: e.message || "user_cards_failed" });
+  }
+});
+
+// GET /api/user/packs/:user_id -> sealed/opened packs
+app.get("/api/user/packs/:user_id", async (req, res) => {
+  const { user_id } = req.params;
+  try {
+    const { rows } = await pool.query(`
+      SELECT up.id,
+             up.user_id,
+             up.pack_type_id,
+             pt.code,
+             pt.name,
+             pt.size,
+             pt.price_coins,
+             up.status,
+             up.granted_at,
+             up.opened_at
+      FROM user_packs up
+      JOIN pack_types pt ON pt.id = up.pack_type_id
+      WHERE up.user_id = $1
+      ORDER BY up.granted_at DESC
+    `, [user_id]);
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ error: e.message || "user_packs_failed" });
+  }
+});
+
 
 /* ================ GAMES ================== */
 // GET /api/games?date=YYYY-MM-DD
@@ -793,6 +843,76 @@ app.post("/api/login", async (req, res) => {
     res.status(500).json({ error: e.message });
   }
 });
+
+// POST /api/packs/open-sealed { user_id, user_pack_id }
+app.post("/api/packs/open-sealed", async (req, res) => {
+  const { user_id, user_pack_id } = req.body || {};
+  if (!user_id || !user_pack_id) return res.status(400).json({ error: "user_id and user_pack_id are required" });
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // 1) verify ownership & sealed status
+    const { rows: upRows } = await client.query(`
+      SELECT up.id, up.status, up.pack_type_id, pt.size
+      FROM user_packs up
+      JOIN pack_types pt ON pt.id = up.pack_type_id
+      WHERE up.id = $1 AND up.user_id = $2
+      FOR UPDATE
+    `, [user_pack_id, user_id]);
+
+    if (!upRows.length) throw new Error("pack_not_found");
+    const pack = upRows[0];
+    if (pack.status !== 'sealed') throw new Error("already_opened");
+
+    // 2) pull cards allowed for this pack
+    const { rows: pulled } = await client.query(`
+      SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie
+      FROM pack_allowed_cards pac
+      JOIN cards c ON c.id = pac.card_id
+      WHERE pac.pack_type_id = $1
+      ORDER BY random()
+      LIMIT $2
+    `, [pack.pack_type_id, pack.size]);
+
+    if (!pulled.length) throw new Error("no_allowed_cards_for_pack");
+
+    // 3) give cards
+    const vals = [];
+    const params = [];
+    let i = 1;
+    for (const card of pulled) {
+      params.push(user_id, card.id);
+      vals.push(`($${i++}, $${i++}, NOW())`);
+    }
+    await client.query(`
+      INSERT INTO user_cards (user_id, card_id, obtained_at)
+      VALUES ${vals.join(",")}
+    `, params);
+
+    // 4) mark opened
+    await client.query(`
+      UPDATE user_packs
+      SET status='opened', opened_at=NOW()
+      WHERE id = $1
+    `, [user_pack_id]);
+
+    await client.query("COMMIT");
+    res.json({ ok: true, rewards: pulled, user_pack_id });
+  } catch (e) {
+    await client.query("ROLLBACK");
+    const m = String(e.message || e);
+    if (m === "pack_not_found") return res.status(404).json({ error: m });
+    if (m === "already_opened") return res.status(409).json({ error: m });
+    if (m === "no_allowed_cards_for_pack") return res.status(409).json({ error: m });
+    console.error("open-sealed error:", e);
+    res.status(500).json({ error: "open_sealed_failed" });
+  } finally {
+    client.release();
+  }
+});
+
 
 /* ================ START ================== */
 const PORT = process.env.PORT || 5175;
