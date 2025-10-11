@@ -1,19 +1,34 @@
+// global.js — inject shared header + handle nav highlight, dropdown, balance, logout
+
 async function loadBalance(userId) {
   try {
-    const res = await fetch(`https://api.eocyber.net/api/wallet/balance/${userId}`);
+    const res = await fetch(`https://api.eocyber.net/api/wallet/balance/${encodeURIComponent(userId)}`, {
+      cache: "no-store",
+    });
     const data = await res.json();
-    if (data.balance !== undefined) {
-      document.querySelector("#user-balance").textContent = `${data.balance} 🪙`;
+    if (data && typeof data.balance !== "undefined") {
+      const el = document.querySelector("#user-balance");
+      if (el) el.textContent = `${data.balance} 🪙`;
     }
   } catch (err) {
     console.error("Failed to load balance:", err);
   }
 }
 
-// Call it when the user logs in or when the page loads
-const user = JSON.parse(localStorage.getItem("user"));
-if (user?.id) {
-  loadBalance(user.id);
+function getCurrentUserId() {
+  try {
+    // Support both shapes you've used
+    const pm = JSON.parse(localStorage.getItem("pm_user") || "null");
+    if (pm?.id) return pm.id;
+    const legacy = JSON.parse(localStorage.getItem("user") || "null");
+    if (legacy?.id) return legacy.id;
+  } catch {}
+  const direct = localStorage.getItem("user_id");
+  return direct || null;
+}
+
+function safePath(p) {
+  return String(p || "").replace(/\/+$/, "");
 }
 
 async function injectHeader() {
@@ -25,49 +40,64 @@ async function injectHeader() {
     const html = await res.text();
     mount.innerHTML = html;
 
-    // highlight active nav
-    const path = location.pathname.replace(/\/+$/, "");
-    document.querySelectorAll('nav a[data-nav]').forEach(a => {
-      const href = a.getAttribute("href").replace(/\/+$/, "");
+    // Highlight active nav
+    const path = safePath(location.pathname);
+    document.querySelectorAll('nav a[data-nav]').forEach((a) => {
+      const href = safePath(a.getAttribute("href"));
       if (href === path) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
 
-    // wire profile dropdown
+    // Dropdown toggle
     const btn = document.getElementById("profile-btn");
     const dd  = document.getElementById("profile-dropdown");
     if (btn && dd) {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         dd.classList.toggle("hidden");
         btn.setAttribute("aria-expanded", dd.classList.contains("hidden") ? "false" : "true");
       });
+
       document.addEventListener("click", (e) => {
+        // Close when clicking outside
         if (!dd.classList.contains("hidden") && !dd.contains(e.target) && e.target !== btn) {
           dd.classList.add("hidden");
           btn.setAttribute("aria-expanded", "false");
         }
       });
+
+      // Esc to close
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !dd.classList.contains("hidden")) {
+          dd.classList.add("hidden");
+          btn.setAttribute("aria-expanded", "false");
+          btn.focus();
+        }
+      });
     }
 
-    // load balance if logged in (reuse your existing function)
-    try {
-      const u = JSON.parse(localStorage.getItem("pm_user") || "null");
-      const id = u?.id || localStorage.getItem("user_id");
-      if (id) {
-        // assumes you implemented loadBalance(userId) earlier
-        if (typeof loadBalance === "function") {
-          loadBalance(id);
-        } else {
-          // minimal inline fallback
-          const r = await fetch(`https://api.eocyber.net/api/wallet/balance/${id}`);
-          const d = await r.json().catch(() => ({}));
-          if (d && typeof d.balance === "number") {
-            const el = document.querySelector("#user-balance");
-            if (el) el.textContent = `${d.balance} 🪙`;
-          }
-        }
-      }
-    } catch (e) { /* ignore */ }
+    // Logout handler
+    const logout = document.getElementById("logout-btn");
+    if (logout) {
+      logout.addEventListener("click", () => {
+        try {
+          localStorage.removeItem("pm_user");
+          localStorage.removeItem("user");
+          localStorage.removeItem("user_id");
+        } catch {}
+        // Optional: hit an API logout endpoint if you add sessions later
+        location.href = "/login.html";
+      });
+    }
 
+    // Load balance if logged in
+    const uid = getCurrentUserId();
+    if (uid) {
+      loadBalance(uid);
+    } else {
+      const el = document.querySelector("#user-balance");
+      if (el) el.textContent = "0 🪙";
+    }
   } catch (e) {
     console.error("Failed to inject header:", e);
   }
