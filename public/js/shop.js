@@ -1,31 +1,42 @@
-// shop.js
-const user = JSON.parse(localStorage.getItem("user") || "null");
-const uid = user?.id;
+// /js/shop.js
+const API_BASE = (window.API_BASE_DB || "https://api.eocyber.net");
 
-async function loadPacks() {
-  const res = await fetch("https://api.eocyber.net/api/packs/types");
+function getUserId() {
+  try {
+    const u = JSON.parse(localStorage.getItem("pm_user") || "null");
+    if (u && u.id) return u.id;
+  } catch {}
+  return localStorage.getItem("user_id") || null;
+}
+
+export async function loadPacks() {
+  const res = await fetch(`${API_BASE}/api/packs/types`);
   const packs = await res.json();
-  // render cards/buttons...
+  return packs; // render them in your page
 }
 
-async function buyPack(pack_type_id) {
-  const res = await fetch("https://api.eocyber.net/api/shop/purchase", {
+export async function buyPack(pack_type_id) {
+  const user_id = getUserId();
+  if (!user_id) throw new Error("not_logged_in");
+  const res = await fetch(`${API_BASE}/api/shop/purchase`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_id: uid, pack_type_id })
+    body: JSON.stringify({ user_id, pack_type_id })
   });
   const data = await res.json();
-  if (!res.ok) return alert(data.error || "purchase_failed");
-  // data.user_pack.id is your sealed pack – offer "Open"
+  if (!res.ok) throw new Error(data.error || "purchase_failed");
+  return data; // { ok, user_pack { id }, purchase { new_balance, ... } }
 }
 
-async function openSealed(user_pack_id) {
-  const res = await fetch("https://api.eocyber.net/api/packs/open-sealed", {
+export async function openSealed(user_pack_id) {
+  const user_id = getUserId();
+  if (!user_id) throw new Error("not_logged_in");
+  const res = await fetch(`${API_BASE}/api/packs/open-sealed`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_id: uid, user_pack_id })
+    body: JSON.stringify({ user_id, user_pack_id })
   });
   const data = await res.json();
-  if (!res.ok) return alert(data.error || "open_failed");
-  // data.rewards is array of cards — render a reveal UI
+  if (!res.ok) throw new Error(data.error || "open_failed");
+  return data; // { ok, rewards: [...] }
 }
