@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-page="shop">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="PlayMaker - Pack Shop"/>
+  <meta name="author" content="Elmer Castellanos"/>
+  <title>PlayMaker | Shop</title>
+  <link rel="stylesheet" href="styles.css"/>
+
+  <!-- Small page-local tweaks (uses same card style as index.html) -->
+  <style>
+    /* Reuse the #games grid rules by using the same id (#packs uses the same layout) */
+    #packs {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap:24px;
+      margin-top:24px;
+    }
+    .pack-meta { color: var(--muted); font-size: .95rem; margin-top: 6px; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.18); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px;
+      background: rgba(20,24,28,.95);
+      border:1px solid rgba(255,255,255,.15);
+      color: var(--ink);
+      padding:10px 12px; border-radius:10px;
+      box-shadow: var(--shadow-2);
+      z-index: 9999;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+
+  <!-- Config + Global/header + your main helpers -->
+  <script src="/js/config.js"></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/global.js" defer></script>
+</head>
+<body>
+  <!-- Header gets injected here by /js/global.js → injectHeader() -->
+  <div id="header-mount"></div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <main id="main" class="container">
+    <div class="toolbar" style="display:flex; align-items:center; gap:12px; margin: 12px 0;">
+      <h2 style="margin:0">Shop</h2>
+      <span class="muted">Buy packs with PlayCoins</span>
+      <span style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+        <small class="muted">Balance:</small>
+        <strong id="shop-balance" class="pill">—</strong>
+      </span>
+    </div>
+
+    <section aria-label="Available Packs">
+      <div id="packs" aria-busy="true">
+        <div class="skeleton" style="height:140px"></div>
+        <div class="skeleton" style="height:140px"></div>
+        <div class="skeleton" style="height:140px"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>This project is for educational purposes only. All names, logos, and images belong to their respective owners.</p>
+    <p>&copy; 2025 PlayMaker</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const API_BASE = (window.API_BASE_DB || "https://api.eocyber.net");
+    const $ = (sel, r=document) => r.querySelector(sel);
+
+    function toast(msg) {
+      const t = $("#toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function getUserId() {
+      try {
+        const u = JSON.parse(localStorage.getItem("pm_user") || "null");
+        if (u && u.id) return u.id;
+      } catch {}
+      const id = localStorage.getItem("user_id");
+      return id || null;
+    }
+
+    async function loadBalanceInto(elId) {
+      const id = getUserId();
+      if (!id) { const el = $("#"+elId); if (el) el.textContent = "—"; return; }
+      try {
+        const r = await fetch(`${API_BASE}/api/wallet/balance/${id}`, { cache: "no-store" });
+        const d = await r.json();
+        const el = $("#"+elId);
+        if (el) el.textContent = (typeof d.balance === "number") ? `${d.balance} 🪙` : "—";
+      } catch {
+        const el = $("#"+elId);
+        if (el) el.textContent = "—";
+      }
+    }
+
+    function packCard(p) {
+      const disabled = p.available === false ? "disabled" : "";
+      const soldOutBadge = p.available === false ? `<span class="pill" style="border-color:rgba(255,60,65,.4); color:#ff9b9b">Sold out</span>` : "";
+      const odds = (p.odds && p.odds.length)
+        ? p.odds.map(o => `<li class="pill">${o.rarity}: ${o.chance}%</li>`).join(" ")
+        : `<li class="pill">Random contents</li>`;
+
+      return `
+      <article class="slate-card" tabindex="0" aria-label="${p.name}">
+        <div class="slate-head">
+          <h3 class="slate-date" style="font-size:1.1rem">${p.name}</h3>
+        </div>
+        <div class="slate-match" style="margin-top:12px">
+          <div class="team">
+            <img src="assets/img/pack_${(p.code||'base').toLowerCase()}.png" alt="" onerror="this.style.visibility='hidden'"/>
+            <div>
+              <div class="abbr">${p.code || "PACK"}</div>
+              <div class="slate-boosts" style="margin-top:6px">
+                ${soldOutBadge || `<span class="pill">Price: ${p.price} 🪙</span>`}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="slate-boosts" aria-label="Pack contents/odds">
+          ${odds}
+        </ul>
+
+        <p class="pack-meta">${p.description || "A curated pack of player cards."}</p>
+
+        <div class="slate-actions" style="margin-top:12px">
+          <button class="slate-primary" ${disabled} data-pack="${p.code}">Buy</button>
+        </div>
+      </article>`;
+    }
+
+    function renderPacks(list) {
+      const wrap = $("#packs");
+      if (!wrap) return;
+      if (!Array.isArray(list) || !list.length) {
+        wrap.innerHTML = `<div class="empty-state">No packs available right now.</div>`;
+        wrap.removeAttribute("aria-busy");
+        return;
+      }
+      wrap.innerHTML = list.map(packCard).join("");
+      wrap.removeAttribute("aria-busy");
+
+      // wire buy buttons
+      wrap.querySelectorAll("button[data-pack]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const code = btn.getAttribute("data-pack");
+          const userId = getUserId();
+          if (!userId) {
+            toast("Please log in first.");
+            return;
+          }
+          btn.disabled = true;
+          try {
+            const r = await fetch(`${API_BASE}/api/packs/purchase`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ user_id: userId, pack_type_code: code })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok && d.ok) {
+              toast("✅ Pack purchased!");
+              await loadBalanceInto("shop-balance");
+              // Optionally redirect to “My Packs” page later
+              // location.href = "packs.html";
+            } else {
+              toast(d.error || "Purchase failed");
+            }
+          } catch (e) {
+            toast("Network error purchasing pack");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadPacks() {
+      await loadBalanceInto("shop-balance");
+
+      try {
+        const r = await fetch(`${API_BASE}/api/pack-types`, { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json();
+        // Expecting something like: [{code,name,price,limit_per_day,available,odds:[{rarity,chance}]}]
+        renderPacks(data);
+      } catch (e) {
+        console.warn("Pack types API not ready; rendering fallback", e);
+        renderPacks([
+          {
+            code: "BASE",
+            name: "Base Pack",
+            price: 100,
+            available: true,
+            description: "Starter pack with a chance at all rarities.",
+            odds: [
+              { rarity: "Common", chance: 75 },
+              { rarity: "Rare", chance: 18 },
+              { rarity: "Epic", chance: 6 },
+              { rarity: "Legendary", chance: 1 },
+            ],
+          },
+          {
+            code: "ROOKIE",
+            name: "Rookie Pack",
+            price: 150,
+            available: true,
+            description: "Higher rookie odds. Great for prospect hunters.",
+            odds: [
+              { rarity: "Common", chance: 70 },
+              { rarity: "Rare", chance: 20 },
+              { rarity: "Epic", chance: 8 },
+              { rarity: "Legendary", chance: 2 },
+            ],
+          }
+        ]);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadPacks);
+  </script>
+</body>
+</html>
