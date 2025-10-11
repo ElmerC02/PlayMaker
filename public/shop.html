@@ -97,7 +97,7 @@
         const r = await fetch(`${API_BASE}/api/wallet/balance/${id}`, { cache: "no-store" });
         const d = await r.json();
         const el = $("#"+elId);
-        if (el) el.textContent = (typeof d.balance === "number") ? `${d.balance} 🪙` : "—";
+        if (el) el.textContent = (typeof d.balance === "number") ? `${d.balance} PC` : "—";
       } catch {
         const el = $("#"+elId);
         if (el) el.textContent = "—";
@@ -122,7 +122,7 @@
             <div>
               <div class="abbr">${p.code || "PACK"}</div>
               <div class="slate-boosts" style="margin-top:6px">
-                ${soldOutBadge || `<span class="pill">Price: ${p.price} 🪙</span>`}
+                ${soldOutBadge || `<span class="pill">Price: ${p.price} PC</span>`}
               </div>
             </div>
           </div>
