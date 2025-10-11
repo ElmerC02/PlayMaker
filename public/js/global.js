@@ -8,7 +8,7 @@ async function loadBalance(userId) {
     const data = await res.json();
     if (data && typeof data.balance !== "undefined") {
       const el = document.querySelector("#user-balance");
-      if (el) el.textContent = `${data.balance} 🪙`;
+      if (el) el.textContent = `${data.balance} PC`;
     }
   } catch (err) {
     console.error("Failed to load balance:", err);
