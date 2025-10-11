@@ -1,26 +1,27 @@
 <header>
   <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-    <a href="/index.html" class="brand" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;">
-      <img src="/assets/img/profile-default.svg" alt="" style="width:28px;height:28px;border-radius:50%;" />
-      <strong>PlayMaker</strong>
+    <!-- Left: brand text only -->
+    <a href="/index.html" class="brand" style="text-decoration:none;color:inherit;font-weight:800;font-size:20px;">
+      PlayMaker
     </a>
 
-    <nav aria-label="Primary">
-      <ul>
-        <li><a href="/index.html" data-nav="/">Home</a></li>
-        <li><a href="/picks.html" data-nav="/picks.html">Picks</a></li>
-        <li><a href="/locker.html" data-nav="/locker.html">Locker</a></li>
-        <li><a href="/shop.html" data-nav="/shop.html">Shop</a></li>
-      </ul>
-    </nav>
+    <!-- Right: nav + balance + profile -->
+    <div style="display:flex;align-items:center;gap:18px;">
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="/index.html" data-nav="/">Home</a></li>
+          <li><a href="/picks.html" data-nav="/picks.html">Picks</a></li>
+          <li><a href="/locker.html" data-nav="/locker.html">Locker</a></li>
+          <li><a href="/shop.html" data-nav="/shop.html">Shop</a></li>
+        </ul>
+      </nav>
 
-    <div class="cluster" style="display:flex;align-items:center;gap:12px;">
       <div class="balance" style="font-weight:700;">
         <span id="user-balance">—</span>
       </div>
 
       <div class="profile-menu">
-        <button id="profile-btn" class="profile-btn" aria-haspopup="true" aria-expanded="false">
+        <button id="profile-btn" class="profile-btn" aria-haspopup="true" aria-expanded="false" title="Profile">
           <img src="/assets/img/profile-default.svg" alt="Profile" />
         </button>
         <ul id="profile-dropdown" class="dropdown hidden" role="menu" aria-label="Profile menu">
