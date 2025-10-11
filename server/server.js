@@ -45,6 +45,10 @@ pool
   .then(() => console.log("✅ Connected to Postgres"))
   .catch((e) => console.error("❌ Postgres connection failed:", e.message));
 
+/* ============== ADMIN (1A) ============== */
+// Set this in Azure App Service > Configuration > Application settings
+const ADMIN_KEY = process.env.ADMIN_KEY || "";
+
 /* ================ HEALTH ================= */
 app.get("/api/health", async (_req, res) => {
   try {
@@ -208,44 +212,41 @@ app.post("/api/shop/purchase", async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // 1) find pack + cost
-    const p = await client.query(
-      "SELECT id, name, cost FROM pack_types WHERE id = $1",
+    // 1) pack info (use price_coins for coins-based shop)
+    const { rows: pt } = await client.query(
+      `SELECT id, code, name, COALESCE(price_coins,0) AS price_coins
+       FROM pack_types WHERE id = $1`,
       [pack_type_id]
     );
-    if (!p.rows.length) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ error: "pack_type_not_found" });
-    }
-    const pack = p.rows[0];
+    if (!pt.length) throw new Error("pack_type_not_found");
+    const pack = pt[0];
 
-    // 2) current balance
-    const balQ = await client.query(
-      "SELECT COALESCE(SUM(amount),0)::int AS balance FROM wallet_transactions WHERE user_id = $1",
+    // 2) ensure wallet exists
+    await client.query(
+      `INSERT INTO user_wallets (user_id, balance, updated_at)
+       VALUES ($1, 0, NOW())
+       ON CONFLICT (user_id) DO NOTHING`,
       [user_id]
     );
-    const balance = balQ.rows[0].balance || 0;
-    if (balance < pack.cost) {
-      await client.query("ROLLBACK");
-      return res.status(402).json({ error: "insufficient_funds", balance, cost: pack.cost });
-    }
 
-    // 3) debit wallet
-    await client.query(
-      `
-      INSERT INTO wallet_transactions (user_id, amount, reason, meta_json)
-      VALUES ($1, $2, $3, $4)
-      `,
-      [user_id, -pack.cost, "pack_purchase", JSON.stringify({ pack_type_id: pack.id, pack_name: pack.name })]
+        // Deduct coins using the same DB function
+        // Deduct coins using the same DB function
+    const debit = await client.query(
+      `SELECT new_balance FROM credit_debit_wallet($1::uuid, $2::int, $3::text, $4::jsonb)`,
+      [user_id, -pack.price_coins, 'pack_purchase_open', { pack_type: pack.code, pack_type_id: pack.id }]
     );
+    const newBalance = Number(debit.rows[0].new_balance);
 
-    // 4) create sealed pack
-    const up = await client.query(
-      `
-      INSERT INTO user_packs (user_id, pack_type_id, status)
-      VALUES ($1, $2, 'sealed')
-      RETURNING id, status, created_at
-      `,
+
+// (No manual UPDATE to user_wallets and no extra insert into wallet_transactions needed;
+ // the DB function already updates user_wallets and logs wallet_transactions with meta.)
+
+
+    // 4) create a SEALED pack record (you can open later via /api/packs/open-sealed if you add it)
+    const { rows: up } = await client.query(
+      `INSERT INTO user_packs (user_id, pack_type_id, granted_at, status, created_at)
+       VALUES ($1, $2, NOW(), 'sealed', NOW())
+       RETURNING id, status, granted_at, created_at`,
       [user_id, pack.id]
     );
 
@@ -255,23 +256,22 @@ app.post("/api/shop/purchase", async (req, res) => {
       purchase: {
         pack_type_id: pack.id,
         pack_name: pack.name,
-        cost: pack.cost,
-        new_balance: balance - pack.cost,
+        price_coins: pack.price_coins,
+        new_balance: newBalance,
       },
-      user_pack: up.rows[0],
+      user_pack: up[0],
     });
   } catch (e) {
     await client.query("ROLLBACK");
+    const msg = String(e.message || e);
+    if (msg === "pack_type_not_found") return res.status(404).json({ error: msg });
+    if (msg.includes("insufficient")) return res.status(402).json({ error: "insufficient_funds" });
     console.error("purchase error:", e);
-    res.status(500).json({ error: e.message || "purchase_failed" });
+    res.status(500).json({ error: "purchase_failed" });
   } finally {
     client.release();
   }
 });
-
-/* ============== ADMIN (1A) ============== */
-// Set this in Azure App Service > Configuration > Application settings
-const ADMIN_KEY = process.env.ADMIN_KEY || "";
 
 // POST /api/admin/backfill-pick-ids
 // Fills picks.game_id and picks.player_id (UUIDs) where NULL by matching external_id
@@ -322,6 +322,153 @@ app.post("/api/admin/backfill-pick-ids", async (req, res) => {
     res.status(500).json({ error: e.message || "backfill_failed" });
   }
 });
+
+// GET /api/wallet/balance/:user_id  (compat)
+app.get("/api/wallet/balance/:user_id", async (req, res) => {
+  const userId = req.params.user_id;
+  try {
+    await pool.query(
+      `INSERT INTO user_wallets (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`,
+      [userId]
+    );
+    const { rows } = await pool.query(
+      `SELECT balance FROM user_wallets WHERE user_id = $1`,
+      [userId]
+    );
+    const bal = rows.length ? Number(rows[0].balance) : 0;
+    res.json({ balance: bal });
+  } catch (e) {
+    res.status(500).json({ error: e.message || "wallet_balance_failed" });
+  }
+});
+
+
+// GET /api/packs/types
+app.get("/api/packs/types", async (_req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, code, name, price_coins, size, cost, created_at
+       FROM pack_types
+       ORDER BY id ASC`
+    );
+    res.json(rows);
+  } catch (e) {
+    console.error("packs/types error:", e);
+    res.status(500).json({ error: e.message || "packs_types_failed" });
+  }
+});
+
+// POST /api/packs/open  { user_id, pack_type_code: "BASE" }
+app.post("/api/packs/open", async (req, res) => {
+  const { user_id, pack_type_code } = req.body || {};
+  if (!user_id || !pack_type_code) {
+    return res.status(400).json({ error: "user_id and pack_type_code are required" });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // 0) Upsert a wallet row so users always have one
+    await client.query(
+      `INSERT INTO user_wallets (user_id, balance, updated_at)
+       VALUES ($1, 0, NOW())
+       ON CONFLICT (user_id) DO NOTHING`,
+      [user_id]
+    );
+
+    // 1) Load pack type
+    const { rows: ptRows } = await client.query(
+      `SELECT id, code, name, COALESCE(price_coins, 0) AS price_coins, COALESCE(size, 3) AS size
+       FROM pack_types
+       WHERE code = $1`,
+      [pack_type_code]
+    );
+    if (!ptRows.length) throw new Error("pack_type_not_found");
+    const packType = ptRows[0];
+
+    // 2) Deduct coins atomically
+    const { rows: wRows } = await client.query(
+      `UPDATE user_wallets
+         SET balance = balance - $2,
+             updated_at = NOW()
+       WHERE user_id = $1
+         AND balance >= $2
+       RETURNING balance`,
+      [user_id, packType.price_coins]
+    );
+    if (!wRows.length) throw new Error("insufficient_funds");
+    const newBalance = Number(wRows[0].balance);
+
+    // 3) Record wallet transaction (negative amount)
+    await client.query(
+      `INSERT INTO wallet_transactions (user_id, amount, reason, meta, created_at)
+       VALUES ($1, $2, $3, $4, NOW())`,
+      [user_id, -packType.price_coins, 'pack_purchase', JSON.stringify({ pack_type: packType.code })]
+    );
+
+    // 4) Create the user_packs row (opened immediately)
+    const { rows: upRows } = await client.query(
+      `INSERT INTO user_packs (user_id, pack_type_id, granted_at, opened_at, status, created_at)
+       VALUES ($1, $2, NOW(), NOW(), 'opened', NOW())
+       RETURNING id, granted_at, opened_at, status`,
+      [user_id, packType.id]
+    );
+    const userPackId = upRows[0].id;
+
+    // 5) Sample N random cards that are allowed for this pack
+    const { rows: pulled } = await client.query(
+      `SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie
+         FROM pack_allowed_cards pac
+         JOIN cards c ON c.id = pac.card_id
+        WHERE pac.pack_type_id = $1
+        ORDER BY random()
+        LIMIT $2`,
+      [packType.id, packType.size]
+    );
+    if (!pulled.length) throw new Error("no_allowed_cards_for_pack");
+
+    // 6) Insert into user_cards
+    const values = [];
+    const params = [];
+    let i = 1;
+    for (const card of pulled) {
+      params.push(user_id, card.id);
+      values.push(`($${i++}, $${i++}, NOW())`);
+    }
+    await client.query(
+      `INSERT INTO user_cards (user_id, card_id, obtained_at)
+       VALUES ${values.join(", ")}`,
+      params
+    );
+
+    await client.query("COMMIT");
+
+    res.json({
+      ok: true,
+      pack: {
+        user_pack_id: userPackId,
+        type: packType.code,
+        size: packType.size,
+        opened_at: upRows[0].opened_at,
+        status: upRows[0].status
+      },
+      rewards: pulled,
+      balance: newBalance
+    });
+  } catch (e) {
+    await client.query("ROLLBACK");
+    const msg = String(e.message || e);
+    if (msg === "insufficient_funds")   return res.status(402).json({ error: "insufficient_funds" });
+    if (msg === "pack_type_not_found")  return res.status(404).json({ error: "pack_type_not_found" });
+    if (msg === "no_allowed_cards_for_pack") return res.status(409).json({ error: "no_allowed_cards_for_pack" });
+    console.error("open pack failed:", e);
+    res.status(500).json({ error: "open_pack_failed" });
+  } finally {
+    client.release();
+  }
+});
+
 
 /* ================ GAMES ================== */
 // GET /api/games?date=YYYY-MM-DD
