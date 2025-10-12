@@ -34,6 +34,8 @@
   <script src="/js/config.js"></script>
   <script src="/js/main.js" defer></script>
   <script src="/js/global.js" defer></script>
+  <!-- Load the Shop helpers as a regular script (adds window.Shop) -->
+  <script src="/js/shop.js" defer></script>
 </head>
 <body>
   <div id="header-mount"></div>
@@ -65,11 +67,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Page logic -->
-  <script type="module">
-    import { loadPacks, buyPack, getUserId } from "/js/shop.js";
-
-    const API_BASE = (window.API_BASE_DB || "https://api.eocyber.net");
+  <script>
     const $ = (sel, r=document) => r.querySelector(sel);
 
     function toast(msg) {
@@ -81,11 +79,11 @@
     }
 
     async function loadBalanceInto(elId) {
-      const id = getUserId();
+      const id = window.Shop.getUserId();
       const el = $("#"+elId);
       if (!id || !el) { if (el) el.textContent = "—"; return; }
       try {
-        const r = await fetch(`${API_BASE}/api/wallet/balance/${id}`, { cache: "no-store" });
+        const r = await fetch(`${window.Shop.API_BASE}/api/wallet/balance/${id}`, { cache: "no-store" });
         const d = await r.json();
         el.textContent = (typeof d.balance === "number") ? `${d.balance} PC` : "—";
       } catch {
@@ -110,10 +108,8 @@
         <div class="slate-head">
           <h3 class="slate-date" style="font-size:1.1rem">${p.name}</h3>
         </div>
-
         <div class="slate-match" style="margin-top:12px">
           <div class="team">
-            <!-- Try image by code; hide if missing -->
             <img src="/assets/img/pack_${code.toLowerCase()}.png" alt="" onerror="this.style.visibility='hidden'"/>
             <div>
               <div class="abbr">${code}</div>
@@ -123,13 +119,10 @@
             </div>
           </div>
         </div>
-
         <ul class="slate-boosts" aria-label="Pack contents/odds">
           ${odds}
         </ul>
-
         <p class="pack-meta">${p.description || "A curated pack of player cards."}</p>
-
         <div class="slate-actions" style="margin-top:12px">
           <button class="slate-primary"
                   ${disabled}
@@ -152,10 +145,9 @@
       wrap.innerHTML = list.map(packCard).join("");
       wrap.removeAttribute("aria-busy");
 
-      // Buy buttons -> use numeric id (server expects pack_type_id)
       wrap.querySelectorAll("button[data-pack-id]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const userId = getUserId();
+          const userId = window.Shop.getUserId();
           if (!userId) { toast("Please log in first."); return; }
 
           const packTypeId = Number(btn.getAttribute("data-pack-id"));
@@ -163,12 +155,11 @@
 
           btn.disabled = true;
           try {
-            const result = await buyPack(packTypeId);
+            const result = await window.Shop.buyPack(packTypeId);
             if (result?.ok) {
               toast("✅ Pack purchased!");
               await loadBalanceInto("shop-balance");
-              // Optionally: redirect to "My Packs"
-              // location.href = "/packs.html";
+              // Optionally: location.href = "/packs.html";
             } else {
               toast(result?.error || "Purchase failed");
             }
@@ -184,7 +175,7 @@
     async function boot() {
       await loadBalanceInto("shop-balance");
       try {
-        const packs = await loadPacks(); // GET /api/packs/types
+        const packs = await window.Shop.loadPacks(); // GET /api/packs/types
         renderPacks(packs);
       } catch (e) {
         console.warn("Pack types API not ready; rendering fallback", e);
