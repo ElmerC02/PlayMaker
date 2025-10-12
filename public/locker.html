@@ -1,94 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="locker">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="PlayMaker - View your unopened packs and collected cards." />
-  <meta name="author" content="Elmer Castellanos" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="PlayMaker - Your unopened packs and collected cards"/>
+  <meta name="author" content="Elmer Castellanos"/>
   <title>PlayMaker | Locker</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css"/>
+
+  <style>
+    /* Layouts */
+    .toolbar { display:flex; gap:12px; align-items:center; margin: 12px 0; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.18); }
+    .muted { color: var(--muted); }
+
+    .packs-grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .pack-tile {
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow-1);
+      display:flex; gap:12px; align-items:center;
+    }
+    .pack-tile img { width:64px; height:64px; object-fit:contain; background:rgba(255,255,255,.04); border-radius:10px; }
+    .pack-tile .grow { flex:1 1 auto; }
+    .pack-tile .name { font-weight:600; }
+    .pack-tile .meta { font-size:.9rem; color:var(--muted); }
+
+    .cards-grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .card-tile {
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;
+      overflow:hidden;
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow-1);
+    }
+    .card-tile img { width:100%; height:auto; display:block; }
+    .card-tile .meta { padding:8px 10px; }
+    .card-tile .meta h4 { margin:0 0 4px 0; font-size:1rem; }
+    .card-tile .meta .sub { font-size:.9rem; color:var(--muted); }
+
+    .empty-state { color: var(--muted); margin-top: 12px; }
+    .skeleton { border-radius:12px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.09), rgba(255,255,255,.06)); background-size: 200% 100%; animation: sh 1.1s infinite linear; }
+    @keyframes sh { 0% { background-position: 200% 0 } 100% { background-position: 0 0 } }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px;
+      background: rgba(20,24,28,.95);
+      border:1px solid rgba(255,255,255,.15);
+      color: var(--ink);
+      padding:10px 12px; border-radius:10px;
+      box-shadow: var(--shadow-2);
+      z-index: 9999;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+
+  <!-- Config then global header then main helpers -->
+  <script src="/js/config.js"></script>
+  <script src="/js/global.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/locker.js" defer></script>
 </head>
 <body>
+  <!-- Header injected here -->
   <div id="header-mount"></div>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <main id="main" class="container">
-    <h2>My Locker</h2>
+    <div class="toolbar">
+      <h2 style="margin:0">My Locker</h2>
+      <span style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+        <small class="muted">Balance:</small>
+        <strong id="locker-balance" class="pill">—</strong>
+      </span>
+    </div>
 
     <!-- Unopened Packs -->
     <section aria-labelledby="packs-title">
-      <h3 id="packs-title">Unopened Packs</h3>
-      <p>You have <strong>0</strong> unopened packs.</p>
-      <div class="packs-row">
-        <!-- Placeholder tiles -->
-        <div class="pack-tile" aria-label="Pack placeholder" role="img"></div>
-        <div class="pack-tile" aria-label="Pack placeholder" role="img"></div>
-        <div class="pack-tile" aria-label="Pack placeholder" role="img"></div>
-      </div>
-      <div class="actions">
-        <button type="button" disabled>Open Pack</button>
+      <h3 id="packs-title" style="margin-bottom:6px;">Unopened Packs</h3>
+      <p class="muted" id="packs-count">Loading…</p>
+      <div id="packs" class="packs-grid" aria-busy="true">
+        <div class="skeleton" style="height:92px"></div>
+        <div class="skeleton" style="height:92px"></div>
+        <div class="skeleton" style="height:92px"></div>
       </div>
     </section>
 
-    <!-- Filters -->
-    <section aria-labelledby="filters-title">
-      <h3 id="filters-title" class="visually-hidden">Filters</h3>
-
-      <form id="filters" class="filters-toolbar" action="#" method="get">
-        <label for="rarity" class="filter-label">Rarity</label>
-        <select id="rarity" name="rarity">
-          <option value="all" selected>All</option>
-          <option value="common">Common</option>
-          <option value="rare">Rare</option>
-          <option value="epic">Epic</option>
-          <option value="legendary">Legendary</option>
-        </select>
-
-        <label for="sort" class="filter-label">Sort</label>
-        <select id="sort" name="sort">
-          <option value="recent" selected>Most recent</option>
-          <option value="rarity">Rarity (high → low)</option>
-          <option value="alpha">A → Z</option>
-        </select>
-
-        <!-- Future JSS -->
-        <button type="submit" class="btn" disabled>Apply</button>
-      </form>
-    </section>
-
-
-    <!-- Card Grid -->
-    <section aria-labelledby="cards-title">
-      <h3 id="cards-title">Collected Cards</h3>
-      <div class="cards-grid" role="list">
-        <article class="card card-legendary" role="listitem">
-          <div class="card-art" role="img" aria-label="LeBron James card art placeholder"></div>
-          <h4>LeBron James</h4>
-          <p class="rarity">Legendary • Los Angeles Lakers</p>
-        </article>
-
-        <article class="card card-epic" role="listitem">
-          <div class="card-art" role="img" aria-label="Stephen Curry card art placeholder"></div>
-          <h4>Stephen Curry</h4>
-          <p class="rarity">Epic • Golden State Warriors</p>
-        </article>
-
-        <article class="card card-rare" role="listitem">
-          <div class="card-art" role="img" aria-label="Jayson Tatum card art placeholder"></div>
-          <h4>Jayson Tatum</h4>
-          <p class="rarity">Rare • Boston Celtics</p>
-        </article>
-
-        <article class="card card-common" role="listitem">
-          <div class="card-art" role="img" aria-label="Nikola Jokić card art placeholder"></div>
-          <h4>Nikola Jokić</h4>
-          <p class="rarity">Common • Denver Nuggets</p>
-        </article>
+    <!-- Collected Cards -->
+    <section aria-labelledby="cards-title" style="margin-top:24px;">
+      <h3 id="cards-title" style="margin-bottom:6px;">Collected Cards</h3>
+      <div id="cards" class="cards-grid" aria-busy="true">
+        <div class="skeleton" style="height:260px"></div>
+        <div class="skeleton" style="height:260px"></div>
+        <div class="skeleton" style="height:260px"></div>
       </div>
-
-
-      <!-- Empty state (hide when user have cards) -->
-      <p class="empty-state" hidden>You haven’t collected any cards yet. Make a pick to earn your first pack!</p>
+      <p id="cards-empty" class="empty-state" hidden>
+        You haven’t collected any cards yet. Open a pack to get started!
+      </p>
     </section>
   </main>
 
@@ -96,9 +118,7 @@
     <p>This project is for educational purposes only. All names, logos, and images belong to their respective owners.</p>
     <p>&copy; 2025 PlayMaker</p>
   </footer>
-  <script src="/js/global.js" defer></script>
-  <script src="/js/config.js"></script>
-  <script src="js/main.js" defer></script>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
