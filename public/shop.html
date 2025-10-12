@@ -162,7 +162,7 @@
           }
           btn.disabled = true;
           try {
-            const r = await fetch(`${API_BASE}/api/packs/purchase`, {
+            const r = await fetch(`${API_BASE}/api/shop/purchase`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ user_id: userId, pack_type_code: code })
@@ -189,7 +189,7 @@
       await loadBalanceInto("shop-balance");
 
       try {
-        const r = await fetch(`${API_BASE}/api/pack-types`, { cache: "no-store" });
+        const r = await fetch(`${API_BASE}/api/packs/types`, { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const data = await r.json();
         // Expecting something like: [{code,name,price,limit_per_day,available,odds:[{rarity,chance}]}]
