@@ -385,17 +385,25 @@ app.post("/api/packs/open", async (req, res) => {
     );
     const userPackId = upRows[0].id;
 
-    const { rows: pulled } = await client.query(
-      `SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie
-         FROM pack_allowed_cards pac
-         JOIN cards c ON c.id = pac.card_id
+    const { rows: pulled } = await client.query(`
+      WITH odds AS (
+        SELECT rarity, weight
+        FROM pack_odds
+        WHERE pack_type_id = $1
+      ),
+      pool AS (
+        SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie, o.weight
+        FROM pack_allowed_cards pac
+        JOIN cards c ON c.id = pac.card_id
+        JOIN odds o ON o.rarity = c.rarity
         WHERE pac.pack_type_id = $1
-        ORDER BY random()
-        LIMIT $2`,
-      [packType.id, packType.size]
-    );
-    if (!pulled.length) throw new Error("no_allowed_cards_for_pack");
-
+      )
+      SELECT id, name, team, rarity, image_url, is_rookie
+      FROM pool
+      ORDER BY random() * (100.0 / weight)
+      LIMIT $2
+    `, [pack.pack_type_id, pack.size]);
+    
     const values = [];
     const params = [];
     let i = 1;
