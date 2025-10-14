@@ -495,25 +495,29 @@ app.get("/api/user/packs/:user_id", async (req, res) => {
 });
 
 /* ================ GAMES ================== */
+// GET /api/games?date=YYYY-MM-DD&tz=America/Los_Angeles
 app.get("/api/games", async (req, res) => {
-  const date = req.query.date || new Date().toISOString().slice(0, 10);
+  // default date = server *local* date (safer than UTC), but client should pass both date & tz
+  const dateParam = (req.query.date || new Date().toLocaleDateString('en-CA')).trim();
+  const tz = (req.query.tz || 'UTC').trim(); // fallback to UTC if not provided
+
   try {
     const { rows } = await pool.query(
       `
       SELECT
         g.id AS game_id,
-        to_char(g.game_time, 'YYYY-MM-DD') AS game_date,
-        g.game_time AS start_time,
+        to_char(g.game_time AT TIME ZONE $2, 'YYYY-MM-DD') AS game_date_local,
+        g.game_time AS start_time_utc,
         ht.abbreviation AS home,
         at.abbreviation AS away,
         g.status
       FROM games g
       JOIN teams ht ON ht.id = g.home_team_id
       JOIN teams at ON at.id = g.away_team_id
-      WHERE g.game_time::date = $1::date
+      WHERE (g.game_time AT TIME ZONE $2)::date = $1::date
       ORDER BY g.game_time
       `,
-      [date]
+      [dateParam, tz]
     );
     res.json(rows);
   } catch (e) {
