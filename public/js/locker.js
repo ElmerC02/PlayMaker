@@ -3,6 +3,7 @@
   const API = window.Shop;
   const $ = (sel, r = document) => r.querySelector(sel);
 
+  /* ---------------- Utils ---------------- */
   function toast(msg) {
     const t = $("#toast");
     if (!t) return;
@@ -10,7 +11,6 @@
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 2200);
   }
-
   function rarityClass(r) {
     const v = String(r || "common").toLowerCase();
     if (v === "legendary") return "legendary";
@@ -18,21 +18,46 @@
     if (v === "rare") return "rare";
     return "common";
   }
+  const getInt = (v, d = 1) => {
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) && n > 0 ? n : d;
+  };
 
+  /* ---------------- Pagination state ---------------- */
+  const PAGE_SIZE = 50;
+  let ALL_CARDS = [];
+  let CURRENT_PAGE = 1;
+
+  function readPageFromURL() {
+    const url = new URL(location.href);
+    return getInt(url.searchParams.get("page"), 1);
+  }
+  function writePageToURL(page) {
+    const url = new URL(location.href);
+    if (page <= 1) url.searchParams.delete("page");
+    else url.searchParams.set("page", String(page));
+    history.replaceState(null, "", url.toString());
+  }
+  function totalPages() {
+    return Math.max(1, Math.ceil(ALL_CARDS.length / PAGE_SIZE));
+  }
+
+  /* ---------------- UI builders ---------------- */
   function packTile(p) {
     const code = (p.code || "BASE").toUpperCase();
     const img = `/assets/img/pack_${code.toLowerCase()}.png`;
     const granted = new Date(p.granted_at);
     const timeStr = isFinite(granted) ? granted.toLocaleString() : "";
+    const disabled = (p.status || "").toLowerCase() !== "sealed";
 
     return `
       <div class="pack-tile" data-pack-id="${p.id}">
         <img src="${img}" alt="${code} pack" onerror="this.style.visibility='hidden'"/>
         <div class="grow">
           <div class="name">${p.name || code}</div>
-          <div class="meta">Granted: ${timeStr}</div>
+          <div class="meta">Granted: ${timeStr || "—"} • Status: ${p.status}</div>
         </div>
-        <button class="slate-primary" data-open="${p.id}">Open</button>
+        <button class="slate-primary" data-open="${p.id}" ${disabled ? "disabled" : ""}>Open</button>
       </div>
     `;
   }
@@ -56,16 +81,7 @@
     `;
   }
 
-  async function loadBalance() {
-    const el = $("#locker-balance");
-    try {
-      const d = await API.walletBalance();
-      if (el) el.textContent = (typeof d.balance === "number") ? `${d.balance} PC` : "—";
-    } catch {
-      if (el) el.textContent = "—";
-    }
-  }
-
+  /* ---------------- Packs ---------------- */
   async function renderPacks() {
     const uid = API.getUserId();
     const wrap = $("#packs");
@@ -75,7 +91,7 @@
     wrap.setAttribute("aria-busy", "true");
     try {
       const all = await API.loadUserPacks(uid);
-      const sealed = (all || []).filter(p => p.status === "sealed");
+      const sealed = (all || []).filter((p) => (p.status || "").toLowerCase() === "sealed");
       counter.textContent = sealed.length
         ? `You have ${sealed.length} unopened pack${sealed.length === 1 ? "" : "s"}.`
         : `No unopened packs.`;
@@ -85,7 +101,7 @@
       } else {
         wrap.innerHTML = sealed.map(packTile).join("");
         // wire open buttons
-        wrap.querySelectorAll("button[data-open]").forEach(btn => {
+        wrap.querySelectorAll("button[data-open]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const packId = Number(btn.getAttribute("data-open"));
             if (!Number.isFinite(packId)) return;
@@ -94,9 +110,8 @@
               const result = await API.openSealed(packId);
               if (result?.ok) {
                 toast("🎉 Pack opened!");
-                // Refresh both lists
                 await renderPacks();
-                await renderCards();
+                await loadCards(); // refresh cards + pagination
               } else {
                 toast(result?.error || "Open failed");
               }
@@ -116,38 +131,121 @@
     }
   }
 
-  async function renderCards() {
-    const uid = API.getUserId();
+  /* ---------------- Cards + Pagination ---------------- */
+  function renderPager(whereId) {
+    const where = document.getElementById(whereId);
+    if (!where) return;
+
+    const total = totalPages();
+    if (ALL_CARDS.length <= PAGE_SIZE) {
+      where.hidden = true;
+      where.innerHTML = "";
+      return;
+    }
+
+    where.hidden = false;
+    where.innerHTML = `
+      <button id="${whereId}-first" ${CURRENT_PAGE <= 1 ? "disabled" : ""} aria-label="First page">« First</button>
+      <button id="${whereId}-prev"  ${CURRENT_PAGE <= 1 ? "disabled" : ""} aria-label="Previous page">‹ Prev</button>
+      <span class="pill">Page ${CURRENT_PAGE} / ${total}</span>
+      <label class="muted" style="display:flex; align-items:center; gap:6px;">
+        Go to:
+        <input type="number" id="${whereId}-goto" min="1" max="${total}" value="${CURRENT_PAGE}" />
+      </label>
+      <button id="${whereId}-next" ${CURRENT_PAGE >= total ? "disabled" : ""} aria-label="Next page">Next ›</button>
+      <button id="${whereId}-last" ${CURRENT_PAGE >= total ? "disabled" : ""} aria-label="Last page">Last »</button>
+    `;
+
+    const bind = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", fn);
+    };
+    bind(`${whereId}-first`, () => setPage(1));
+    bind(`${whereId}-prev`, () => setPage(CURRENT_PAGE - 1));
+    bind(`${whereId}-next`, () => setPage(CURRENT_PAGE + 1));
+    bind(`${whereId}-last`, () => setPage(total));
+
+    const goto = document.getElementById(`${whereId}-goto`);
+    if (goto) {
+      goto.addEventListener("change", () => {
+        const p = getInt(goto.value, CURRENT_PAGE);
+        setPage(Math.min(total, Math.max(1, p)));
+      });
+    }
+  }
+
+  function renderCardsPage() {
     const grid = $("#cards");
     const empty = $("#cards-empty");
+    if (!grid) return;
+
+    if (!ALL_CARDS.length) {
+      grid.innerHTML = "";
+      grid.removeAttribute("aria-busy");
+      if (empty) empty.hidden = false;
+      document.getElementById("cards-pager")?.setAttribute("hidden", "true");
+      document.getElementById("cards-pager-top")?.setAttribute("hidden", "true");
+      writePageToURL(1);
+      return;
+    }
+    if (empty) empty.hidden = true;
+
+    const total = totalPages();
+    CURRENT_PAGE = Math.min(Math.max(1, CURRENT_PAGE), total);
+    const start = (CURRENT_PAGE - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    const slice = ALL_CARDS.slice(start, end);
+
+    grid.innerHTML = slice.map(cardTile).join("");
+    grid.removeAttribute("aria-busy");
+
+    renderPager("cards-pager");
+    renderPager("cards-pager-top");
+    writePageToURL(CURRENT_PAGE);
+  }
+
+  function setPage(p) {
+    CURRENT_PAGE = Math.max(1, Math.min(p, totalPages()));
+    renderCardsPage();
+  }
+
+  async function loadCards() {
+    const uid = API.getUserId();
+    const grid = $("#cards");
     if (!uid || !grid) return;
 
     grid.setAttribute("aria-busy", "true");
     try {
       const cards = await API.loadUserCards(uid);
-      if (!cards.length) {
-        grid.innerHTML = "";
-        empty.hidden = false;
-      } else {
-        empty.hidden = true;
-        grid.innerHTML = cards.map(cardTile).join("");
-      }
-    } catch {
+      ALL_CARDS = Array.isArray(cards) ? cards : [];
+      renderCardsPage();
+    } catch (e) {
       grid.innerHTML = `<div class="empty-state">Couldn't load your cards.</div>`;
     } finally {
       grid.removeAttribute("aria-busy");
     }
   }
 
+  /* ---------------- Wallet ---------------- */
+  async function loadBalance() {
+    const el = $("#locker-balance");
+    try {
+      const d = await API.walletBalance();
+      if (el) el.textContent = typeof d.balance === "number" ? `${d.balance} PC` : "—";
+    } catch {
+      if (el) el.textContent = "—";
+    }
+  }
+
+  /* ---------------- Boot ---------------- */
   async function boot() {
     const uid = API.getUserId();
     if (!uid) {
       toast("Please log in to view your locker.");
       return;
     }
-    await loadBalance();
-    await renderPacks();
-    await renderCards();
+    CURRENT_PAGE = readPageFromURL();
+    await Promise.all([loadBalance(), renderPacks(), loadCards()]);
   }
 
   document.addEventListener("DOMContentLoaded", boot);
