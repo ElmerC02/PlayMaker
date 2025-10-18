@@ -1,5 +1,5 @@
 // /js/shop.js
-(() => {
+(function () {
   const API_BASE = (window.API_BASE_DB || "https://api.eocyber.net");
 
   function getUserId() {
@@ -7,13 +7,20 @@
       const u = JSON.parse(localStorage.getItem("pm_user") || "null");
       if (u && u.id) return u.id;
     } catch {}
-    return localStorage.getItem("user_id") || null;
+    const legacy = localStorage.getItem("user_id");
+    if (legacy) return legacy;
+    // Also support your old "user" key
+    try {
+      const u2 = JSON.parse(localStorage.getItem("user") || "null");
+      if (u2 && u2.id) return u2.id;
+    } catch {}
+    return null;
   }
 
   async function loadPacks() {
     const res = await fetch(`${API_BASE}/api/packs/types`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json(); // [{ id, code, name, price_coins, size, ... }]
+    if (!res.ok) throw new Error("packs_types_failed");
+    return res.json();
   }
 
   async function buyPack(pack_type_id) {
@@ -26,7 +33,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "purchase_failed");
-    return data; // { ok, user_pack, purchase:{ new_balance, ... } }
+    return data; // { ok, purchase, user_pack }
   }
 
   async function openSealed(user_pack_id) {
@@ -39,9 +46,41 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "open_failed");
-    return data; // { ok, rewards:[...] }
+    return data; // { ok, rewards, user_pack_id }
   }
 
-  // Expose to the page without ES modules
-  window.Shop = { API_BASE, getUserId, loadPacks, buyPack, openSealed };
+  async function loadUserPacks(user_id) {
+    const uid = user_id || getUserId();
+    if (!uid) throw new Error("not_logged_in");
+    const res = await fetch(`${API_BASE}/api/user/packs/${uid}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("user_packs_failed");
+    return res.json();
+  }
+
+  async function loadUserCards(user_id) {
+    const uid = user_id || getUserId();
+    if (!uid) throw new Error("not_logged_in");
+    const res = await fetch(`${API_BASE}/api/user/cards/${uid}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("user_cards_failed");
+    return res.json();
+  }
+
+  async function walletBalance(user_id) {
+    const uid = user_id || getUserId();
+    if (!uid) throw new Error("not_logged_in");
+    const res = await fetch(`${API_BASE}/api/wallet/balance/${uid}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("wallet_balance_failed");
+    return res.json();
+  }
+
+  window.Shop = {
+    API_BASE,
+    getUserId,
+    loadPacks,
+    buyPack,
+    openSealed,
+    loadUserPacks,
+    loadUserCards,
+    walletBalance,
+  };
 })();

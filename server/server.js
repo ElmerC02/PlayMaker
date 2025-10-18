@@ -22,11 +22,11 @@ app.use(
     },
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: false, // set true only if you use cookies/HTTP auth
+    credentials: false,
   })
 );
 
-// Preflight (let cors handle headers)
+// Preflight
 app.options("*", cors());
 
 // Parse JSON + forms
@@ -35,7 +35,7 @@ app.use(express.urlencoded({ extended: true }));
 
 /* ================ POSTGRES ================ */
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL, // e.g. postgres://user:pass@host:5432/playmaker?sslmode=require
+  connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }, // Azure PG
 });
 
@@ -46,7 +46,6 @@ pool
   .catch((e) => console.error("❌ Postgres connection failed:", e.message));
 
 /* ============== ADMIN (1A) ============== */
-// Set this in Azure App Service > Configuration > Application settings
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
 
 /* ================ HEALTH ================= */
@@ -60,18 +59,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 /* =============== WALLET (PlayCoins) =============== */
-/**
- * Endpoints:
- *  - GET  /api/wallet?user_id=...                  -> { balance }
- *  - GET  /api/wallet/transactions?user_id=...     -> [{...}]
- *  - POST /api/wallet/earn                         -> credit (+)
- *  - POST /api/wallet/spend                        -> debit  (-) with insufficient-funds protection
- *  - POST /api/wallet/grant (admin)                -> credit (+) with x-admin-key
- *
- * All amounts are integers (coins). Use positive numbers on earn/grant/spend (spend will be negated on server).
- */
 
-// Normalize/validate an integer > 0
 const asPositiveInt = (v) => {
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : null;
@@ -79,7 +67,6 @@ const asPositiveInt = (v) => {
 
 // Call the SQL function credit_debit_wallet once
 async function applyWalletDelta({ user_id, amount, reason, meta = {} }) {
-  // amount can be positive (credit) or negative (debit)
   const sql = `SELECT new_balance FROM credit_debit_wallet($1::uuid, $2::int, $3::text, $4::jsonb)`;
   const { rows } = await pool.query(sql, [user_id, amount, reason || "misc", meta]);
   return rows[0]?.new_balance ?? null;
@@ -91,7 +78,6 @@ app.get("/api/wallet", async (req, res) => {
   if (!user_id) return res.status(400).json({ error: "user_id is required" });
 
   try {
-    // Ensure wallet row exists even if new user (same pattern as DB function does)
     await pool.query(
       `INSERT INTO user_wallets (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`,
       [user_id]
@@ -130,7 +116,7 @@ app.get("/api/wallet/transactions", async (req, res) => {
   }
 });
 
-// POST /api/wallet/earn  { user_id, amount, reason?, meta? }  -> credit (+)
+// POST /api/wallet/earn
 app.post("/api/wallet/earn", async (req, res) => {
   const { user_id, amount, reason, meta } = req.body || {};
   const amt = asPositiveInt(amount);
@@ -139,7 +125,7 @@ app.post("/api/wallet/earn", async (req, res) => {
   try {
     const newBalance = await applyWalletDelta({
       user_id,
-      amount: amt, // credit
+      amount: amt,
       reason: reason || "earn_generic",
       meta: meta || {},
     });
@@ -150,7 +136,7 @@ app.post("/api/wallet/earn", async (req, res) => {
   }
 });
 
-// POST /api/wallet/spend { user_id, amount, reason?, meta? }  -> debit (-)
+// POST /api/wallet/spend
 app.post("/api/wallet/spend", async (req, res) => {
   const { user_id, amount, reason, meta } = req.body || {};
   const amt = asPositiveInt(amount);
@@ -159,13 +145,12 @@ app.post("/api/wallet/spend", async (req, res) => {
   try {
     const newBalance = await applyWalletDelta({
       user_id,
-      amount: -amt, // debit
+      amount: -amt,
       reason: reason || "spend_generic",
       meta: meta || {},
     });
     res.json({ ok: true, balance: newBalance });
   } catch (e) {
-    // If DB function threw insufficient funds (check_violation), surface a 409
     if (e?.code === "23514" || e?.code === "23502" || e?.code === "check_violation") {
       return res.status(409).json({ error: "insufficient_funds" });
     }
@@ -177,7 +162,7 @@ app.post("/api/wallet/spend", async (req, res) => {
   }
 });
 
-// POST /api/wallet/grant (admin) { user_id, amount, reason?, meta? } -> credit (+)
+// POST /api/wallet/grant (admin)
 app.post("/api/wallet/grant", async (req, res) => {
   const key = req.header("x-admin-key") || req.query.key || "";
   if (!ADMIN_KEY || key !== ADMIN_KEY) {
@@ -190,7 +175,7 @@ app.post("/api/wallet/grant", async (req, res) => {
   try {
     const newBalance = await applyWalletDelta({
       user_id,
-      amount: amt, // credit
+      amount: amt,
       reason: reason || "admin_grant",
       meta: meta || {},
     });
@@ -212,7 +197,7 @@ app.post("/api/shop/purchase", async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // 1) pack info (use price_coins for coins-based shop)
+    // 1) pack info
     const { rows: pt } = await client.query(
       `SELECT id, code, name, COALESCE(price_coins,0) AS price_coins
        FROM pack_types WHERE id = $1`,
@@ -229,20 +214,14 @@ app.post("/api/shop/purchase", async (req, res) => {
       [user_id]
     );
 
-        // Deduct coins using the same DB function
-        // Deduct coins using the same DB function
+    // 3) Deduct coins using db function
     const debit = await client.query(
       `SELECT new_balance FROM credit_debit_wallet($1::uuid, $2::int, $3::text, $4::jsonb)`,
       [user_id, -pack.price_coins, 'pack_purchase_open', { pack_type: pack.code, pack_type_id: pack.id }]
     );
     const newBalance = Number(debit.rows[0].new_balance);
 
-
-// (No manual UPDATE to user_wallets and no extra insert into wallet_transactions needed;
- // the DB function already updates user_wallets and logs wallet_transactions with meta.)
-
-
-    // 4) create a SEALED pack record (you can open later via /api/packs/open-sealed if you add it)
+    // 4) create a SEALED pack record
     const { rows: up } = await client.query(
       `INSERT INTO user_packs (user_id, pack_type_id, granted_at, status, created_at)
        VALUES ($1, $2, NOW(), 'sealed', NOW())
@@ -274,7 +253,6 @@ app.post("/api/shop/purchase", async (req, res) => {
 });
 
 // POST /api/admin/backfill-pick-ids
-// Fills picks.game_id and picks.player_id (UUIDs) where NULL by matching external_id
 app.post("/api/admin/backfill-pick-ids", async (req, res) => {
   const key = req.header("x-admin-key") || req.query.key || "";
   if (!ADMIN_KEY || key !== ADMIN_KEY) {
@@ -282,7 +260,6 @@ app.post("/api/admin/backfill-pick-ids", async (req, res) => {
   }
 
   try {
-    // Backfill game_id from game_external_id
     const upGames = await pool.query(`
       WITH matched AS (
         SELECT p.id AS pick_id, g.id AS game_uuid
@@ -297,7 +274,6 @@ app.post("/api/admin/backfill-pick-ids", async (req, res) => {
       RETURNING p.id
     `);
 
-    // Backfill player_id from player_external_id
     const upPlayers = await pool.query(`
       WITH matched AS (
         SELECT p.id AS pick_id, pl.id AS player_uuid
@@ -342,7 +318,6 @@ app.get("/api/wallet/balance/:user_id", async (req, res) => {
   }
 });
 
-
 // GET /api/packs/types
 app.get("/api/packs/types", async (_req, res) => {
   try {
@@ -358,7 +333,7 @@ app.get("/api/packs/types", async (_req, res) => {
   }
 });
 
-// POST /api/packs/open  { user_id, pack_type_code: "BASE" }
+// POST /api/packs/open
 app.post("/api/packs/open", async (req, res) => {
   const { user_id, pack_type_code } = req.body || {};
   if (!user_id || !pack_type_code) {
@@ -369,7 +344,6 @@ app.post("/api/packs/open", async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // 0) Upsert a wallet row so users always have one
     await client.query(
       `INSERT INTO user_wallets (user_id, balance, updated_at)
        VALUES ($1, 0, NOW())
@@ -377,7 +351,6 @@ app.post("/api/packs/open", async (req, res) => {
       [user_id]
     );
 
-    // 1) Load pack type
     const { rows: ptRows } = await client.query(
       `SELECT id, code, name, COALESCE(price_coins, 0) AS price_coins, COALESCE(size, 3) AS size
        FROM pack_types
@@ -387,27 +360,23 @@ app.post("/api/packs/open", async (req, res) => {
     if (!ptRows.length) throw new Error("pack_type_not_found");
     const packType = ptRows[0];
 
-    // 2) Deduct coins atomically
     const { rows: wRows } = await client.query(
       `UPDATE user_wallets
          SET balance = balance - $2,
              updated_at = NOW()
-       WHERE user_id = $1
-         AND balance >= $2
+       WHERE user_id = $1 AND balance >= $2
        RETURNING balance`,
       [user_id, packType.price_coins]
     );
     if (!wRows.length) throw new Error("insufficient_funds");
     const newBalance = Number(wRows[0].balance);
 
-    // 3) Record wallet transaction (negative amount)
     await client.query(
       `INSERT INTO wallet_transactions (user_id, amount, reason, meta, created_at)
        VALUES ($1, $2, $3, $4, NOW())`,
       [user_id, -packType.price_coins, 'pack_purchase', JSON.stringify({ pack_type: packType.code })]
     );
 
-    // 4) Create the user_packs row (opened immediately)
     const { rows: upRows } = await client.query(
       `INSERT INTO user_packs (user_id, pack_type_id, granted_at, opened_at, status, created_at)
        VALUES ($1, $2, NOW(), NOW(), 'opened', NOW())
@@ -416,19 +385,25 @@ app.post("/api/packs/open", async (req, res) => {
     );
     const userPackId = upRows[0].id;
 
-    // 5) Sample N random cards that are allowed for this pack
-    const { rows: pulled } = await client.query(
-      `SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie
-         FROM pack_allowed_cards pac
-         JOIN cards c ON c.id = pac.card_id
+    const { rows: pulled } = await client.query(`
+      WITH odds AS (
+        SELECT rarity, weight
+        FROM pack_odds
+        WHERE pack_type_id = $1
+      ),
+      pool AS (
+        SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie, o.weight
+        FROM pack_allowed_cards pac
+        JOIN cards c ON c.id = pac.card_id
+        JOIN odds o ON o.rarity = c.rarity
         WHERE pac.pack_type_id = $1
-        ORDER BY random()
-        LIMIT $2`,
-      [packType.id, packType.size]
-    );
-    if (!pulled.length) throw new Error("no_allowed_cards_for_pack");
-
-    // 6) Insert into user_cards
+      )
+      SELECT id, name, team, rarity, image_url, is_rookie
+      FROM pool
+      ORDER BY random() * (100.0 / weight)
+      LIMIT $2
+    `, [pack.pack_type_id, pack.size]);
+    
     const values = [];
     const params = [];
     let i = 1;
@@ -469,7 +444,7 @@ app.post("/api/packs/open", async (req, res) => {
   }
 });
 
-// GET /api/user/cards/:user_id  -> the user's collection
+// GET /api/user/cards/:user_id
 app.get("/api/user/cards/:user_id", async (req, res) => {
   const { user_id } = req.params;
   try {
@@ -493,7 +468,7 @@ app.get("/api/user/cards/:user_id", async (req, res) => {
   }
 });
 
-// GET /api/user/packs/:user_id -> sealed/opened packs
+// GET /api/user/packs/:user_id
 app.get("/api/user/packs/:user_id", async (req, res) => {
   const { user_id } = req.params;
   try {
@@ -519,30 +494,30 @@ app.get("/api/user/packs/:user_id", async (req, res) => {
   }
 });
 
-
 /* ================ GAMES ================== */
-// GET /api/games?date=YYYY-MM-DD
-// Schema: games(id, external_id, home_team_id, away_team_id, game_time, status)
-//         teams(id, name, abbreviation)
+// GET /api/games?date=YYYY-MM-DD&tz=America/Los_Angeles
 app.get("/api/games", async (req, res) => {
-  const date = req.query.date || new Date().toISOString().slice(0, 10);
+  // default date = server *local* date (safer than UTC), but client should pass both date & tz
+  const dateParam = (req.query.date || new Date().toLocaleDateString('en-CA')).trim();
+  const tz = (req.query.tz || 'UTC').trim(); // fallback to UTC if not provided
+
   try {
     const { rows } = await pool.query(
       `
       SELECT
         g.id AS game_id,
-        to_char(g.game_time, 'YYYY-MM-DD') AS game_date,
-        g.game_time AS start_time,
+        to_char(g.game_time AT TIME ZONE $2, 'YYYY-MM-DD') AS game_date_local,
+        g.game_time AS start_time_utc,
         ht.abbreviation AS home,
         at.abbreviation AS away,
         g.status
       FROM games g
       JOIN teams ht ON ht.id = g.home_team_id
       JOIN teams at ON at.id = g.away_team_id
-      WHERE g.game_time::date = $1::date
+      WHERE (g.game_time AT TIME ZONE $2)::date = $1::date
       ORDER BY g.game_time
       `,
-      [date]
+      [dateParam, tz]
     );
     res.json(rows);
   } catch (e) {
@@ -551,12 +526,10 @@ app.get("/api/games", async (req, res) => {
 });
 
 /* ================ PLAYERS ================ */
-// GET /api/players?gameId=<UUID or external numeric id>
 app.get("/api/players", async (req, res) => {
   const gameId = (req.query.gameId || "").trim();
   if (!gameId) return res.status(400).json({ error: "gameId is required" });
 
-  // Quick UUID check
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(gameId);
   const isInt  = /^[0-9]+$/.test(gameId);
 
@@ -564,12 +537,10 @@ app.get("/api/players", async (req, res) => {
     const { rows } = await pool.query(
       `
       WITH g AS (
-        -- prefer UUID id match
         SELECT id, home_team_id, away_team_id
         FROM games
         WHERE ($1::text <> '' AND $2::boolean AND id = $1::uuid)
         UNION ALL
-        -- else fall back to external_id match (numeric)
         SELECT id, home_team_id, away_team_id
         FROM games
         WHERE ($3::boolean AND external_id = $1::int)
@@ -593,7 +564,6 @@ app.get("/api/players", async (req, res) => {
       [gameId, isUuid, isInt]
     );
 
-    // If no game match, be explicit
     if (!rows.length && !(isUuid || isInt)) {
       return res.status(400).json({ error: "gameId must be a UUID or numeric external_id" });
     }
@@ -604,47 +574,34 @@ app.get("/api/players", async (req, res) => {
 });
 
 /* ================= PICKS ================= */
-/**
- * We store EXTERNAL numeric ids now, leaving UUIDs NULL.
- * This avoids UUID resolution and the “invalid input syntax for type uuid” error.
- */
 const asNumberOrNull = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 };
 
-// POST /api/picks  (stores external ids; line optional; supports both payload shapes)
+// POST /api/picks
 app.post("/api/picks", async (req, res) => {
   const {
     user_id,
-
-    // ids from client (can be either numeric in game_id/player_id or explicit *_external_id)
     game_id,
     player_id,
     game_external_id,
     player_external_id,
-
-    // old shape
     stat_type,
     over_under,
     line,
-
-    // new shape
     market,
     direction,
     value,
   } = req.body || {};
 
-  // Normalize pick fields
   const stat = stat_type || market;
   const dir  = String(over_under || direction || "").toLowerCase();
   const numLine = asNumberOrNull(line ?? value);
 
-  // Decide which external ids to store (prefer explicit externals; else numeric from game_id/player_id)
   const gameExt   = asNumberOrNull(game_external_id ?? game_id);
   const playerExt = asNumberOrNull(player_external_id ?? player_id);
 
-  // Required: user + external ids + stat + direction
   if (!user_id || !gameExt || !playerExt || !stat || !dir) {
     return res.status(400).json({ error: "Missing required fields" });
   }
@@ -657,23 +614,20 @@ app.post("/api/picks", async (req, res) => {
       `
       INSERT INTO picks (
         user_id,
-        -- keep internal UUIDs NULL for now
         game_id, player_id,
-        -- persist EXTERNAL numeric ids
         game_external_id, player_external_id,
-        -- write both naming styles for compatibility
         market, direction, value,
         stat_type, over_under, line
       )
-      VALUES ($1, NULL, NULL, $2, $3, $4, $5, $6, $7, $8, $9)
+      VALUES ($1, NULL, NULL, $2, $3, $4, $5, $6, $7, $8)
       RETURNING id
       `,
       [
         user_id,
         gameExt,
         playerExt,
-        stat, dir, numLine, // market/direction/value
-        stat, dir, numLine, // stat_type/over_under/line (compat)
+        stat, dir, numLine,
+        stat, dir, numLine,
       ]
     );
 
@@ -686,7 +640,7 @@ app.post("/api/picks", async (req, res) => {
   }
 });
 
-// GET /api/picks/:user_id — null-safe, with aliases for old UI
+// GET /api/picks/:user_id
 app.get("/api/picks/:user_id", async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -698,17 +652,12 @@ app.get("/api/picks/:user_id", async (req, res) => {
         player_id,
         game_external_id,
         player_external_id,
-
-        -- canonical columns (null-safe)
         COALESCE(stat_type,  '')         AS stat_type,
         COALESCE(over_under, '')         AS over_under,
         COALESCE(line::text, '')         AS line,
-
-        -- aliases for older UI (null-safe)
         COALESCE(stat_type,  '')         AS market,
         COALESCE(over_under, '')         AS direction,
         COALESCE(line::text, '')         AS value,
-
         created_at
       FROM picks
       WHERE user_id = $1
@@ -723,20 +672,6 @@ app.get("/api/picks/:user_id", async (req, res) => {
 });
 
 /* =============== CARDS (NEW) =============== */
-/**
- * Minimal, safe Cards API to power your Locker & Pack UI.
- * - Returns [] if the 'cards' table doesn't exist yet (no hard crash).
- * - Add the table when you’re ready:
- *   CREATE TABLE cards (
- *     id SERIAL PRIMARY KEY,
- *     name TEXT NOT NULL,
- *     team TEXT,
- *     rarity TEXT DEFAULT 'common',
- *     image_url TEXT,
- *     is_rookie BOOLEAN DEFAULT FALSE,
- *     created_at TIMESTAMP DEFAULT NOW()
- *   );
- */
 
 // GET /api/cards
 app.get("/api/cards", async (req, res) => {
@@ -746,7 +681,6 @@ app.get("/api/cards", async (req, res) => {
     );
     res.json(rows);
   } catch (e) {
-    // If table doesn't exist yet, return [] so the UI can still render
     if (e && e.code === "42P01") {
       return res.json([]);
     }
@@ -778,7 +712,6 @@ app.get("/api/cards/search", async (req, res) => {
 });
 
 /* ================= AUTH ================== */
-// POST /api/register { email, password, display_name }  (also accepts {username,email,password})
 app.post("/api/register", async (req, res) => {
   const { email, password, display_name, username } = req.body || {};
   if (!email || !password) {
@@ -811,13 +744,12 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
-// POST /api/login { email, password }  (also accepts {username,password})
 app.post("/api/login", async (req, res) => {
   const { email, username, password } = req.body || {};
   if ((!email && !username) || !password) {
     return res.status(400).json({ error: "Missing required fields" });
   }
-  const field = email ? "email" : "display_name"; // support legacy "username" via display_name
+  const field = email ? "email" : "display_name";
   const value = email || username;
 
   try {
@@ -830,7 +762,6 @@ app.post("/api/login", async (req, res) => {
     const ok = await bcrypt.compare(password, rows[0].password_hash);
     if (!ok) return res.status(401).json({ error: "Invalid credentials" });
 
-    // (No JWT yet) — return basic user info
     res.json({
       ok: true,
       user: {
@@ -853,7 +784,6 @@ app.post("/api/packs/open-sealed", async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // 1) verify ownership & sealed status
     const { rows: upRows } = await client.query(`
       SELECT up.id, up.status, up.pack_type_id, pt.size
       FROM user_packs up
@@ -866,7 +796,6 @@ app.post("/api/packs/open-sealed", async (req, res) => {
     const pack = upRows[0];
     if (pack.status !== 'sealed') throw new Error("already_opened");
 
-    // 2) pull cards allowed for this pack
     const { rows: pulled } = await client.query(`
       SELECT c.id, c.name, c.team, c.rarity, c.image_url, c.is_rookie
       FROM pack_allowed_cards pac
@@ -878,7 +807,6 @@ app.post("/api/packs/open-sealed", async (req, res) => {
 
     if (!pulled.length) throw new Error("no_allowed_cards_for_pack");
 
-    // 3) give cards
     const vals = [];
     const params = [];
     let i = 1;
@@ -891,7 +819,6 @@ app.post("/api/packs/open-sealed", async (req, res) => {
       VALUES ${vals.join(",")}
     `, params);
 
-    // 4) mark opened
     await client.query(`
       UPDATE user_packs
       SET status='opened', opened_at=NOW()
@@ -912,7 +839,6 @@ app.post("/api/packs/open-sealed", async (req, res) => {
     client.release();
   }
 });
-
 
 /* ================ START ================== */
 const PORT = process.env.PORT || 5175;
