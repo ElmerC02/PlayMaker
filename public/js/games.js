@@ -1,29 +1,43 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
+  const heading = document.getElementById("games-heading");
+
+  function setHeadingTo(dateYMD, found) {
+    if (!heading) return;
+    const label = found ? `Games for ${dateYMD}` : "No games found";
+    heading.textContent = label;
+    if (container) container.setAttribute("aria-label", label);
+  }
 
   try {
-    // Pick a test date or use today's date dynamically
-    // const testDate = "2024-12-25"; 
-    const testDate = new Date().toISOString().split("T")[0]; // <-- uncomment for today's date
-
+    // Use today’s date or pick any date like "2024-12-25"
+    const testDate = new Date().toISOString().split("T")[0];
     const res = await fetch(`/games/${testDate}`);
     if (!res.ok) throw new Error("Failed to fetch games");
 
     const games = await res.json();
-    container.innerHTML = ""; // Clear section
+    container.innerHTML = "";
 
-    if (!found || !Array.isArray(games) || games.length === 0) {
-      container.innerHTML = `<p>No scheduled games in the next 30 days.</p>`;
+    const found = Array.isArray(games) && games.length > 0;
+    setHeadingTo(testDate, found);
+
+    if (!found) {
+      container.innerHTML = `<p>No scheduled games found for ${testDate}.</p>`;
       return;
     }
 
-    games.forEach(game => {
+    games.forEach((game) => {
       const article = document.createElement("article");
       article.className = "slate-card";
 
+      const when = game.DateTime || game.Date || null;
+      const away = game.AwayTeam || game.Visitor || "AWAY";
+      const home = game.HomeTeam || game.Home || "HOME";
+      const id = game.GameID || game.Id || game.ID;
+
       article.innerHTML = `
         <header class="slate-head">
-          <span class="slate-date">${when ? new Date(when).toDateString() : date}</span>
+          <span class="slate-date">${when ? new Date(when).toDateString() : testDate}</span>
         </header>
         <div class="slate-match">
           <div class="team">
@@ -46,6 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       container.appendChild(article);
     });
   } catch (err) {
+    console.error(err);
     setHeadingTo("Unknown", false);
     container.innerHTML = `<p class="error">Error loading games: ${err.message}</p>`;
   }
