@@ -553,6 +553,64 @@ app.get("/player-props-or-fallback/:id", async (req, res) => {
   }
 });
 
+// ===== AUTO-UPDATE NEXT GAME DATE =====
+let currentGameDay = null;
+
+// helper to check if a day has games
+async function hasGamesOn(dateStr) {
+  const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${dateStr}`);
+  if (!r.ok) return false;
+  const games = await r.json().catch(() => []);
+  return Array.isArray(games) && games.length > 0 ? games : false;
+}
+
+async function findNextGameDay(startDate = ymd(new Date())) {
+  for (let i = 0; i < 30; i++) {
+    const d = addDaysStr(startDate, i);
+    const games = await hasGamesOn(d);
+    if (games) {
+      currentGameDay = d;
+      console.log(`[GAME DAY SET] Next game day found: ${d}`);
+      return { date: d, games };
+    }
+  }
+  console.warn("[GAME DAY] No games found in next 30 days.");
+  currentGameDay = null;
+  return { date: null, games: [] };
+}
+
+// initial check when server starts
+(async () => {
+  console.log("[GAME DAY INIT] Checking for games...");
+  await findNextGameDay();
+})();
+
+// schedule daily refresh at midnight
+setInterval(async () => {
+  const now = new Date();
+  if (now.getHours() === 0 && now.getMinutes() < 5) {
+    console.log("[GAME DAY REFRESH] Midnight check triggered");
+    await findNextGameDay();
+  }
+}, 60 * 1000); // check every minute to catch the midnight window
+
+// endpoint for frontend to get the correct date
+app.get("/games/today", async (req, res) => {
+  try {
+    if (!currentGameDay) {
+      const result = await findNextGameDay();
+      return res.json(result);
+    }
+    const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${currentGameDay}`);
+    const data = await r.json();
+    res.json({ date: currentGameDay, games: data });
+  } catch (err) {
+    console.error("[/games/today] error:", err);
+    res.status(500).json({ error: "Failed to get today's games" });
+  }
+});
+
+
 // ===== START =====
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => {
