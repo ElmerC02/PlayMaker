@@ -1,31 +1,16 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
-  const heading = document.getElementById("games-heading");
-
-  function localYMD(d = new Date()) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
-
-  function setHeadingTo(dateYMD, found) {
-    if (!heading) return;
-    const label = found ? `Games for ${dateYMD}` : "No games found";
-    heading.textContent = label;
-    if (container) container.setAttribute("aria-label", label);
-    // Optional: reflect in tab title too
-    // document.title = `PlayMaker | ${label}`;
-  }
 
   try {
-    const from = localYMD();
-    const res = await fetch(`/games/next?from=${encodeURIComponent(from)}&days=30`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { found, date, games } = await res.json();
+    // Pick a test date or use today's date dynamically
+    // const testDate = "2024-12-25"; 
+    const testDate = new Date().toISOString().split("T")[0]; // <-- uncomment for today's date
 
-    container.innerHTML = "";
-    setHeadingTo(date || from, !!found);
+    const res = await fetch(`/games/${testDate}`);
+    if (!res.ok) throw new Error("Failed to fetch games");
+
+    const games = await res.json();
+    container.innerHTML = ""; // Clear section
 
     if (!found || !Array.isArray(games) || games.length === 0) {
       container.innerHTML = `<p>No scheduled games in the next 30 days.</p>`;
@@ -35,11 +20,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     games.forEach(game => {
       const article = document.createElement("article");
       article.className = "slate-card";
-
-      const when = game.DateTime || game.Date || null;
-      const away = game.AwayTeam || game.Visitor || "AWAY";
-      const home = game.HomeTeam || game.Home || "HOME";
-      const id   = game.GameID || game.Id || game.ID;
 
       article.innerHTML = `
         <header class="slate-head">

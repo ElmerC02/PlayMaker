@@ -174,14 +174,26 @@ function formatToSportsDataIO(dateStr) {
 
 app.get("/games/:date", async (req, res) => {
   try {
-    const formattedDate = formatToSportsDataIO(req.params.date);
-    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${formattedDate}`);
+    // Ensure date is clean YYYY-MM-DD
+    const dateStr = String(req.params.date).split("T")[0];
+    const isoRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+    if (!isoRegex.test(dateStr)) {
+      return res.status(400).json({ error: "Invalid date format. Use YYYY-MM-DD" });
+    }
+
+    // Call SportsDataIO with the plain YYYY-MM-DD format
+    const url = `${SCORES_BASE}/GamesByDate/${dateStr}`;
+    const response = await sdioScores(url);
     const data = await response.json();
+
     res.status(response.ok ? 200 : response.status).json(data);
-  } catch {
+  } catch (e) {
+    console.error("Error fetching games:", e);
     res.status(500).json({ error: "Failed to fetch games" });
   }
 });
+
 
 
 // Find next day with games starting from ?from=YYYY-MM-DD (defaults to "today" UTC) scanning up to ?days=30
