@@ -158,15 +158,31 @@ app.get("/__routes", (_req, res) => {
 });
 
 // ===== SDIO PROXY ROUTES =====
+
+// Format YYYY-MM-DD -> YYYY-MMM-DD (e.g., 2025-10-18 → 2025-OCT-18)
+function formatToSportsDataIO(dateStr) {
+  try {
+    const d = new Date(dateStr);
+    const year = d.getFullYear();
+    const month = d.toLocaleString("en-US", { month: "short" }).toUpperCase();
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`; // ✅ SportsDataIO format
+  } catch {
+    return dateStr; // fallback if invalid
+  }
+}
+
 app.get("/games/:date", async (req, res) => {
   try {
-    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${req.params.date}`);
+    const formattedDate = formatToSportsDataIO(req.params.date);
+    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${formattedDate}`);
     const data = await response.json();
     res.status(response.ok ? 200 : response.status).json(data);
   } catch {
     res.status(500).json({ error: "Failed to fetch games" });
   }
 });
+
 
 // Find next day with games starting from ?from=YYYY-MM-DD (defaults to "today" UTC) scanning up to ?days=30
 app.get("/games/next", async (req, res) => {
