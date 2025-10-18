@@ -151,16 +151,14 @@ function formatToSportsDataIO(dateStr) {
   }
 }
 
-// ✅ FIXED: Always use correct SportsDataIO format, no regex restriction
 app.get("/games/:date", async (req, res) => {
   try {
     const rawDate = String(req.params.date || "").trim();
-    if (!rawDate) return res.status(400).json({ error: "Missing date parameter" });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      return res.status(400).json({ error: "Invalid date format. Use YYYY-MM-DD" });
+    }
 
-    const formatted = formatToSportsDataIO(rawDate);
-    const url = `${SCORES_BASE}/GamesByDate/${formatted}`;
-
-    const response = await sdioScores(url);
+    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${rawDate}`);
     const data = await response.json();
 
     res.status(response.ok ? 200 : response.status).json(data);
@@ -289,14 +287,17 @@ async function findNearestGames(direction, fromDate, lookDays = 30) {
 
   for (let i = 0; i <= max; i++) {
     const date = i === 0 ? fromDate : addDaysStr(fromDate, i * step);
-    const formattedDate = formatToSportsDataIO(date); // ✅ Convert here
-    const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${formattedDate}`);
+
+    // Use YYYY-MM-DD directly for SportsDataIO
+    const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
     if (!r.ok) continue;
+
     const games = await r.json().catch(() => []);
     if (Array.isArray(games) && games.length > 0) {
       return { found: true, date, games };
     }
   }
+
   return { found: false, date: null, games: [] };
 }
 
