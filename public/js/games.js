@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
   const heading = document.getElementById("games-heading");
 
+  // Helper for heading and accessibility
   function setHeadingTo(dateYMD, found) {
     if (!heading) return;
     const label = found ? `Games for ${dateYMD}` : "No games found";
@@ -9,35 +10,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (container) container.setAttribute("aria-label", label);
   }
 
+  // Format today's date in YYYY-MM-DD
+  function todayYMD() {
+    return new Date().toISOString().split("T")[0];
+  }
+
   try {
-    // Use today’s date or pick any date like "2024-12-25"
-    const testDate = new Date().toISOString().split("T")[0];
-    const res = await fetch(`/games/${testDate}`);
-    if (!res.ok) throw new Error("Failed to fetch games");
+    // 1️⃣ Ask the backend to find the next date (up to 30 days ahead) that has games
+    const from = todayYMD();
+    const nextRes = await fetch(`/games/next?from=${encodeURIComponent(from)}&days=30`, {
+      cache: "no-store"
+    });
+    if (!nextRes.ok) throw new Error(`Failed to fetch next games (HTTP ${nextRes.status})`);
 
-    const games = await res.json();
-    container.innerHTML = "";
+    const { found, date, games } = await nextRes.json();
 
-    const found = Array.isArray(games) && games.length > 0;
-    setHeadingTo(testDate, found);
-
-    if (!found) {
-      container.innerHTML = `<p>No scheduled games found for ${testDate}.</p>`;
+    // 2️⃣ Handle no games within 30 days
+    if (!found || !Array.isArray(games) || games.length === 0) {
+      setHeadingTo(from, false);
+      container.innerHTML = `<p>No scheduled games in the next 30 days.</p>`;
       return;
     }
+
+    // 3️⃣ Display games for the found date
+    setHeadingTo(date, true);
+    container.innerHTML = "";
 
     games.forEach((game) => {
       const article = document.createElement("article");
       article.className = "slate-card";
 
-      const when = game.DateTime || game.Date || null;
+      const when = game.DateTime || game.Date || date;
       const away = game.AwayTeam || game.Visitor || "AWAY";
       const home = game.HomeTeam || game.Home || "HOME";
       const id = game.GameID || game.Id || game.ID;
 
       article.innerHTML = `
         <header class="slate-head">
-          <span class="slate-date">${when ? new Date(when).toDateString() : testDate}</span>
+          <span class="slate-date">${when ? new Date(when).toDateString() : date}</span>
         </header>
         <div class="slate-match">
           <div class="team">
