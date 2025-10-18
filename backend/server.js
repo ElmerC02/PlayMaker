@@ -154,11 +154,18 @@ function formatToSportsDataIO(dateStr) {
 app.get("/games/:date", async (req, res) => {
   try {
     const rawDate = String(req.params.date || "").trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-      return res.status(400).json({ error: "Invalid date format. Use YYYY-MM-DD" });
-    }
 
-    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${rawDate}`);
+    // Try to parse into a valid date (defaults to today if invalid)
+    const testDate = new Date(rawDate);
+    if (isNaN(testDate.getTime())) {
+      console.warn(`[WARN] Invalid or missing date "${rawDate}", defaulting to today`);
+    }
+    const cleanDate = isNaN(testDate.getTime())
+      ? new Date().toISOString().slice(0, 10)
+      : testDate.toISOString().slice(0, 10);
+
+    // Always call SportsDataIO with YYYY-MM-DD format
+    const response = await sdioScores(`${SCORES_BASE}/GamesByDate/${cleanDate}`);
     const data = await response.json();
 
     res.status(response.ok ? 200 : response.status).json(data);
