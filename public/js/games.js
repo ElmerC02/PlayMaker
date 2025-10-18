@@ -18,9 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     // 1️⃣ Ask the backend to find the next date (up to 30 days ahead) that has games
     const from = todayYMD();
-    const nextRes = await fetch(`/games/next?from=${encodeURIComponent(from)}&days=30`, {
-      cache: "no-store"
-    });
+    const nextRes = await fetch(`/games/today`, { cache: "no-store" });
     if (!nextRes.ok) throw new Error(`Failed to fetch next games (HTTP ${nextRes.status})`);
 
     const { found, date, games } = await nextRes.json();
