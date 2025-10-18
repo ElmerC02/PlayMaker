@@ -168,6 +168,31 @@ app.get("/games/:date", async (req, res) => {
   }
 });
 
+// Find next day with games starting from ?from=YYYY-MM-DD (defaults to "today" UTC) scanning up to ?days=30
+app.get("/games/next", async (req, res) => {
+  try {
+    const from = (req.query.from && String(req.query.from)) || ymd(new Date());
+    const days = Number(req.query.days || 30);
+    const out = await findNearestGames("forward", from, days);
+    res.json(out);
+  } catch (e) {
+    res.status(500).json({ found: false, date: null, games: [], error: "games_next_failed", detail: String(e) });
+  }
+});
+
+// Find previous day with games starting from ?from=YYYY-MM-DD (defaults to "today" UTC) scanning up to ?days=30
+app.get("/games/prev", async (req, res) => {
+  try {
+    const from = (req.query.from && String(req.query.from)) || ymd(new Date());
+    const days = Number(req.query.days || 30);
+    const out = await findNearestGames("backward", from, days);
+    res.json(out);
+  } catch (e) {
+    res.status(500).json({ found: false, date: null, games: [], error: "games_prev_failed", detail: String(e) });
+  }
+});
+
+
 app.get("/player-stats/:date", async (req, res) => {
   try {
     const response = await sdioScores(`${SCORES_BASE}/PlayerGameStatsByDate/${req.params.date}`);
@@ -509,6 +534,42 @@ app.get("/player-props-or-fallback/:id", async (req, res) => {
     res.json([]);
   }
 });
+
+// ====== NEAREST GAMES HELPERS ======
+function ymd(d) {
+  // format Date -> 'YYYY-MM-DD' in UTC to match SDIO date expectations
+  return new Date(d).toISOString().slice(0, 10);
+}
+function addDaysStr(dateStr, n) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return ymd(d);
+}
+
+/**
+ * Find the first day (inclusive) in the given direction that has games.
+ * @param {'forward'|'backward'} direction
+ * @param {string} fromDate 'YYYY-MM-DD'
+ * @param {number} lookDays how many days to scan (cap at 60)
+ * @returns {{found:boolean, date:string|null, games:Array}}
+ */
+async function findNearestGames(direction, fromDate, lookDays = 30) {
+  const max = Math.min(Math.max(1, Number(lookDays) || 30), 60);
+
+  // step is +1 for forward, -1 for backward
+  const step = direction === "backward" ? -1 : 1;
+
+  for (let i = 0; i <= max; i++) {
+    const date = i === 0 ? fromDate : addDaysStr(fromDate, i * step);
+    const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
+    if (!r.ok) continue;
+    const games = await r.json().catch(() => []);
+    if (Array.isArray(games) && games.length > 0) {
+      return { found: true, date, games };
+    }
+  }
+  return { found: false, date: null, games: [] };
+}
 
 // ===== START (Azure-friendly) =====
 const PORT = process.env.PORT || 5000;
