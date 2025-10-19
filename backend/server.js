@@ -292,44 +292,25 @@ async function findNearestGames(direction, fromDate, lookDays = 30) {
   const max = Math.min(Math.max(1, Number(lookDays) || 30), 60);
   const step = direction === "backward" ? -1 : 1;
 
-  // ✅ Validate input date
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate)) {
-    console.warn(`[findNearestGames] Invalid fromDate format: ${fromDate}`);
-    return { found: false, date: null, games: [] };
-  }
-
-  console.log(`[findNearestGames] Starting from ${fromDate}, scanning ${lookDays} days ${direction}`);
+  console.log(`[findNearestGames] scanning ${direction} from ${fromDate}`);
 
   for (let i = 0; i <= max; i++) {
     const date = i === 0 ? fromDate : addDaysStr(fromDate, i * step);
     console.log(`[CHECKING] ${date}`);
 
-    // Try regular season first
-    const regRes = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
-    console.log(`[RESULT] Regular ${regRes.status} for ${date}`);
+    const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
+    console.log(`[RESULT] ${r.status} for ${date}`);
 
-    let games = [];
-    if (regRes.ok) {
-      games = await regRes.json().catch(() => []);
-    }
+    if (!r.ok) continue;
 
-    // If no regular-season games, check preseason as fallback
-    if (!Array.isArray(games) || games.length === 0) {
-      const preRes = await sdioScores(`https://api.sportsdata.io/v3/nba/scores/json/GamesByDate/${date}`);
-      console.log(`[RESULT] Preseason ${preRes.status} for ${date}`);
-      if (preRes.ok) {
-        games = await preRes.json().catch(() => []);
-      }
-    }
-
-    // ✅ If found, return immediately
+    const games = await r.json().catch(() => []);
     if (Array.isArray(games) && games.length > 0) {
       console.log(`[FOUND] ${games.length} games on ${date}`);
       return { found: true, date, games };
     }
   }
 
-  console.warn(`[findNearestGames] No games found within ${lookDays} days from ${fromDate}`);
+  console.warn(`[WARN] No games found in ${lookDays} days from ${fromDate}`);
   return { found: false, date: null, games: [] };
 }
 
@@ -629,16 +610,22 @@ setInterval(async () => {
 // endpoint for frontend to get the correct date
 app.get("/games/today", async (req, res) => {
   try {
-    if (!currentGameDay) {
-      const result = await findNextGameDay();
-      return res.json(result);
+    const today = new Date().toISOString().slice(0, 10);
+    console.log(`[REQ] /games/today starting from ${today}`);
+
+    // Scan forward up to 30 days to find the first day with games
+    const out = await findNearestGames("forward", today, 30);
+
+    if (!out.found) {
+      console.warn(`[WARN] No games found within 30 days from ${today}`);
+      return res.json({ found: false, date: null, games: [] });
     }
-    const r = await sdioScores(`${SCORES_BASE}/GamesByDate/${currentGameDay}`);
-    const data = await r.json();
-    res.json({ date: currentGameDay, games: data });
-  } catch (err) {
-    console.error("[/games/today] error:", err);
-    res.status(500).json({ error: "Failed to get today's games" });
+
+    console.log(`[FOUND] ${out.games.length} games on ${out.date}`);
+    res.json(out);
+  } catch (e) {
+    console.error("Error in /games/today:", e);
+    res.status(500).json({ found: false, date: null, games: [], error: "games_today_failed" });
   }
 });
 
