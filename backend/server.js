@@ -541,38 +541,73 @@ function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
 }
 
 async function fetchPropsFromOddsApi(scoresGameId, req) {
-  const boxRes = await sdioScores(`${SCORES_BASE}/BoxScore/${scoresGameId}`);
-  if (!boxRes.ok) return [];
-  const box = await boxRes.json().catch(() => null);
-  const game = box?.Game;
-  if (!game?.DateTime || !game?.HomeTeam || !game?.AwayTeam) return [];
+  try {
+    // 1️⃣ Get game info from SportsDataIO GamesByDate list (fallback)
+    let game = null;
+    for (let i = 0; i < 7 && !game; i++) {
+      const date = addDaysStr(ymd(new Date()), i);
+      const res = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
+      if (!res.ok) continue;
+      const games = await res.json().catch(() => []);
+      game = (games || []).find((g) => String(g.GameID) === String(scoresGameId));
+    }
 
-  const eventId = await mapScoresIdToOddsEventId(scoresGameId, req);
-  if (!eventId) return [];
+    if (!game) {
+      console.warn(`[PROPS] GameID ${scoresGameId} not found in upcoming dates`);
+      return [];
+    }
 
-  const playerMap = await buildPlayerMap(game.HomeTeam, game.AwayTeam);
-  const { primary, fallback } = resolveOddsSportKey(req);
+    const dateDay = ymd(game.Day || game.Date || game.DateTime);
+    const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
+    const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
 
-  const fetchEventOdds = async (sportKey) => {
-    const r = await oddsFetch(`/sports/${sportKey}/events/${eventId}/odds`, {
-      regions: "us",
-      markets: "player_points,player_rebounds,player_assists",
-      oddsFormat: "american",
-      dateFormat: "iso",
-    });
-    if (!r.ok) return null;
-    const raw = await r.json().catch(() => null);
-    const items = Array.isArray(raw) ? raw : raw ? [raw] : [];
-    const eventOdds = items.find((x) => x && Array.isArray(x.bookmakers)) || items[0] || null;
-    return eventOdds || null;
-  };
+    // 2️⃣ Find matching OddsAPI event
+    const { primary, fallback } = resolveOddsSportKey(req);
 
-  let eventOdds = await fetchEventOdds(primary);
-  if (!eventOdds) eventOdds = await fetchEventOdds(fallback);
-  if (!eventOdds) return [];
+    const findEventId = async (sportKey) => {
+      const evRes = await oddsFetch(`/sports/${sportKey}/events`, { dateFormat: "iso", daysFrom: 7 });
+      if (!evRes.ok) return null;
+      const events = await evRes.json().catch(() => []);
+      const cand = events.find(
+        (ev) =>
+          norm(ev.home_team) === norm(homeName) &&
+          norm(ev.away_team) === norm(awayName)
+      );
+      return cand?.id || null;
+    };
 
-  return flattenPlayerPropsFromOddsApi(eventOdds, playerMap);
+    const eventId = (await findEventId(primary)) || (await findEventId(fallback));
+    if (!eventId) {
+      console.warn(`[PROPS] No OddsAPI event found for ${homeName} vs ${awayName}`);
+      return [];
+    }
+
+    // 3️⃣ Get player props from OddsAPI
+    const playerMap = await buildPlayerMap(game.HomeTeam, game.AwayTeam);
+    const fetchEventOdds = async (sportKey) => {
+      const r = await oddsFetch(`/sports/${sportKey}/events/${eventId}/odds`, {
+        regions: "us",
+        markets: "player_points,player_rebounds,player_assists",
+        oddsFormat: "american",
+        dateFormat: "iso",
+      });
+      if (!r.ok) return null;
+      const raw = await r.json().catch(() => null);
+      const eventOdds = Array.isArray(raw) ? raw[0] : raw;
+      return eventOdds || null;
+    };
+
+    let eventOdds = await fetchEventOdds(primary);
+    if (!eventOdds) eventOdds = await fetchEventOdds(fallback);
+    if (!eventOdds) return [];
+
+    return flattenPlayerPropsFromOddsApi(eventOdds, playerMap);
+  } catch (err) {
+    console.error("[PROPS] fetchPropsFromOddsApi failed", err);
+    return [];
+  }
 }
+
 
 app.get("/props/:id", async (req, res) => {
   try {

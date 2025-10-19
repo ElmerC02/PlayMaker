@@ -313,23 +313,17 @@ async function boot() {
   window.__GAME_ID__ = gameId;
 
   try {
-    // Header info via boxscore best-effort
-    let box = null;
-    try {
-      box = await fetchJsonOk(`${API}/boxscore-or-fallback/${gameId}`);
-    } catch {
-      try { box = await fetchJsonOk(`${API}/boxscore/${gameId}`); } catch {}
-    }
-
-    const home = qHome || box?.Game?.HomeTeam || "";
-    const away = qAway || box?.Game?.AwayTeam || "";
+    // Header info from query params only (no more BoxScore calls)
+    const home = qHome || "Home";
+    const away = qAway || "Away";
 
     await loadGameHeader({
       home,
       away,
-      start_time: box?.Game?.DateTime || null,
-      status: box?.Game?.Status || "Scheduled",
+      start_time: null,
+      status: "Scheduled",
     });
+
 
     // Props (server guarantees 200 with [] if nothing)
     const propsRaw = await fetch(`${API}/player-props-or-fallback/${gameId}`, { cache: "no-store" })
