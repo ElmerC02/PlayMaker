@@ -451,13 +451,22 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
     });
     if (!evRes.ok) return null;
     const events = await evRes.json().catch(() => []);
-    const cand = (events || []).find(
-      (ev) =>
-        ev &&
-        norm(ev.home_team) === norm(homeName) &&
-        norm(ev.away_team) === norm(awayName) &&
-        String(ev.commence_time || "").slice(0, 10) === dateDay
-    );
+    const cand = (events || []).find((ev) => {
+      if (!ev) return false;
+      if (norm(ev.home_team) !== norm(homeName)) return false;
+      if (norm(ev.away_team) !== norm(awayName)) return false;
+
+      const evDate = new Date(ev.commence_time);
+      const gameDate = new Date(game.DateTime);
+
+      const diffDays = Math.abs(
+        Math.floor((evDate - gameDate) / (1000 * 60 * 60 * 24))
+      );
+
+      // allow same day or 1-day difference (UTC vs local)
+      return diffDays <= 1;
+    });
+
     return cand?.id || null;
   };
 
