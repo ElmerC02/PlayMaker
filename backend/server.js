@@ -108,13 +108,13 @@ const TEAM_NAME_MAP = {
   ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Nets",
   CHA: "Charlotte Hornets", CHI: "Chicago Bulls", CLE: "Cleveland Cavaliers",
   DAL: "Dallas Mavericks", DEN: "Denver Nuggets", DET: "Detroit Pistons",
-  GSW: "Golden State Warriors", HOU: "Houston Rockets", IND: "Indiana Pacers",
+  GS: "Golden State Warriors", HOU: "Houston Rockets", IND: "Indiana Pacers",
   LAC: "Los Angeles Clippers", LAL: "Los Angeles Lakers", MEM: "Memphis Grizzlies",
   MIA: "Miami Heat", MIL: "Milwaukee Bucks", MIN: "Minnesota Timberwolves",
-  NOP: "New Orleans Pelicans", NY: "New York Knicks", NYK: "New York Knicks",
+  NO: "New Orleans Pelicans", NY: "New York Knicks", NYK: "New York Knicks",
   OKC: "Oklahoma City Thunder", ORL: "Orlando Magic", PHI: "Philadelphia 76ers",
   PHO: "Phoenix Suns", PHX: "Phoenix Suns", POR: "Portland Trail Blazers",
-  SAC: "Sacramento Kings", SAS: "San Antonio Spurs", TOR: "Toronto Raptors",
+  SAC: "Sacramento Kings", SA: "San Antonio Spurs", TOR: "Toronto Raptors",
   UTA: "Utah Jazz", WAS: "Washington Wizards",
 };
 
@@ -588,7 +588,7 @@ async function fetchPropsFromOddsApi(scoresGameId, req) {
     const fetchEventOdds = async (sportKey) => {
       const r = await oddsFetch(`/sports/${sportKey}/events/${eventId}/odds`, {
         regions: "us",
-        markets: "player_points,player_rebounds,player_assists",
+        markets: "player_points",
         oddsFormat: "american",
         dateFormat: "iso",
       });
