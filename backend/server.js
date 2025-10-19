@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 let GAME_DAY_CACHE = { date: null, games: [] };
 let LAST_CHECK = null;
+
 // ===== INIT =====
 dotenv.config();
 const app = express();
