@@ -7,6 +7,8 @@ import rateLimit from "express-rate-limit";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+let GAME_DAY_CACHE = { date: null, games: [] };
+let LAST_CHECK = null;
 // ===== INIT =====
 dotenv.config();
 const app = express();
@@ -611,23 +613,26 @@ setInterval(async () => {
 app.get("/games/today", async (req, res) => {
   try {
     const today = new Date().toISOString().slice(0, 10);
-    console.log(`[REQ] /games/today starting from ${today}`);
+    const now = Date.now();
 
-    // Scan forward up to 30 days to find the first day with games
-    const out = await findNearestGames("forward", today, 30);
-
-    if (!out.found) {
-      console.warn(`[WARN] No games found within 30 days from ${today}`);
-      return res.json({ found: false, date: null, games: [] });
+    // reuse within same day
+    if (GAME_DAY_CACHE.date && LAST_CHECK && new Date(LAST_CHECK).getDate() === new Date().getDate()) {
+      console.log("[CACHE HIT] Returning cached game day", GAME_DAY_CACHE.date);
+      return res.json({ found: true, date: GAME_DAY_CACHE.date, games: GAME_DAY_CACHE.games });
     }
 
-    console.log(`[FOUND] ${out.games.length} games on ${out.date}`);
-    res.json(out);
+    console.log("[SCAN] Finding next game day from", today);
+    const result = await findNearestGames("forward", today, 30);
+    LAST_CHECK = now;
+    if (result.found) GAME_DAY_CACHE = { date: result.date, games: result.games };
+
+    res.json(result);
   } catch (e) {
-    console.error("Error in /games/today:", e);
-    res.status(500).json({ found: false, date: null, games: [], error: "games_today_failed" });
+    console.error(e);
+    res.status(500).json({ found: false, date: null, games: [], error: String(e) });
   }
 });
+
 
 
 // ===== START =====
