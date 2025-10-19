@@ -2,61 +2,54 @@ document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
   const heading = document.getElementById("games-heading");
 
-  // Helper for heading and accessibility
-  function setHeadingTo(dateYMD, found) {
+  const setHeadingTo = (dateYMD, found) => {
     if (!heading) return;
     const label = found ? `Games for ${dateYMD}` : "No games found";
     heading.textContent = label;
     if (container) container.setAttribute("aria-label", label);
-  }
+  };
 
-  // Format today's date in YYYY-MM-DD
-  function todayYMD() {
-    return new Date().toISOString().split("T")[0];
-  }
+  console.log("[GAME DAY INIT] Checking for games...");
 
   try {
-    // 1️⃣ Ask the backend to find the next date (up to 30 days ahead) that has games
-    const from = todayYMD();
-    const nextRes = await fetch(`/games/today`, { cache: "no-store" });
-    if (!nextRes.ok) throw new Error(`Failed to fetch next games (HTTP ${nextRes.status})`);
+    const res = await fetch("/games/today", { cache: "no-store" });
+    if (!res.ok) throw new Error(`Failed (HTTP ${res.status})`);
 
-    const { found, date, games } = await nextRes.json();
+    const { found, date, games } = await res.json();
+    console.log("[GAME DAY SET]", found ? `Next game day found: ${date}` : "None found");
 
-    // 2️⃣ Handle no games within 30 days
     if (!found || !Array.isArray(games) || games.length === 0) {
-      setHeadingTo(from, false);
+      setHeadingTo("N/A", false);
       container.innerHTML = `<p>No scheduled games in the next 30 days.</p>`;
       return;
     }
 
-    // 3️⃣ Display games for the found date
+    // ✅ Use the actual date returned by server (e.g. 2025-10-21)
     setHeadingTo(date, true);
     container.innerHTML = "";
 
     games.forEach((game) => {
-      const article = document.createElement("article");
-      article.className = "slate-card";
-
-      const when = game.DateTime || game.Date || date;
-      const away = game.AwayTeam || game.Visitor || "AWAY";
-      const home = game.HomeTeam || game.Home || "HOME";
+      const when = game.DateTime || game.Day || date;
+      const away = game.AwayTeam || "AWAY";
+      const home = game.HomeTeam || "HOME";
       const id = game.GameID || game.Id || game.ID;
 
+      const article = document.createElement("article");
+      article.className = "slate-card";
       article.innerHTML = `
         <header class="slate-head">
-          <span class="slate-date">${when ? new Date(when).toDateString() : date}</span>
+          <span class="slate-date">${new Date(when).toDateString()}</span>
         </header>
         <div class="slate-match">
           <div class="team">
-            <img src="assets/img/${String(away).toLowerCase()}.svg" alt="${away}"
-                 onerror="this.src='assets/img/${String(away).toLowerCase()}.png';">
+            <img src="assets/img/${away.toLowerCase()}.svg" alt="${away}"
+                 onerror="this.src='assets/img/${away.toLowerCase()}.png';">
             <span class="abbr">${away}</span>
           </div>
           <span class="at">AT</span>
           <div class="team">
-            <img src="assets/img/${String(home).toLowerCase()}.svg" alt="${home}"
-                 onerror="this.src='assets/img/${String(home).toLowerCase()}.png';">
+            <img src="assets/img/${home.toLowerCase()}.svg" alt="${home}"
+                 onerror="this.src='assets/img/${home.toLowerCase()}.png';">
             <span class="abbr">${home}</span>
           </div>
         </div>
@@ -68,7 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       container.appendChild(article);
     });
   } catch (err) {
-    console.error(err);
+    console.error("Game load failed:", err);
     setHeadingTo("Unknown", false);
     container.innerHTML = `<p class="error">Error loading games: ${err.message}</p>`;
   }
