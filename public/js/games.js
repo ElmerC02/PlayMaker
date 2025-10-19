@@ -1,68 +1,46 @@
+// public/js/games.js
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
-  const heading = document.getElementById("games-heading");
+  const heading = document.querySelector("h2");
 
-  const setHeadingTo = (dateYMD, found) => {
-    if (!heading) return;
-    const label = found ? `Games for ${dateYMD}` : "No games found";
-    heading.textContent = label;
-    if (container) container.setAttribute("aria-label", label);
-  };
+  const setHeading = (label) => (heading.textContent = label);
 
   console.log("[GAME DAY INIT] Checking for games...");
 
   try {
     const res = await fetch("/games/today", { cache: "no-store" });
-    if (!res.ok) throw new Error(`Failed (HTTP ${res.status})`);
+    const out = await res.json();
 
-    const { found, date, games } = await res.json();
-    console.log("[GAME DAY SET]", found ? `Next game day found: ${date}` : "None found");
+    console.log("[GAME DAY SET]", out);
 
-    if (!found || !Array.isArray(games) || games.length === 0) {
-      setHeadingTo("N/A", false);
-      container.innerHTML = `<p>No scheduled games in the next 30 days.</p>`;
+    if (!out.found || !Array.isArray(out.games) || out.games.length === 0) {
+      setHeading("No games found");
+      container.innerHTML = `<p>No games scheduled within the next 30 days.</p>`;
       return;
     }
 
-    // ✅ Use the actual date returned by server (e.g. 2025-10-21)
-    setHeadingTo(date, true);
-    container.innerHTML = "";
+    // ✅ Show the actual date found by backend (e.g., 2025-10-21)
+    setHeading(`Games for ${out.date}`);
 
-    games.forEach((game) => {
-      const when = game.DateTime || game.Day || date;
-      const away = game.AwayTeam || "AWAY";
-      const home = game.HomeTeam || "HOME";
-      const id = game.GameID || game.Id || game.ID;
-
-      const article = document.createElement("article");
-      article.className = "slate-card";
-      article.innerHTML = `
-        <header class="slate-head">
-          <span class="slate-date">${new Date(when).toDateString()}</span>
-        </header>
-        <div class="slate-match">
-          <div class="team">
-            <img src="assets/img/${away.toLowerCase()}.svg" alt="${away}"
-                 onerror="this.src='assets/img/${away.toLowerCase()}.png';">
-            <span class="abbr">${away}</span>
-          </div>
-          <span class="at">AT</span>
-          <div class="team">
-            <img src="assets/img/${home.toLowerCase()}.svg" alt="${home}"
-                 onerror="this.src='assets/img/${home.toLowerCase()}.png';">
-            <span class="abbr">${home}</span>
-          </div>
-        </div>
-        <div class="slate-actions">
-          <a href="game.html?id=${encodeURIComponent(id)}&home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}"
-             class="btn slate-primary">Make Picks</a>
-        </div>
-      `;
-      container.appendChild(article);
-    });
+    container.innerHTML = out.games
+      .map((g) => {
+        const when = new Date(g.DateTime || g.Day || out.date).toDateString();
+        return `
+          <article class="slate-card">
+            <header><span>${when}</span></header>
+            <div class="slate-match">
+              <span>${g.AwayTeam}</span> @ <span>${g.HomeTeam}</span>
+            </div>
+            <div class="slate-actions">
+              <a href="game.html?id=${g.GameID}" class="btn slate-primary">Make Picks</a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   } catch (err) {
-    console.error("Game load failed:", err);
-    setHeadingTo("Unknown", false);
-    container.innerHTML = `<p class="error">Error loading games: ${err.message}</p>`;
+    console.error("Game load error:", err);
+    setHeading("Error loading games");
+    container.innerHTML = `<p>${err.message}</p>`;
   }
 });
