@@ -153,6 +153,30 @@ function formatToSportsDataIO(dateStr) {
   }
 }
 
+app.get("/games/today", async (req, res) => {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const now = Date.now();
+
+    // reuse within same day
+    if (GAME_DAY_CACHE.date && LAST_CHECK && new Date(LAST_CHECK).getDate() === new Date().getDate()) {
+      console.log("[CACHE HIT] Returning cached game day", GAME_DAY_CACHE.date);
+      return res.json({ found: true, date: GAME_DAY_CACHE.date, games: GAME_DAY_CACHE.games });
+    }
+
+    console.log("[SCAN] Finding next game day from", today);
+    const result = await findNearestGames("forward", today, 30);
+    LAST_CHECK = now;
+    if (result.found) GAME_DAY_CACHE = { date: result.date, games: result.games };
+
+    res.json(result);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ found: false, date: null, games: [], error: String(e) });
+  }
+});
+
+
 app.get("/games/:date", async (req, res) => {
   try {
     const rawDate = String(req.params.date || "").trim();
@@ -608,32 +632,6 @@ setInterval(async () => {
     await findNextGameDay();
   }
 }, 60 * 1000); // check every minute to catch the midnight window
-
-// endpoint for frontend to get the correct date
-app.get("/games/today", async (req, res) => {
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-    const now = Date.now();
-
-    // reuse within same day
-    if (GAME_DAY_CACHE.date && LAST_CHECK && new Date(LAST_CHECK).getDate() === new Date().getDate()) {
-      console.log("[CACHE HIT] Returning cached game day", GAME_DAY_CACHE.date);
-      return res.json({ found: true, date: GAME_DAY_CACHE.date, games: GAME_DAY_CACHE.games });
-    }
-
-    console.log("[SCAN] Finding next game day from", today);
-    const result = await findNearestGames("forward", today, 30);
-    LAST_CHECK = now;
-    if (result.found) GAME_DAY_CACHE = { date: result.date, games: result.games };
-
-    res.json(result);
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ found: false, date: null, games: [], error: String(e) });
-  }
-});
-
-
 
 // ===== START =====
 const PORT = process.env.PORT || 5000;
