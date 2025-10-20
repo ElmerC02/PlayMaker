@@ -499,47 +499,51 @@ async function buildPlayerMap(homeAbbr, awayAbbr) {
 }
 
 function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
-  const INTEREST = new Map([
-    ["player_points", "points"],
-    ["player_rebounds", "rebounds"],
-    ["player_assists", "assists"],
-  ]);
-
   const out = [];
-  if (!eventOdds || !Array.isArray(eventOdds.bookmakers)) return out;
+  const BOOK_KEY = "bovada"; // only pull from Bovada
+  const MARKET_KEY = "player_points"; // only player points
 
-  for (const book of eventOdds.bookmakers) {
-    if (!Array.isArray(book.markets)) continue;
-    for (const m of book.markets) {
-      const marketKey = INTEREST.get(m.key);
-      if (!marketKey) continue;
-      const outcomes = Array.isArray(m.outcomes) ? m.outcomes : [];
-      const seen = new Set();
-      for (const o of outcomes) {
-        const playerName = (o.name || "").trim();
-        if (!playerName || seen.has(norm(playerName))) continue;
-        seen.add(norm(playerName));
-        const line = Number(o.point);
-        if (!Number.isFinite(line)) continue;
+  // Find Bovada among all bookmakers
+  const bovada = eventOdds.bookmakers.find(b => b.key === BOOK_KEY);
+  if (!bovada) return out;
 
-        const info = playerMap.get(norm(playerName));
-        if (!info?.id) continue;
+  // Find the player_points market
+  const market = bovada.markets.find(m => m.key === MARKET_KEY);
+  if (!market) return out;
 
-        out.push({
-          PlayerID: info.id,
-          Name: playerName,
-          Team: info.team || "",
-          Position: info.pos || "",
-          StatType: marketKey,
-          OverUnderPoints: line,
-          Line: line,
-        });
+  for (const o of market.outcomes) {
+    const playerName = (o.description || "").trim(); // Bovada uses "description" for player names
+    if (!playerName) continue;
+
+    // Match player name to SportsDataIO player map
+    let info = playerMap.get(norm(playerName));
+    if (!info) {
+      // Fuzzy match fallback (helps match "Jabari Smith Jr" vs "Jabari Smith")
+      const lower = norm(playerName);
+      for (const [k, v] of playerMap.entries()) {
+        if (lower.includes(k) || k.includes(lower)) {
+          info = v;
+          break;
+        }
       }
     }
-    break;
+
+    // If matched, push prop entry
+    if (info?.id) {
+      out.push({
+        PlayerID: info.id,
+        Name: playerName,
+        StatType: "points",
+        Line: Number(o.point),
+        Price: o.price,
+        Book: "Bovada"
+      });
+    }
   }
+
   return out;
 }
+
 
 async function fetchPropsFromOddsApi(scoresGameId, req) {
   try {
