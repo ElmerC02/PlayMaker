@@ -71,6 +71,6 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           # ✅ Must match the *exact* App Service name from Azure portal
-          app-name: playmaker-proxy-bgbfaxatc8a4b6dn
+          app-name: playmaker-proxy
           slot-name: Production
           package: .
