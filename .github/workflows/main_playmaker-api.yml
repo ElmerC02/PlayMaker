@@ -1,46 +1,36 @@
-name: Deploy site+backend (root)
-
+name: Deploy API (server/)
 on:
   push:
     branches: [ main ]
     paths:
-      - "backend/**"
-      - "public/**"
-      - ".github/workflows/deploy-root.yml"
+      - "server/**"
+      - ".github/workflows/main_playmaker-api.yml"
   workflow_dispatch:
-
-concurrency:
-  group: playmaker-proxy-deploy
-  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
 
-      - name: Install & build backend
+      - name: Install & build (server/)
         run: |
-          cd backend
-          npm install
-          npm run build --if-present
-          npm prune --production
+          npm ci --prefix server
+          npm run build --if-present --prefix server
+          npm prune --omit=dev --prefix server
 
-      # 🕐 wait to prevent Azure lock
-      - name: Wait for Azure to unlock
-        run: sleep 45
+      # NEW: zip the *contents* of /server so they deploy to wwwroot/
+      - name: Zip server contents
+        working-directory: server
+        run: zip -qr ../app.zip .
 
-      - name: Deploy to Azure WebApp
+      - name: Deploy to Azure Web App (API)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: playmaker-proxy-bgbfaxatc8a4b6dn   # ✅ must match portal
+          app-name: playmaker-api
           slot-name: Production
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: .
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
+          package: app.zip
