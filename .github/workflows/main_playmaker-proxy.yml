@@ -57,7 +57,7 @@ jobs:
 
       # 🕐 wait briefly to avoid Azure OneDeploy conflict
       - name: Wait for Azure to unlock
-        run: sleep 45
+        run: sleep 60
 
       - name: Login to Azure
         uses: azure/login@v2
@@ -69,7 +69,7 @@ jobs:
       - name: Deploy to Azure Web App (ZipDeploy fallback)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: playmaker-proxy
+          app-name: playmaker-proxy-bgbfaxatc8a4b6dn
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
           package: .
