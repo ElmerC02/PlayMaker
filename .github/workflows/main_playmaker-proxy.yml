@@ -69,7 +69,7 @@ jobs:
       - name: Deploy to Azure Web App (ZipDeploy fallback)
         uses: azure/webapps-deploy@v3
         with:
-          app-name: playmaker-proxy-bgbfaxatc8a4b6dn
+          app-name: playmaker-proxy
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
           package: .
