@@ -32,6 +32,11 @@ jobs:
           npm run build --if-present
           npm prune --production
 
+      # ✅ Create a proper ZIP artifact to deploy
+      - name: Zip backend contents
+        working-directory: backend
+        run: zip -qr ../backend.zip .
+
       - name: Wait to prevent Azure lock
         run: sleep 45
 
@@ -41,5 +46,5 @@ jobs:
           app-name: playmaker-proxy
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: backend
+          package: backend.zip
           type: zip
