@@ -1,50 +1,28 @@
-name: Deploy Proxy + Site
-
+name: Deploy site+backend (root)
 on:
   push:
     branches: [ main ]
     paths:
       - "backend/**"
       - "public/**"
-      - ".github/workflows/main_playmaker-proxy.yml"
+      - ".github/workflows/deploy-root.yml"
   workflow_dispatch:
-
-concurrency:
-  group: playmaker-proxy-deploy
-  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Install & build backend
-        working-directory: backend
-        run: |
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: |
+          cd backend
           npm install
           npm run build --if-present
           npm prune --production
-
-      # ✅ Create a proper ZIP artifact to deploy
-      - name: Zip backend contents
-        working-directory: backend
-        run: zip -qr ../backend.zip .
-
-      - name: Wait to prevent Azure lock
-        run: sleep 45
-
-      - name: Deploy to Azure Web App (Proxy)
-        uses: azure/webapps-deploy@v3
+      - uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: backend.zip
-          type: zip
+          package: .   # deploys whole repo (backend + public)

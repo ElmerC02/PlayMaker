@@ -1,5 +1,4 @@
-name: Deploy API (server)
-
+name: Deploy API (server/)
 on:
   push:
     branches: [ main ]
@@ -8,36 +7,25 @@ on:
       - ".github/workflows/main_playmaker-api.yml"
   workflow_dispatch:
 
-concurrency:
-  group: playmaker-api-deploy
-  cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
 
       - name: Install & build (server/)
-        working-directory: server
         run: |
-          npm install
-          npm run build --if-present
-          npm prune --production
+          npm ci --prefix server
+          npm run build --if-present --prefix server
+          npm prune --omit=dev --prefix server
 
+      # NEW: zip the *contents* of /server so they deploy to wwwroot/
       - name: Zip server contents
         working-directory: server
         run: zip -qr ../app.zip .
-
-      - name: Wait to prevent Azure lock
-        run: sleep 45
 
       - name: Deploy to Azure Web App (API)
         uses: azure/webapps-deploy@v3
@@ -46,4 +34,3 @@ jobs:
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
           package: app.zip
-          type: zip
