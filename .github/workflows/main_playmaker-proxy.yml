@@ -1,4 +1,5 @@
 name: Deploy site+backend (root)
+
 on:
   push:
     branches: [ main ]
@@ -8,21 +9,38 @@ on:
       - ".github/workflows/deploy-root.yml"
   workflow_dispatch:
 
+concurrency:
+  group: playmaker-proxy-deploy
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: "20" }
-      - run: |
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install & build backend
+        run: |
           cd backend
           npm install
           npm run build --if-present
           npm prune --production
-      - uses: azure/webapps-deploy@v3
+
+      # 🕐 short wait so Azure unlocks previous deployment
+      - name: Wait for Azure to unlock
+        run: sleep 30
+
+      - name: Deploy to Azure WebApp
+        uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: .   # deploys whole repo (backend + public)
+          package: .
