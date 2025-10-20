@@ -48,7 +48,7 @@ jobs:
 
       # 🕐 5️⃣ Wait to avoid Azure deployment conflicts
       - name: Wait for Azure to unlock
-        run: sleep 60
+        run: sleep 90
 
       # 6️⃣ Login to Azure
       - name: Login to Azure
@@ -67,3 +67,4 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
           package: ./deploy.zip
           type: zip
+          clean: true
