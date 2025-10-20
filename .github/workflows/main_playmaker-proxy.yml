@@ -1,70 +1,28 @@
-# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
-# More GitHub Actions for Azure: https://github.com/Azure/actions
-
-name: Build and deploy Node.js app to Azure Web App - playmaker-proxy
-
+name: Deploy site+backend (root)
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
+    paths:
+      - "backend/**"
+      - "public/**"
+      - ".github/workflows/deploy-root.yml"
   workflow_dispatch:
 
-concurrency:
-  group: playmaker-proxy-deploy
-  cancel-in-progress: true
-
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-
     steps:
-      # 1️⃣ Checkout source
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # 2️⃣ Setup Node.js
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      # 3️⃣ Install dependencies and build from backend folder
-      - name: Install & build backend
-        working-directory: backend
-        run: |
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: |
+          cd backend
           npm install
           npm run build --if-present
           npm prune --production
-
-      # 4️⃣ Zip the backend for deployment
-      - name: Create deployment package
-        run: |
-          cd backend
-          zip -r ../deploy.zip .
-          cd ..
-
-      # 🕐 5️⃣ Wait to avoid Azure deployment conflicts
-      - name: Wait for Azure to unlock
-        run: sleep 90
-
-      # 6️⃣ Login to Azure
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_04C6FDC37DDF4F1DB5034A0DBBCA6BE3 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_DEEAAD75CE3B4ED9ADEB1896373B98A8 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_98D0C3FF64A54AF191A05155B5C53A43 }}
-
-      # 7️⃣ Deploy the zip package to Azure Web App
-      - name: Deploy to Azure Web App (ZipDeploy)
-        uses: azure/webapps-deploy@v3
+      - uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: ./deploy.zip
-          type: zip
-          clean: true
+          package: .   # deploys whole repo (backend + public)
