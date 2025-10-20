@@ -5,7 +5,7 @@ on:
     paths:
       - "backend/**"
       - "public/**"
-      - ".github/workflows/deploy-root.yml"
+      - ".github/workflows/main_playmaker-proxy.yml"
   workflow_dispatch:
 
 jobs:
