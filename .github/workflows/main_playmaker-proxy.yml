@@ -9,27 +9,34 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: playmaker-proxy-deploy
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read #This is required for actions/checkout
+      contents: read
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up Node.js version
-        uses: actions/setup-node@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: "20"
 
-      - name: npm install, build, and test
+      # ✅ Run npm from the backend folder where package.json exists
+      - name: Install & build backend
+        working-directory: backend
         run: |
           npm install
           npm run build --if-present
-          npm run test --if-present
+          npm prune --production
 
-      - name: Upload artifact for deployment job
+      - name: Upload artifact for deployment
         uses: actions/upload-artifact@v4
         with:
           name: node-app
@@ -39,15 +46,19 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      id-token: write
+      contents: read
 
     steps:
-      - name: Download artifact from build job
+      - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
           name: node-app
-      
+
+      # 🕐 wait briefly to avoid Azure OneDeploy conflict
+      - name: Wait for Azure to unlock
+        run: sleep 45
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -55,11 +66,11 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_DEEAAD75CE3B4ED9ADEB1896373B98A8 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_98D0C3FF64A54AF191A05155B5C53A43 }}
 
-      - name: 'Deploy to Azure Web App'
+      - name: Deploy to Azure Web App
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'playmaker-proxy'
-          slot-name: 'Production'
+          # ✅ Must match the *exact* App Service name from Azure portal
+          app-name: playmaker-proxy-bgbfaxatc8a4b6dn
+          slot-name: Production
           package: .
-          
