@@ -34,3 +34,4 @@ jobs:
           slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
           package: app.zip
+          
