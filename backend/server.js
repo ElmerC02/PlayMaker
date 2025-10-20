@@ -602,7 +602,7 @@ async function fetchPropsFromOddsApi(scoresGameId, req) {
       return [];
     }
 
-    // Find the game from SportsDataIO so we can match teams
+    // Find the game from SportsDataIO
     let game = null;
     for (let i = 0; i < 7 && !game; i++) {
       const date = addDaysStr(ymd(new Date()), i);
@@ -616,7 +616,6 @@ async function fetchPropsFromOddsApi(scoresGameId, req) {
     const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
     const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
 
-    // Match the event in the cached odds
     const events = DAILY_ODDS_CACHE.data || [];
     const event = events.find(
       (ev) =>
