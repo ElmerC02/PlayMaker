@@ -720,8 +720,18 @@ async function findNextGameDay(startDate = ymd(new Date())) {
 // initial check when server starts
 (async () => {
   console.log("[GAME DAY INIT] Checking for games...");
-  await findNextGameDay();
+  const { date, games } = await findNextGameDay();
+
+  if (games && games.length > 0) {
+    console.log(`[INIT] Caching odds for ${games.length} games on ${date}`);
+    try {
+      await cacheOddsForEvents(games);
+    } catch (err) {
+      console.error("[INIT] Failed to cache odds:", err);
+    }
+  }
 })();
+
 
 // schedule daily refresh at midnight
 setInterval(async () => {
