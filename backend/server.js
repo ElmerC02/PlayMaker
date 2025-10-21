@@ -618,44 +618,32 @@ function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
 
 async function fetchPropsFromOddsApi(scoresGameId, req) {
   try {
-    if (!DAILY_ODDS_CACHE?.data) {
-      console.warn("[PROPS] No cached odds available");
+    const eventId = await mapScoresIdToOddsEventId(scoresGameId, req);
+    if (!eventId) {
+      console.warn(`[PROPS] No OddsAPI event ID found for ${scoresGameId}`);
       return [];
     }
 
-    // Find the game from SportsDataIO so we can match teams
-    let game = null;
-    for (let i = 0; i < 7 && !game; i++) {
-      const date = addDaysStr(ymd(new Date()), i);
-      const res = await sdioScores(`${SCORES_BASE}/GamesByDate/${date}`);
-      if (!res.ok) continue;
-      const games = await res.json().catch(() => []);
-      game = (games || []).find((g) => String(g.GameID) === String(scoresGameId));
-    }
+    const { primary } = resolveOddsSportKey(req);
+    const url = `${ODDS_BASE}/sports/${primary}/events/${eventId}/odds?regions=us&markets=player_points&oddsFormat=american&apiKey=${ODDS_KEY}`;
+    console.log("[OddsAPI] Fetching per-event odds:", url);
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`OddsAPI error ${res.status}`);
+    const eventOdds = await res.json();
+
+    const box = await sdioScores(`${SCORES_BASE}/BoxScore/${scoresGameId}`);
+    const game = box.ok ? (await box.json()).Game : null;
     if (!game) return [];
 
-    const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
-    const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
-
-    // Match the event in the cached odds
-    const events = DAILY_ODDS_CACHE.data || [];
-    const event = events.find(
-      (ev) =>
-        norm(ev.home_team) === norm(homeName) &&
-        norm(ev.away_team) === norm(awayName)
-    );
-    if (!event) {
-      console.warn(`[PROPS] No cached event for ${homeName} vs ${awayName}`);
-      return [];
-    }
-
     const playerMap = await buildPlayerMap(game.HomeTeam, game.AwayTeam);
-    return flattenPlayerPropsFromOddsApi(event, playerMap);
+    return flattenPlayerPropsFromOddsApi(eventOdds, playerMap);
   } catch (err) {
     console.error("[PROPS] fetchPropsFromOddsApi failed", err);
     return [];
   }
 }
+
 
 app.get("/props/:id", async (req, res) => {
   try {
