@@ -17,49 +17,42 @@ function toPacificDate(utcTime) {
 /**
  * Build cache using a provided list of events (filtered for today's games)
  */
-export async function cacheOddsForEvents(events = []) {
-  if (!events.length) {
-    console.log("[ODDS CACHE] No events provided to cache.");
+export async function cacheOddsForEvents() {
+  console.log("[ODDS CACHE] Fetching all NBA events from The Odds API...");
+  const res = await fetch(`${API_BASE}/events?regions=us&bookmakers=bovada&markets=player_points&apiKey=${API_KEY}`);
+  if (!res.ok) {
+    console.error(`[ODDS CACHE] Failed to fetch events (${res.status})`);
     return;
   }
 
-  const todayPacific = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Los_Angeles",
-  });
-
+  const events = await res.json();
   const allOdds = [];
+
   for (const ev of events) {
     const { id: eventId, home_team, away_team, commence_time } = ev;
     console.log(`[ODDS CACHE] Fetching player odds for ${home_team} vs ${away_team}`);
-
     const url = `${API_BASE}/events/${eventId}/odds?regions=us&bookmakers=bovada&markets=player_points&oddsFormat=american&apiKey=${API_KEY}`;
-    const res = await fetch(url);
-    if (!res.ok) {
-      console.warn(`[ODDS CACHE] Skipping ${home_team} vs ${away_team} (${res.status})`);
+    const evRes = await fetch(url);
+    if (!evRes.ok) {
+      console.warn(`[ODDS CACHE] Skipping ${home_team} vs ${away_team} (${evRes.status})`);
       continue;
     }
 
-    const oddsData = await res.json();
+    const oddsData = await evRes.json();
     allOdds.push({ eventId, home_team, away_team, commence_time, odds: oddsData });
   }
 
-  // ✅ Build lookup and save
-  const lookup = {};
-  for (const ev of allOdds) {
-    lookup[`${ev.home_team}|${ev.away_team}`.toLowerCase()] = ev.eventId;
-  }
+  fs.writeFileSync(CACHE_FILE, JSON.stringify({
+    timestamp: Date.now(),
+    data: allOdds,
+    lookup: Object.fromEntries(allOdds.map(ev => [
+      `${ev.home_team}|${ev.away_team}`.toLowerCase(), ev.eventId
+    ])),
+  }, null, 2));
 
-  fs.writeFileSync(
-    CACHE_FILE,
-    JSON.stringify({
-      timestamp: Date.now(),
-      data: allOdds,
-      lookup,
-    }, null, 2)
-  );
-
-  console.log(`✅ Cached ${allOdds.length} games with player props for ${todayPacific}`);
+  console.log(`✅ Cached ${allOdds.length} games with player props`);
 }
+
 
 /**
  * Read cache from disk if available
