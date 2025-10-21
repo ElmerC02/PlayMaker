@@ -18,7 +18,6 @@ const TEAM_NAME_MAP = {
   UTA: "Utah Jazz", WAS: "Washington Wizards",
 };
 
-
 // ===== USER =====
 function getUserId() {
   try {
@@ -86,141 +85,76 @@ async function loadGameHeader(game) {
   }
 }
 
-// ===== PROPS NORMALIZATION =====
-function normalizePlayerProps(raw) {
-  const arr = Array.isArray(raw)
-    ? raw
-    : Array.isArray(raw?.Props) ? raw.Props
-    : Array.isArray(raw?.PlayerProps) ? raw.PlayerProps
-    : [];
+// ===== NORMALIZE ODDSAPI PLAYER PROPS =====
+function normalizePlayerProps(oddsEvent) {
+  if (!oddsEvent || !oddsEvent.bookmakers) return [];
 
-  const outMap = new Map();
+  // Only use Bovada player_points
+  const bovada = oddsEvent.bookmakers.find(b => b.key === "bovada" || b.key === "draftkings");
+  if (!bovada) return [];
 
-  const read = (o, keys) => {
-    for (const k of keys) {
-      const v = o?.[k];
-      if (v !== undefined && v !== null && String(v).trim() !== "") return v;
-    }
-    return null;
-  };
+  const market = bovada.markets.find(m => m.key === "player_points");
+  if (!market) return [];
 
-  for (const p of arr) {
-    const pid = Number(read(p, ["PlayerID", "StatsPlayerID", "PlayerId", "Id"])) || 0;
-    if (!pid) continue;
-
-    const first = read(p, ["FirstName"]) || "";
-    const last = read(p, ["LastName"]) || "";
-    const name = read(p, ["Name"]) || `${first} ${last}`.trim() || "Unknown Player";
-    const team = read(p, ["Team", "TeamAbbr"]) || "";
-    const position = read(p, ["Position"]) || "";
-
-    let t = String(read(p, ["StatType", "PropType", "Market"]) || "").toLowerCase();
-    if (!/points|rebounds|assists|pra|three|block|steal|stocks|pts|rebs|asts/.test(t)) {
-      if (/point/i.test(t)) t = "points";
-      else if (/assist/i.test(t)) t = "assists";
-      else if (/rebound/i.test(t)) t = "rebounds";
-    }
-
-    const mktMap = new Map([
-      ["points","points"],["pts","points"],
-      ["rebounds","rebounds"],["rebs","rebounds"],
-      ["assists","assists"],["asts","assists"],
-      ["pra","pra"],["pts+reb+ast","pra"],["pts+reb+asts","pra"],
-      ["threes","threes"],["3pm","threes"],["threepointersmade","threes"],
-      ["blocks","blocks"],["steals","steals"],
-      ["stocks","stocks"],["blk+stl","stocks"],
-    ]);
-    const market = mktMap.get(t) || t || "points";
-
-    const line = Number(read(p, ["Line", "Value", "OverUnder", "OverUnderPoints"]));
-    if (!Number.isFinite(line)) continue;
-
-    if (!outMap.has(pid)) outMap.set(pid, { player_id: pid, name, team, position, markets: [] });
-    const rec = outMap.get(pid);
-    if (!rec.markets.some((x) => x.market === market)) rec.markets.push({ market, line });
+  const players = [];
+  for (const o of market.outcomes) {
+    const name = o.description || o.player || o.name;
+    if (!name) continue;
+    players.push({
+      name,
+      statType: "Points",
+      line: o.point,
+      overPrice: o.name === "Over" ? o.price : null,
+      underPrice: o.name === "Under" ? o.price : null,
+    });
   }
 
-  const out = [];
-  for (const rec of outMap.values()) {
-    rec.markets = rec.markets.filter((m) => ["points","rebounds","assists"].includes(m.market));
-    if (rec.markets.length) out.push(rec);
+  // Combine “Over” and “Under” for each player into a single entry
+  const merged = [];
+  const map = new Map();
+  for (const p of players) {
+    const base = map.get(p.name) || { name: p.name, statType: p.statType, line: p.line, over: null, under: null };
+    if (p.overPrice !== null) base.over = p.overPrice;
+    if (p.underPrice !== null) base.under = p.underPrice;
+    map.set(p.name, base);
   }
-  return out;
+  map.forEach(v => merged.push(v));
+  return merged;
 }
 
-function labelForMarket(market) {
-  switch (market) {
-    case "points": return "Points";
-    case "rebounds": return "Rebounds";
-    case "assists": return "Assists";
-    default: return market;
-  }
-}
-
-// ===== RENDER (LOCKED LINES) =====
-function renderPlayerLinesFromProps(playersWithProps) {
-  const wrap = $("#player-lines");
-  if (!playersWithProps.length) {
-    wrap.innerHTML = `<p class="error">No player lines available for this game.</p>`;
+// ===== RENDER PLAYER PROPS =====
+function renderPlayerLinesFromProps(players) {
+  const wrap = document.getElementById("player-lines");
+  if (!players.length) {
+    wrap.innerHTML = `<p class="error">No player props available for this game.</p>`;
     return;
   }
 
   const frag = document.createDocumentFragment();
-
-  playersWithProps.forEach((p) => {
-    const fs = document.createElement("fieldset");
-    fs.className = "field";
-    fs.dataset.playerId = String(p.player_id);
-
-    const statId = `stat-${p.player_id}`;
-    const lineViewId = `line-${p.player_id}`;
-    const overId = `over-${p.player_id}`;
-    const underId = `under-${p.player_id}`;
-
-    const marketOptions = p.markets
-      .map(m => `<option value="${m.market}" data-line="${m.line}">${labelForMarket(m.market)}</option>`)
-      .join("");
-
-    const defaultLine = p.markets[0]?.line ?? "—";
-
-    fs.innerHTML = `
-      <legend>${p.name} <span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span></legend>
-
-      <div class="field-row">
-        <label for="${statId}">Stat</label>
-        <select id="${statId}" data-player-id="${p.player_id}">
-          ${marketOptions}
-        </select>
+  players.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "player-card";
+    card.innerHTML = `
+      <h4 class="player-name">${p.name}</h4>
+      <div class="prop-line">
+        <strong>${p.statType}:</strong> ${p.line}
       </div>
-
-      <div class="field-row">
-        <span>Line</span>
-        <strong id="${lineViewId}" class="locked-line">${defaultLine}</strong>
+      <div class="prop-choices">
+        <div class="choice">
+          <span>Over</span>
+          <span class="price">+${p.over ?? "—"}</span>
+        </div>
+        <div class="choice">
+          <span>Under</span>
+          <span class="price">${p.under ?? "—"}</span>
+        </div>
       </div>
-
-      <div class="field-row">
-        <span>Pick</span>
-        <label><input type="radio" name="ou-${p.player_id}" id="${overId}" value="over" /> Over</label>
-        <label><input type="radio" name="ou-${p.player_id}" id="${underId}" value="under" /> Under</label>
-      </div>
-
-      <p class="error" id="err-${p.player_id}" hidden></p>
     `;
-    frag.appendChild(fs);
+    frag.appendChild(card);
   });
 
-  $("#player-lines").innerHTML = "";
-  $("#player-lines").appendChild(frag);
-
-  playersWithProps.forEach((p) => {
-    const sel = document.getElementById(`stat-${p.player_id}`);
-    const lineEl = document.getElementById(`line-${p.player_id}`);
-    if (!sel || !lineEl) return;
-    sel.addEventListener("change", () => {
-      const opt = sel.selectedOptions[0];
-      lineEl.textContent = opt?.getAttribute("data-line") ?? "—";
-    });
-  });
+  wrap.innerHTML = "";
+  wrap.appendChild(frag);
 }
 
 // ===== SUBMIT =====
