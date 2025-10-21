@@ -664,12 +664,31 @@ app.get("/player-props/:id", async (req, res) => {
   }
 });
 app.get("/player-props-or-fallback/:id", async (req, res) => {
-  try {
-    const arr = await fetchPropsFromOddsApi(String(req.params.id), req);
-    res.json(arr);
-  } catch {
-    res.json([]);
+  const scoresId = req.params.id;
+  const cache = getCachedOdds();
+
+  if (!cache || !cache.lookup) {
+    console.warn("[PROPS] No odds cache found");
+    return res.status(500).json({ error: "Odds cache unavailable" });
   }
+
+  // Try to identify the correct event using ?home & ?away query params
+  const { home, away } = req.query;
+  const lookupKey = home && away ? `${home}|${away}`.toLowerCase() : null;
+  const eventId = lookupKey ? cache.lookup[lookupKey] : null;
+
+  if (!eventId) {
+    console.warn(`[PROPS] No cached odds for game ${scoresId}`);
+    return res.status(404).json({ error: "No player props found" });
+  }
+
+  const event = cache.data.find(ev => ev.eventId === eventId);
+  if (!event) {
+    console.warn(`[PROPS] Event ${eventId} missing in cache`);
+    return res.status(404).json({ error: "Props missing for event" });
+  }
+
+  res.json(event.odds);
 });
 
 // ===== AUTO-UPDATE NEXT GAME DATE =====
