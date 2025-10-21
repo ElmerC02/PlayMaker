@@ -480,17 +480,14 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
     return null;
   }
 
-  // ✅ NEW — if cache already contains this matchup, skip API
+  // ✅ Try cache lookup first
   const cached = getCachedOdds();
-  if (cached && cached.length) {
-    const home = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
-    const away = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
-    const match = cached.find(ev =>
-      norm(ev.home_team) === norm(home) && norm(ev.away_team) === norm(away)
-    );
-    if (match?.id) {
-      console.log(`[CACHE MATCH] Found event ID for ${home} vs ${away} in cache`);
-      return match.id;
+  if (cached && cached.lookup) {
+    const key = `${TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam}|${TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam}`.toLowerCase();
+    const eventId = cached.lookup[key];
+    if (eventId) {
+      console.log(`[CACHE MATCH] Found eventId ${eventId} for ${key}`);
+      return eventId;
     }
   }
 

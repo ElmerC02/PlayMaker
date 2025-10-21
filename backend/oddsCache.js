@@ -42,13 +42,23 @@ export async function cacheOddsForEvents(events = []) {
     allOdds.push({ eventId, home_team, away_team, commence_time, odds: oddsData });
   }
 
+  // After collecting all events for today
+  const lookup = {};
+  for (const ev of todaysEvents) {
+    const home = ev.home_team;
+    const away = ev.away_team;
+    lookup[`${home}|${away}`.toLowerCase()] = ev.id;
+  }
+
   fs.writeFileSync(
     CACHE_FILE,
-    JSON.stringify({ date: today, timestamp: Date.now(), events: allOdds }, null, 2)
+    JSON.stringify({
+      timestamp: Date.now(),
+      data: todaysEvents,
+      lookup,
+    })
   );
-
-  console.log(`✅ Cached ${allOdds.length} games with player props for ${today}`);
-}
+  console.log(`✅ Cached ${todaysEvents.length} games with player props for ${todayPacific}`);
 
 export function getCachedOdds() {
   if (!fs.existsSync(CACHE_FILE)) return null;
