@@ -24,9 +24,9 @@ app.use((req, _res, next) => {
 });
 
 const ALLOWED_ORIGINS = new Set([
-  "https://playmaker.eocyber.net",  // frontend
-  "https://api.eocyber.net",        // internal API
-  "http://localhost:5173",          // local frontend dev
+  "https://eocyber.net",           // ✅ actual frontend
+  "https://proxy.eocyber.net",     // proxy itself
+  "https://api.eocyber.net",       // internal API if used
 ]);
 
 app.use(cors({
