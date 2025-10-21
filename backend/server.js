@@ -24,21 +24,27 @@ app.use((req, _res, next) => {
 });
 
 const ALLOWED_ORIGINS = new Set([
-  "https://eocyber.net",           // ✅ actual frontend
-  "https://proxy.eocyber.net",     // proxy itself
-  "https://api.eocyber.net",       // internal API if used
+  "https://eocyber.net",          // ✅ your real frontend
+  "https://www.eocyber.net",      // optional www
+  "https://proxy.eocyber.net",    // proxy itself
+  "https://api.eocyber.net",      // internal API
+  "http://localhost:5173"         // local dev
 ]);
 
 app.use(cors({
   origin(origin, cb) {
-    if (!origin) return cb(null, true);
-    if (ALLOWED_ORIGINS.has(origin)) return cb(null, true);
+    // Allow same-origin requests, frontend, and direct calls
+    if (!origin || ALLOWED_ORIGINS.has(origin)) {
+      return cb(null, true);
+    }
+    console.warn("Blocked CORS origin:", origin);
     return cb(new Error("CORS not allowed"), false);
   },
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 }));
+
 
 app.use(express.json());
 
