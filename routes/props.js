@@ -1,18 +1,35 @@
 // routes/props.js
+// =====================================
+//  Player Props Route — SportsDataIO Proxy
+//  Works for both local dev and production
+//  Exposed via proxy.eocyber.net/api/player-props-or-fallback/:gameId
+// =====================================
+
 import express from "express";
 import fetch from "node-fetch";
 
 const router = express.Router();
 
-// ENV you should already have configured for other SDIO routes
-const SDIO_KEY = process.env.SDIO_KEY;                // required
-const SDIO_BASE = process.env.SDIO_BASE || "https://api.sportsdata.io";
-const LEAGUE = process.env.SDIO_LEAGUE || "nba";      // adjust if needed
-const FORMAT = "json";
+// ------------------------------
+// ENV VARS (set in proxy server .env)
+// ------------------------------
+const SDIO_KEY   = process.env.SDIO_KEY; // required
+const SDIO_BASE  = process.env.SDIO_BASE  || "https://api.sportsdata.io";
+const SDIO_LEAGUE = process.env.SDIO_LEAGUE || "nba";
+const FORMAT     = "json";
 
-// Simple fetch that throws on !ok
+if (!SDIO_KEY) {
+  console.error("[SDIO] Missing API key. Set SDIO_KEY in your environment.");
+}
+
+// ------------------------------
+// HELPER: safe fetch wrapper
+// ------------------------------
 async function getJson(url) {
-  const res = await fetch(url, { headers: { "Ocp-Apim-Subscription-Key": SDIO_KEY } });
+  const res = await fetch(url, {
+    headers: { "Ocp-Apim-Subscription-Key": SDIO_KEY },
+  });
+
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     const err = new Error(`SDIO ${res.status} ${url}`);
@@ -23,20 +40,24 @@ async function getJson(url) {
   return res.json();
 }
 
-// Normalize various SDIO shapes into:
-// [{ PlayerID, Name, Team, Position, StatType, Line }, ...]
+// ------------------------------
+// NORMALIZER: flatten varied SDIO structures
+// ------------------------------
 function normalizeProps(raw) {
   const arr = Array.isArray(raw)
     ? raw
-    : Array.isArray(raw?.PlayerProps) ? raw.PlayerProps
-    : Array.isArray(raw?.Props) ? raw.Props
-    : [];
+    : Array.isArray(raw?.PlayerProps)
+      ? raw.PlayerProps
+      : Array.isArray(raw?.Props)
+        ? raw.Props
+        : [];
 
   const out = [];
 
   const read = (o, keys) => {
     for (const k of keys) {
-      if (o?.[k] !== undefined && o?.[k] !== null && String(o[k]).trim() !== "") return o[k];
+      const v = o?.[k];
+      if (v !== undefined && v !== null && String(v).trim() !== "") return v;
     }
     return null;
   };
@@ -51,72 +72,85 @@ function normalizeProps(raw) {
     const Team      = read(p, ["Team", "TeamAbbr"]) || "";
     const Position  = read(p, ["Position"]) || "";
 
-    let StatType = (String(read(p, ["StatType", "PropType", "Market"]) || "").toLowerCase());
+    let StatType = String(read(p, ["StatType", "PropType", "Market"]) || "").toLowerCase();
     if (!/points|reb|assist|pra|three|block|steal|stocks|ast|reb/.test(StatType)) {
       if (/point/i.test(StatType)) StatType = "points";
       else if (/assist/i.test(StatType)) StatType = "assists";
       else if (/rebound/i.test(StatType)) StatType = "rebounds";
     }
 
-    const n = Number(read(p, ["Line", "Value", "OverUnder", "OverUnderPoints"]));
-    if (!Number.isFinite(n)) continue;
+    const Line = Number(read(p, ["Line", "Value", "OverUnder", "OverUnderPoints"]));
+    if (!Number.isFinite(Line)) continue;
 
-    out.push({ PlayerID, Name, Team, Position, StatType, Line: n });
+    out.push({ PlayerID, Name, Team, Position, StatType, Line });
   }
+
   return out;
 }
 
-// Tries multiple SDIO endpoints for props by GameID
+// ------------------------------
+// FETCHER: Try multiple SportsDataIO endpoints
+// ------------------------------
 async function fetchPropsByGame(gameId) {
   const urls = [
-    // Odds API – PlayerProps by Game
-    `${SDIO_BASE}/v3/${LEAGUE}/odds/${FORMAT}/PlayerPropsByGameID/${gameId}`,
-    // Alternate (some subscriptions expose combined props)
-    `${SDIO_BASE}/v3/${LEAGUE}/odds/${FORMAT}/PlayerPropsByGame/${gameId}`,
+    `${SDIO_BASE}/v3/${SDIO_LEAGUE}/odds/${FORMAT}/PlayerPropsByGameID/${gameId}`,
+    `${SDIO_BASE}/v3/${SDIO_LEAGUE}/odds/${FORMAT}/PlayerPropsByGame/${gameId}`,
   ];
 
   let lastErr;
   for (const u of urls) {
     try {
-      const j = await getJson(u);
-      const norm = normalizeProps(j);
+      const data = await getJson(u);
+      const norm = normalizeProps(data);
       if (norm.length) return norm;
-    } catch (e) {
-      lastErr = e;
+    } catch (err) {
+      lastErr = err;
     }
   }
   if (lastErr) throw lastErr;
   return [];
 }
 
-// GET /player-props-or-fallback/:gameId
+// ------------------------------
+// ROUTES
+// ------------------------------
+
+// ✅ GET /player-props-or-fallback/:gameId
 router.get("/player-props-or-fallback/:gameId", async (req, res) => {
   const gameId = req.params.gameId;
+
   try {
     const props = await fetchPropsByGame(gameId);
+
+    // Return empty but valid shape when no data
     if (!props.length) {
-      // “best effort” empty but 200, so the client can show “no props yet” without crashing
       return res.status(200).json({ Props: [] });
     }
+
     res.json({ Props: props });
   } catch (err) {
-    // if SDIO says 404 or 204, still respond 200 with empty list
     if (err?.status === 404 || err?.status === 204) {
       return res.status(200).json({ Props: [] });
     }
-    console.error("player-props error:", err);
-    res.status(502).json({ error: "Upstream props error", detail: String(err?.message || err) });
+
+    console.error(`[Props] Error for game ${gameId}:`, err.message || err);
+    res.status(502).json({
+      error: "Upstream SportsDataIO error",
+      detail: String(err?.message || err),
+    });
   }
 });
 
-// Backwards-compat aliases (so your client can try any of these)
-router.get("/player-props/:gameId", async (req, res) => {
+// Aliases for backward compatibility
+router.get("/player-props/:gameId", (req, res, next) => {
   req.url = `/player-props-or-fallback/${req.params.gameId}`;
-  router.handle(req, res);
-});
-router.get("/props/:gameId", async (req, res) => {
-  req.url = `/player-props-or-fallback/${req.params.gameId}`;
-  router.handle(req, res);
+  next();
 });
 
+router.get("/props/:gameId", (req, res, next) => {
+  req.url = `/player-props-or-fallback/${req.params.gameId}`;
+  next();
+});
+
+// ------------------------------
 export default router;

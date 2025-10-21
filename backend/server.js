@@ -24,7 +24,23 @@ app.use((req, _res, next) => {
   next();
 });
 
-app.use(cors());
+const ALLOWED_ORIGINS = new Set([
+  "https://playmaker.eocyber.net",  // frontend
+  "https://api.eocyber.net",        // internal API
+  "http://localhost:5173",          // local frontend dev
+]);
+
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true);
+    if (ALLOWED_ORIGINS.has(origin)) return cb(null, true);
+    return cb(new Error("CORS not allowed"), false);
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+}));
+
 app.use(express.json());
 
 // Trust front proxy so the limiter sees real client IPs

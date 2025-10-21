@@ -10,7 +10,11 @@ const app = express();
 const ALLOWED_ORIGINS = new Set([
   "https://proxy.eocyber.net",
   "https://api.eocyber.net",
+  "https://playmaker.eocyber.net", // your frontend
+  "http://localhost:5173",         // local dev frontend
+  "http://localhost:8080",         // local proxy
 ]);
+
 
 app.use(
   cors({
@@ -841,7 +845,7 @@ app.post("/api/packs/open-sealed", async (req, res) => {
 });
 
 /* ================ START ================== */
-const PORT = process.env.PORT || 5175;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`✅ PlayMaker API listening on http://localhost:${PORT}`);
+  console.log(`✅ PlayMaker API running on port ${PORT} (${process.env.NODE_ENV || "dev"})`);
 });

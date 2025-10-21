@@ -1,12 +1,22 @@
 // ===== PlayMaker API Layer =====
+// Auto-switch between local and production endpoints
 
-// Use your deployed Azure endpoint — adjust if needed
-// Example: https://proxy.eocyber.net  (no /api unless your routes include it)
-const BASE_URL = "https://proxy.eocyber.net";  
+const IS_LOCAL =
+  location.hostname === "localhost" || location.hostname === "127.0.0.1";
 
-// Save a pick to backend
+// Proxy handles SportsData/game data routes
+const PROXY_BASE = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
+
+// API handles database/user data routes
+const API_BASE = IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net";
+
+// ============================
+// PICKS (DB/API SERVER)
+// ============================
+
+/** Save a pick to backend database */
 export async function savePick(pick) {
-  const res = await fetch(`${BASE_URL}/api/picks`, {
+  const res = await fetch(`${API_BASE}/api/picks`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(pick),
@@ -16,18 +26,23 @@ export async function savePick(pick) {
   return data;
 }
 
-// Get all games for a specific date (YYYY-MM-DD)
+// ============================
+// GAMES (PROXY SERVER)
+// ============================
+
+/** Get all games for a specific date (YYYY-MM-DD) */
 export async function getGames(date) {
-  const res = await fetch(`${BASE_URL}/games/${date}`, { cache: "no-store" });
+  const res = await fetch(`${PROXY_BASE}/games/${date}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Failed to fetch games for ${date}`);
   return res.json();
 }
 
-// Find next date that has scheduled games (up to 30 days ahead)
+/** Find next date that has scheduled games (up to 30 days ahead) */
 export async function getNextGames(fromDate = new Date().toISOString().split("T")[0]) {
-  const res = await fetch(`${BASE_URL}/games/next?from=${encodeURIComponent(fromDate)}&days=30`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${PROXY_BASE}/games/next?from=${encodeURIComponent(fromDate)}&days=30`,
+    { cache: "no-store" }
+  );
   if (!res.ok) throw new Error(`Failed to fetch next games (HTTP ${res.status})`);
   return res.json();
 }
