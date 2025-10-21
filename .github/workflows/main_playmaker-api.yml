@@ -1,4 +1,5 @@
-name: Deploy API (server/)
+name: Deploy API (api.eocyber.net)
+
 on:
   push:
     branches: [ main ]
@@ -12,26 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with:
+          node-version: "20"
 
-      - name: Install & build (server/)
-        run: |
-          npm ci --prefix server
-          npm run build --if-present --prefix server
-          npm prune --omit=dev --prefix server
+      - run: |
+          cd server
+          npm install
+          npm prune --production
+          zip -r ../api.zip . -x "**/node_modules/**"
 
-      # NEW: zip the *contents* of /server so they deploy to wwwroot/
-      - name: Zip server contents
-        working-directory: server
-        run: zip -qr ../app.zip .
-
-      - name: Deploy to Azure Web App (API)
-        uses: azure/webapps-deploy@v3
+      - uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-api
-          slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
-          package: app.zip
-          
+          package: api.zip

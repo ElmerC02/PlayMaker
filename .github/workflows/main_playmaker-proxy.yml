@@ -1,11 +1,13 @@
-name: Deploy site+backend (root)
+name: Deploy Proxy (proxy.eocyber.net)
+
 on:
   push:
     branches: [ main ]
     paths:
       - "backend/**"
-      - "public/**"
-      - ".github/workflows/deploy-root.yml"
+      - "routes/**"
+      - "server.js"
+      - ".github/workflows/main_playmaker-proxy.yml"
   workflow_dispatch:
 
 jobs:
@@ -14,15 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with:
+          node-version: "20"
+
       - run: |
           cd backend
           npm install
-          npm run build --if-present
           npm prune --production
+          cd ..
+          zip -r proxy.zip backend routes server.js -x "**/node_modules/**"
+
       - uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
-          slot-name: Production
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
-          package: .   # deploys whole repo (backend + public)
+          package: proxy.zip
