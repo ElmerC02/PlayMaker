@@ -478,6 +478,8 @@ function resolveOddsSportKey(req) {
   return { primary: ODDS_SPORT_KEY, fallback: ODDS_PRESEASON_KEY };
 }
 
+import { cacheOddsForEvents } from "./backend/oddsCache.js";
+
 async function mapScoresIdToOddsEventId(scoresId, req) {
   // 1️⃣ Find the game in the daily cache
   const game = GAME_DAY_CACHE.games.find(g => g.GameID === Number(scoresId));
@@ -493,6 +495,7 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
   // 2️⃣ Fetch the Odds API events (once per sport)
   const { primary, fallback } = resolveOddsSportKey(req);
 
+  // Helper function to search for event in a sport key
   const searchSport = async (sportKey) => {
     const evRes = await oddsFetch(`/sports/${sportKey}/events`, {
       dateFormat: "iso",
@@ -501,7 +504,29 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
     if (!evRes.ok) return null;
 
     const events = await evRes.json().catch(() => []);
-    const cand = events.find(ev => {
+    if (!Array.isArray(events)) return null;
+
+    // ✅ Filter to only today's games (Pacific)
+    const todayPacific = new Date().toLocaleDateString("en-CA", {
+      timeZone: "America/Los_Angeles",
+    });
+
+    const todaysEvents = events.filter(
+      ev =>
+        new Date(ev.commence_time).toLocaleDateString("en-CA", {
+          timeZone: "America/Los_Angeles",
+        }) === todayPacific
+    );
+
+    // ✅ Cache once per day (safe outside loop)
+    if (!globalThis.__ODDS_CACHE_DONE && todaysEvents.length) {
+      console.log(`[SERVER] Caching ${todaysEvents.length} events for ${todayPacific}`);
+      await cacheOddsForEvents(todaysEvents);
+      globalThis.__ODDS_CACHE_DONE = true; // prevents re-caching same day
+    }
+
+    // Match event to this game
+    const cand = todaysEvents.find(ev => {
       if (!ev) return false;
       if (norm(ev.home_team) !== norm(homeName)) return false;
       if (norm(ev.away_team) !== norm(awayName)) return false;
@@ -522,8 +547,10 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
   if (!eventId) {
     console.warn(`[PROPS] No OddsAPI event found for ${homeName} vs ${awayName}`);
   }
+
   return eventId;
 }
+
 
 async function buildPlayerMap(homeAbbr, awayAbbr) {
   const [hr, ar] = await Promise.all([
