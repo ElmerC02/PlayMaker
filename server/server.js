@@ -6,29 +6,30 @@ const bcrypt = require("bcryptjs");
 
 const app = express();
 
-/* ================ CORS (fixed) ================ */
 const ALLOWED_ORIGINS = new Set([
   "https://proxy.eocyber.net",
   "https://api.eocyber.net",
-  "https://playmaker.eocyber.net", // your frontend
-  "http://localhost:5173",         // local dev frontend
-  "http://localhost:8080",         // local proxy
+  "https://playmaker.eocyber.net",  // your front-end site
+  "http://localhost:5173",          // Vite local dev
+  "http://localhost:3000"           // optional React dev
 ]);
-
 
 app.use(
   cors({
     origin(origin, cb) {
-      // Allow server-to-server (no Origin) and allowed browser origins
+      // Allow server-to-server, Postman, or no Origin
       if (!origin) return cb(null, true);
+
+      // Allow if in set
       if (ALLOWED_ORIGINS.has(origin)) return cb(null, true);
-      return cb(new Error("CORS: origin not allowed"), false);
+
+      console.warn("❌ Blocked CORS from:", origin);
+      return cb(new Error("CORS: origin not allowed"));
     },
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: false,
+    credentials: true,
   })
 );
+
 
 // Preflight
 app.options("*", cors());
