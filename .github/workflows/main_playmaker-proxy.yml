@@ -24,12 +24,12 @@ jobs:
       - name: Install backend dependencies
         run: |
           cd backend
-          npm ci --omit=dev
+          npm install --omit=dev
 
-      # ✅ Package deployable files
+      # ✅ Package proxy files *including node_modules*
       - name: Package proxy files
         run: |
-          zip -r proxy.zip backend routes server.js -x "**/node_modules/**"
+          zip -r proxy.zip backend routes server.js
 
       # ✅ Deploy to Azure App Service
       - name: Deploy to Azure
