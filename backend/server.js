@@ -551,15 +551,15 @@ async function buildPlayerMap(homeAbbr, awayAbbr) {
 
 function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
   const out = [];
-  const BOOK_KEY = "bovada"; // only pull from Bovada
+  const BOOK_KEY = "draftkings"; // only pull from Bovada
   const MARKET_KEY = "player_points"; // only player points
 
   // Find Bovada among all bookmakers
-  const bovada = eventOdds.bookmakers.find(b => b.key === BOOK_KEY);
-  if (!bovada) return out;
+  const draftkings = eventOdds.bookmakers.find(b => b.key === BOOK_KEY);
+  if (!draftkings) return out;
 
   // Find the player_points market
-  const market = bovada.markets.find(m => m.key === MARKET_KEY);
+  const market = draftkings.markets.find(m => m.key === MARKET_KEY);
   if (!market) return out;
 
   for (const o of market.outcomes) {
@@ -587,7 +587,7 @@ function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
         StatType: "points",
         Line: Number(o.point),
         Price: o.price,
-        Book: "Bovada"
+        Book: "DraftKings"
       });
     }
   }
