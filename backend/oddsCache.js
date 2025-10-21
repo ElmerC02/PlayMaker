@@ -31,7 +31,7 @@ export async function cacheOddsForEvents(events = []) {
     const { id: eventId, home_team, away_team, commence_time } = ev;
     console.log(`[ODDS CACHE] Fetching player odds for ${home_team} vs ${away_team}`);
 
-    const url = `${API_BASE}/events/${eventId}/odds?regions=us&bookmakers=bovada&markets=player_points&oddsFormat=american&apiKey=${API_KEY}`;
+    const url = `${API_BASE}/events/${eventId}/odds?regions=us&bookmakers=draftkings&markets=player_points&oddsFormat=american&apiKey=${API_KEY}`;
     const res = await fetch(url);
     if (!res.ok) {
       console.warn(`[ODDS CACHE] Skipping ${home_team} vs ${away_team} (${res.status})`);

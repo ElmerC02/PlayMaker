@@ -618,6 +618,26 @@ function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
 
 async function fetchPropsFromOddsApi(scoresGameId, req) {
   try {
+    // 1️⃣ Try to use cached odds first
+    const cached = getCachedOdds();
+    if (cached && cached.length) {
+      const game = GAME_DAY_CACHE.games.find(g => g.GameID === Number(scoresGameId));
+      if (game) {
+        const home = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
+        const away = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
+        const match = cached.find(ev =>
+          norm(ev.home_team) === norm(home) && norm(ev.away_team) === norm(away)
+        );
+
+        if (match && match.bookmakers?.length) {
+          console.log(`[CACHE HIT] Using cached odds for ${home} vs ${away}`);
+          const playerMap = await buildPlayerMap(game.HomeTeam, game.AwayTeam);
+          return flattenPlayerPropsFromOddsApi(match, playerMap);
+        }
+      }
+    }
+
+    // 2️⃣ Fallback — fetch fresh odds if not cached
     const eventId = await mapScoresIdToOddsEventId(scoresGameId, req);
     if (!eventId) {
       console.warn(`[PROPS] No OddsAPI event ID found for ${scoresGameId}`);
@@ -643,7 +663,6 @@ async function fetchPropsFromOddsApi(scoresGameId, req) {
     return [];
   }
 }
-
 
 app.get("/props/:id", async (req, res) => {
   try {
