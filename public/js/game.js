@@ -122,7 +122,7 @@ function normalizePlayerProps(oddsEvent) {
   return merged;
 }
 
-// ===== RENDER PLAYER PROPS =====
+// ===== RENDER PLAYER CARDS =====
 function renderPlayerLinesFromProps(players) {
   const wrap = document.getElementById("player-lines");
   if (!players.length) {
@@ -131,31 +131,41 @@ function renderPlayerLinesFromProps(players) {
   }
 
   const frag = document.createDocumentFragment();
-  players.forEach(p => {
+
+  players.forEach((p) => {
     const card = document.createElement("div");
     card.className = "player-card";
+    card.dataset.player = p.name;
+
     card.innerHTML = `
       <h4 class="player-name">${p.name}</h4>
-      <div class="prop-line">
-        <strong>${p.statType}:</strong> ${p.line}
-      </div>
-      <div class="prop-choices">
-        <div class="choice">
-          <span>Over</span>
-          <span class="price">+${p.over ?? "—"}</span>
-        </div>
-        <div class="choice">
-          <span>Under</span>
-          <span class="price">${p.under ?? "—"}</span>
-        </div>
+      <p class="player-line">${p.statType}: <strong>${p.line}</strong></p>
+
+      <div class="btn-group">
+        <button class="btn-prop over-btn" data-choice="over">Over <span class="price">${p.over ?? "—"}</span></button>
+        <button class="btn-prop under-btn" data-choice="under">Under <span class="price">${p.under ?? "—"}</span></button>
       </div>
     `;
+
+    // Add toggle logic: only one button active per player
+    const overBtn = card.querySelector(".over-btn");
+    const underBtn = card.querySelector(".under-btn");
+
+    [overBtn, underBtn].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        overBtn.classList.toggle("selected", btn === overBtn);
+        underBtn.classList.toggle("selected", btn === underBtn);
+        card.dataset.selected = btn.dataset.choice;
+      });
+    });
+
     frag.appendChild(card);
   });
 
   wrap.innerHTML = "";
   wrap.appendChild(frag);
 }
+
 
 // ===== SUBMIT =====
 function isUUID(s){
