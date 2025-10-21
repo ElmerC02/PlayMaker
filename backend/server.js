@@ -724,13 +724,23 @@ async function findNextGameDay(startDate = ymd(new Date())) {
 
   if (games && games.length > 0) {
     console.log(`[INIT] Caching odds for ${games.length} games on ${date}`);
+
+    // 🧭 Convert SportsDataIO fields → OddsAPI event fields
+    const mappedGames = games.map(g => ({
+      id: g.GameID,
+      home_team: g.HomeTeam,
+      away_team: g.AwayTeam,
+      commence_time: g.Day || g.DateTime || g.Date,
+    }));
+
     try {
-      await cacheOddsForEvents(games);
+      await cacheOddsForEvents(mappedGames);
     } catch (err) {
       console.error("[INIT] Failed to cache odds:", err);
     }
   }
 })();
+
 
 
 // schedule daily refresh at midnight
