@@ -6,6 +6,10 @@ import cors from "cors";
 import rateLimit from "express-rate-limit";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import fs from "fs";
+import path from "path";
+import cron from "node-cron";
+
 
 let GAME_DAY_CACHE = { date: null, games: [] };
 let LAST_CHECK = null;
@@ -57,6 +61,29 @@ const SD_SCORES_KEY = process.env.SPORTSDATA_API_KEY || "";
 // The Odds API (player props)
 const ODDS_BASE = "https://api.the-odds-api.com/v4";
 const ODDS_KEY = process.env.ODDS_API_KEY || "";
+
+// ===== DAILY ODDS CACHE =====
+const CACHE_FILE = path.join(__dirname, "dailyOdds.json");
+let DAILY_ODDS_CACHE = null;
+
+function loadCachedOdds() {
+  if (fs.existsSync(CACHE_FILE)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
+      DAILY_ODDS_CACHE = parsed;
+      console.log("[CACHE] Loaded daily odds cache");
+    } catch (err) {
+      console.error("[CACHE] Failed to parse cache:", err);
+    }
+  }
+}
+
+function saveCachedOdds(data) {
+  DAILY_ODDS_CACHE = data;
+  fs.writeFileSync(CACHE_FILE, JSON.stringify(data, null, 2));
+  console.log("[CACHE] Daily odds cache saved");
+}
+
 
 // Sports to ask Odds API for (regular + preseason fallback)
 const ODDS_SPORT_KEY = process.env.ODDS_SPORT_KEY || "basketball_nba";
@@ -422,6 +449,29 @@ app.get("/players-active/:team", activePlayersHandler);
 app.get("/playersActive/:team", activePlayersHandler);
 app.get("/api/players-active/:team", activePlayersHandler);
 
+async function fetchDailyOdds() {
+  try {
+    console.log("[ODDS CACHE] Fetching fresh daily odds...");
+    const url = `${ODDS_BASE}/sports/${ODDS_SPORT_KEY}/odds/?regions=us&markets=player_points&oddsFormat=american&apiKey=${ODDS_KEY}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to fetch odds (${res.status})`);
+    const data = await res.json();
+    saveCachedOdds({ timestamp: Date.now(), data });
+  } catch (err) {
+    console.error("[ODDS CACHE] Error fetching odds:", err);
+  }
+}
+
+// Load cache on startup
+loadCachedOdds();
+
+// Schedule new odds fetch every day at midnight
+cron.schedule("0 0 * * *", fetchDailyOdds);
+
+// Fetch once immediately on startup
+fetchDailyOdds();
+
+
 // ======= ODDS API — PLAYER PROPS (Points/Rebounds/Assists) =======
 
 function resolveOddsSportKey(req) {
@@ -547,7 +597,12 @@ function flattenPlayerPropsFromOddsApi(eventOdds, playerMap) {
 
 async function fetchPropsFromOddsApi(scoresGameId, req) {
   try {
-    // 1️⃣ Get game info from SportsDataIO GamesByDate list (fallback)
+    if (!DAILY_ODDS_CACHE?.data) {
+      console.warn("[PROPS] No cached odds available");
+      return [];
+    }
+
+    // Find the game from SportsDataIO so we can match teams
     let game = null;
     for (let i = 0; i < 7 && !game; i++) {
       const date = addDaysStr(ymd(new Date()), i);
@@ -556,63 +611,30 @@ async function fetchPropsFromOddsApi(scoresGameId, req) {
       const games = await res.json().catch(() => []);
       game = (games || []).find((g) => String(g.GameID) === String(scoresGameId));
     }
+    if (!game) return [];
 
-    if (!game) {
-      console.warn(`[PROPS] GameID ${scoresGameId} not found in upcoming dates`);
-      return [];
-    }
-
-    const dateDay = ymd(game.Day || game.Date || game.DateTime);
     const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
     const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
 
-    // 2️⃣ Find matching OddsAPI event
-    const { primary, fallback } = resolveOddsSportKey(req);
-
-    const findEventId = async (sportKey) => {
-      const evRes = await oddsFetch(`/sports/${sportKey}/events`, { dateFormat: "iso", daysFrom: 7 });
-      if (!evRes.ok) return null;
-      const events = await evRes.json().catch(() => []);
-      const cand = events.find(
-        (ev) =>
-          norm(ev.home_team) === norm(homeName) &&
-          norm(ev.away_team) === norm(awayName)
-      );
-      return cand?.id || null;
-    };
-
-    const eventId = (await findEventId(primary)) || (await findEventId(fallback));
-    if (!eventId) {
-      console.warn(`[PROPS] No OddsAPI event found for ${homeName} vs ${awayName}`);
+    // Match the event in the cached odds
+    const events = DAILY_ODDS_CACHE.data || [];
+    const event = events.find(
+      (ev) =>
+        norm(ev.home_team) === norm(homeName) &&
+        norm(ev.away_team) === norm(awayName)
+    );
+    if (!event) {
+      console.warn(`[PROPS] No cached event for ${homeName} vs ${awayName}`);
       return [];
     }
 
-    // 3️⃣ Get player props from OddsAPI
     const playerMap = await buildPlayerMap(game.HomeTeam, game.AwayTeam);
-    const fetchEventOdds = async (sportKey) => {
-      const r = await oddsFetch(`/sports/${sportKey}/events/${eventId}/odds`, {
-        regions: "us",
-        markets: "player_points",
-        oddsFormat: "american",
-        dateFormat: "iso",
-      });
-      if (!r.ok) return null;
-      const raw = await r.json().catch(() => null);
-      const eventOdds = Array.isArray(raw) ? raw[0] : raw;
-      return eventOdds || null;
-    };
-
-    let eventOdds = await fetchEventOdds(primary);
-    if (!eventOdds) eventOdds = await fetchEventOdds(fallback);
-    if (!eventOdds) return [];
-
-    return flattenPlayerPropsFromOddsApi(eventOdds, playerMap);
+    return flattenPlayerPropsFromOddsApi(event, playerMap);
   } catch (err) {
     console.error("[PROPS] fetchPropsFromOddsApi failed", err);
     return [];
   }
 }
-
 
 app.get("/props/:id", async (req, res) => {
   try {
