@@ -2,7 +2,7 @@
 import fetch from "node-fetch";
 import fs from "fs";
 
-const CACHE_FILE = "./server/data/dailyOdds.json";
+const CACHE_FILE = "./backend/dailyOdds.json";
 const API_URL = "https://api.the-odds-api.com/v4/sports/basketball_nba/odds";
 const API_KEY = process.env.ODDS_API_KEY;
 
