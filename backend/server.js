@@ -478,7 +478,7 @@ function resolveOddsSportKey(req) {
   return { primary: ODDS_SPORT_KEY, fallback: ODDS_PRESEASON_KEY };
 }
 
-import { cacheOddsForEvents } from "./backend/oddsCache.js";
+import { cacheOddsForEvents } from "./oddsCache.js";
 
 async function mapScoresIdToOddsEventId(scoresId, req) {
   // 1️⃣ Find the game in the daily cache
