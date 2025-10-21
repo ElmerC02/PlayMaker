@@ -8,6 +8,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import fs from "fs";
 import cron from "node-cron";
+import { fetchAndCacheOdds, getCachedOdds } from "./oddsCache.js";
+
 
 
 let GAME_DAY_CACHE = { date: null, games: [] };
@@ -82,29 +84,6 @@ const SD_SCORES_KEY = process.env.SPORTSDATA_API_KEY || "";
 // The Odds API (player props)
 const ODDS_BASE = "https://api.the-odds-api.com/v4";
 const ODDS_KEY = process.env.ODDS_API_KEY || "";
-
-// ===== DAILY ODDS CACHE =====
-const CACHE_FILE = path.join(__dirname, "dailyOdds.json");
-let DAILY_ODDS_CACHE = null;
-
-function loadCachedOdds() {
-  if (fs.existsSync(CACHE_FILE)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
-      DAILY_ODDS_CACHE = parsed;
-      console.log("[CACHE] Loaded daily odds cache");
-    } catch (err) {
-      console.error("[CACHE] Failed to parse cache:", err);
-    }
-  }
-}
-
-function saveCachedOdds(data) {
-  DAILY_ODDS_CACHE = data;
-  fs.writeFileSync(CACHE_FILE, JSON.stringify(data, null, 2));
-  console.log("[CACHE] Daily odds cache saved");
-}
-
 
 // Sports to ask Odds API for (regular + preseason fallback)
 const ODDS_SPORT_KEY = process.env.ODDS_SPORT_KEY || "basketball_nba";
@@ -470,28 +449,17 @@ app.get("/players-active/:team", activePlayersHandler);
 app.get("/playersActive/:team", activePlayersHandler);
 app.get("/api/players-active/:team", activePlayersHandler);
 
-async function fetchDailyOdds() {
-  try {
-    console.log("[ODDS CACHE] Fetching fresh daily odds...");
-    const url = `${ODDS_BASE}/sports/${ODDS_SPORT_KEY}/odds/?regions=us&markets=player_points&oddsFormat=american&apiKey=${ODDS_KEY}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Failed to fetch odds (${res.status})`);
-    const data = await res.json();
-    saveCachedOdds({ timestamp: Date.now(), data });
-  } catch (err) {
-    console.error("[ODDS CACHE] Error fetching odds:", err);
-  }
-}
-
-// Load cache on startup
-loadCachedOdds();
-
-// Schedule new odds fetch every day at midnight
-cron.schedule("0 0 * * *", fetchDailyOdds);
-
 // Fetch once immediately on startup
-fetchDailyOdds();
+fetchAndCacheOdds();
 
+// Refresh every day at midnight
+cron.schedule("0 0 * * *", fetchAndCacheOdds);
+
+// Debug route to check what’s cached
+app.get("/api/odds-cache", (_req, res) => {
+  const data = getCachedOdds();
+  res.json({ ok: !!data, count: data?.length || 0, data });
+});
 
 // ======= ODDS API — PLAYER PROPS (Points/Rebounds/Assists) =======
 
