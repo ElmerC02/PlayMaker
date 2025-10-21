@@ -20,7 +20,7 @@ function toPacificDate(utcTime) {
 export async function cacheOddsForEvents() {
   console.log("[ODDS CACHE] Fetching all NBA events from The Odds API...");
   const res = await fetch(
-    `${API_BASE}/events?regions=us&bookmakers=bovada&markets=player_points&apiKey=${API_KEY}`
+    `${API_BASE}/events?regions=us&bookmakers=draftkings&markets=player_points&apiKey=${API_KEY}`
   );
   if (!res.ok) {
     console.error(`[ODDS CACHE] Failed to fetch events (${res.status})`);
@@ -44,7 +44,7 @@ export async function cacheOddsForEvents() {
   for (const ev of todaysEvents) {
     const { id: eventId, home_team, away_team, commence_time } = ev;
     console.log(`[ODDS CACHE] Fetching player odds for ${home_team} vs ${away_team}`);
-    const url = `${API_BASE}/events/${eventId}/odds?regions=us&bookmakers=bovada&markets=player_points&oddsFormat=american&apiKey=${API_KEY}`;
+    const url = `${API_BASE}/events/${eventId}/odds?regions=us&bookmakers=draftkings&markets=player_points&oddsFormat=american&apiKey=${API_KEY}`;
     const evRes = await fetch(url);
     if (!evRes.ok) {
       console.warn(`[ODDS CACHE] Skipping ${home_team} vs ${away_team} (${evRes.status})`);
