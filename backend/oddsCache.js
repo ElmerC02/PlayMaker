@@ -42,10 +42,10 @@ export async function fetchAndCacheOdds() {
       if (!eventData || !eventData.bookmakers) continue;
 
       // Find Bovada only
-      const bovada = eventData.bookmakers.find((b) => b.key === "bovada");
-      if (!bovada) continue;
+      const draftkings = eventData.bookmakers.find((b) => b.key === "draftkings");
+      if (!draftkings) continue;
 
-      const playerPoints = bovada.markets
+      const playerPoints = draftkings.markets
         .filter((m) => m.key === "player_points")
         .flatMap((m) =>
           m.outcomes.map((o) => ({
@@ -59,7 +59,7 @@ export async function fetchAndCacheOdds() {
         event_id: eventId,
         home_team: ev.home_team,
         away_team: ev.away_team,
-        bookmaker: "bovada",
+        bookmaker: "draftkings",
         player_points: playerPoints,
       });
     }
