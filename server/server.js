@@ -7,28 +7,27 @@ const bcrypt = require("bcryptjs");
 const app = express();
 
 const ALLOWED_ORIGINS = new Set([
+  "https://eocyber.net",           // main domain ✅
+  "https://www.eocyber.net",       // if you ever use www
   "https://proxy.eocyber.net",
   "https://api.eocyber.net",
-  "https://playmaker.eocyber.net",  // your front-end site
-  "http://localhost:5173",          // Vite local dev
-  "http://localhost:3000"           // optional React dev
+  "https://playmaker.eocyber.net",
+  "http://localhost:5173",
+  "http://localhost:3000"
 ]);
 
 app.use(
   cors({
     origin(origin, cb) {
-      // Allow server-to-server, Postman, or no Origin
-      if (!origin) return cb(null, true);
-
-      // Allow if in set
+      if (!origin) return cb(null, true); // allow internal or server calls
       if (ALLOWED_ORIGINS.has(origin)) return cb(null, true);
-
       console.warn("❌ Blocked CORS from:", origin);
       return cb(new Error("CORS: origin not allowed"));
     },
     credentials: true,
   })
 );
+
 
 
 // Preflight
