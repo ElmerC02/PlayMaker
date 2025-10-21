@@ -471,17 +471,18 @@ function resolveOddsSportKey(req) {
 }
 
 async function mapScoresIdToOddsEventId(scoresId, req) {
-  const boxRes = await sdioScores(`${SCORES_BASE}/BoxScore/${scoresId}`);
-  if (!boxRes.ok) return null;
-  const box = await boxRes.json().catch(() => null);
-  const game = box?.Game;
-  if (!game?.DateTime || !game?.HomeTeam || !game?.AwayTeam) return null;
+  // 1️⃣ Find the game in the daily cache
+  const game = GAME_DAY_CACHE.games.find(g => g.GameID === Number(scoresId));
+  if (!game) {
+    console.warn(`[PROPS] Game ${scoresId} not found in cache`);
+    return null;
+  }
 
-  const dateIso = String(game.DateTime);
-  const dateDay = dateIso.slice(0, 10);
   const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
   const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
+  const gameDate = new Date(game.Day || game.DateTime || game.Date);
 
+  // 2️⃣ Fetch the Odds API events (once per sport)
   const { primary, fallback } = resolveOddsSportKey(req);
 
   const searchSport = async (sportKey) => {
@@ -490,27 +491,30 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
       daysFrom: 5,
     });
     if (!evRes.ok) return null;
+
     const events = await evRes.json().catch(() => []);
-    const cand = (events || []).find((ev) => {
+    const cand = events.find(ev => {
       if (!ev) return false;
       if (norm(ev.home_team) !== norm(homeName)) return false;
       if (norm(ev.away_team) !== norm(awayName)) return false;
 
       const evDate = new Date(ev.commence_time);
-      const gameDate = new Date(game.DateTime);
-
       const diffDays = Math.abs(
         Math.floor((evDate - gameDate) / (1000 * 60 * 60 * 24))
       );
 
-      // allow same day or 1-day difference (UTC vs local)
-      return diffDays <= 1;
+      return diffDays <= 1; // same or next day
     });
 
     return cand?.id || null;
   };
 
-  return (await searchSport(primary)) || (await searchSport(fallback)) || null;
+  // 3️⃣ Try primary, fallback
+  const eventId = (await searchSport(primary)) || (await searchSport(fallback));
+  if (!eventId) {
+    console.warn(`[PROPS] No OddsAPI event found for ${homeName} vs ${awayName}`);
+  }
+  return eventId;
 }
 
 async function buildPlayerMap(homeAbbr, awayAbbr) {
