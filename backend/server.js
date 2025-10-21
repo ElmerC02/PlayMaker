@@ -322,8 +322,6 @@ app.get("/boxscore-or-fallback/:id", async (req, res) => {
   }
 });
 
-// ✅ Rest of the routes (players, injuries, props, etc.) stay exactly the same
-// ===== [unchanged content from your original file continues below...] =====
 
 // ===== Utilities =====
 function ymd(d) {
@@ -405,6 +403,28 @@ app.get("/players/:team", async (req, res) => {
   }
 });
 
+// ====== DAILY ODDS CACHE INTEGRATION ======
+
+// Fetch and cache all Bovada player points odds at startup
+await fetchAndCacheOdds();
+
+// Refresh every day at midnight (UTC)
+cron.schedule("0 0 * * *", async () => {
+  console.log("[CRON] Refreshing daily odds cache...");
+  await fetchAndCacheOdds();
+});
+
+// Endpoint to inspect cached data (for debugging)
+app.get("/api/odds-cache", (_req, res) => {
+  const cached = getCachedOdds();
+  res.json({
+    ok: !!cached,
+    count: cached?.length || 0,
+    sample: cached?.slice(0, 2) || [],
+  });
+});
+
+
 const activePlayersHandler = async (req, res) => {
   try {
     const team = String(req.params.team || "").toUpperCase();
@@ -448,18 +468,6 @@ const activePlayersHandler = async (req, res) => {
 app.get("/players-active/:team", activePlayersHandler);
 app.get("/playersActive/:team", activePlayersHandler);
 app.get("/api/players-active/:team", activePlayersHandler);
-
-// Fetch once immediately on startup
-fetchAndCacheOdds();
-
-// Refresh every day at midnight
-cron.schedule("0 0 * * *", fetchAndCacheOdds);
-
-// Debug route to check what’s cached
-app.get("/api/odds-cache", (_req, res) => {
-  const data = getCachedOdds();
-  res.json({ ok: !!data, count: data?.length || 0, data });
-});
 
 // ======= ODDS API — PLAYER PROPS (Points/Rebounds/Assists) =======
 
