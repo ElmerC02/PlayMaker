@@ -18,8 +18,10 @@ jobs:
 
       - name: Upload frontend files
         run: |
-          cd public
-          zip -r ../site.zip . ../cards ../db -x "**/node_modules/**"
+            cd public
+            zip -r ../site.zip . ../cards ../db -x "**/node_modules/**"
+
+
 
       - uses: azure/webapps-deploy@v3
         with:
