@@ -3,6 +3,22 @@ const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127
 const API = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
 const APP_API = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
 
+// Match abbreviations to full team names
+const TEAM_NAME_MAP = {
+  ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Nets",
+  CHA: "Charlotte Hornets", CHI: "Chicago Bulls", CLE: "Cleveland Cavaliers",
+  DAL: "Dallas Mavericks", DEN: "Denver Nuggets", DET: "Detroit Pistons",
+  GS: "Golden State Warriors", HOU: "Houston Rockets", IND: "Indiana Pacers",
+  LAC: "Los Angeles Clippers", LAL: "Los Angeles Lakers", MEM: "Memphis Grizzlies",
+  MIA: "Miami Heat", MIL: "Milwaukee Bucks", MIN: "Minnesota Timberwolves",
+  NO: "New Orleans Pelicans", NY: "New York Knicks", NYK: "New York Knicks",
+  OKC: "Oklahoma City Thunder", ORL: "Orlando Magic", PHI: "Philadelphia 76ers",
+  PHO: "Phoenix Suns", PHX: "Phoenix Suns", POR: "Portland Trail Blazers",
+  SAC: "Sacramento Kings", SA: "San Antonio Spurs", TOR: "Toronto Raptors",
+  UTA: "Utah Jazz", WAS: "Washington Wizards",
+};
+
+
 // ===== USER =====
 function getUserId() {
   try {
@@ -311,8 +327,9 @@ async function boot() {
   window.__GAME_ID__ = gameId;
 
   try {
-    const home = qHome || "Home";
-    const away = qAway || "Away";
+    // convert abbreviations to full team names
+    const home = TEAM_NAME_MAP[qHome?.toUpperCase()] || qHome || "Home";
+    const away = TEAM_NAME_MAP[qAway?.toUpperCase()] || qAway || "Away";
 
     await loadGameHeader({
       home,
