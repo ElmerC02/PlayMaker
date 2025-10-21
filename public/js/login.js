@@ -1,8 +1,6 @@
-// login.js
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("login-form");
   const statusBox = document.getElementById("form-status");
-
   const el = (id) => document.getElementById(id);
 
   function setError(input, msg, errId) {
@@ -47,28 +45,44 @@ document.addEventListener("DOMContentLoaded", () => {
   el("email").addEventListener("input", validateEmail);
   el("password").addEventListener("input", validatePassword);
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     statusBox.textContent = "";
     statusBox.className = "";
 
     const okEmail = validateEmail();
     const okPass = validatePassword();
-
     if (!(okEmail && okPass)) {
       statusBox.textContent = "Please correct the errors below.";
       statusBox.className = "error";
       return;
     }
 
-    // Simulate login success
-    localStorage.setItem("playmaker:loggedIn", "true");
-    statusBox.textContent = "Login successful!";
-    statusBox.className = "success";
+    // In production you would POST to API
+    const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    const API_BASE = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
 
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 1000);
+    try {
+      const res = await fetch(`${API_BASE}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: el("email").value.trim(),
+          password: el("password").value,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Invalid credentials");
+      const user = await res.json();
+      localStorage.setItem("pm_user", JSON.stringify(user));
+      statusBox.textContent = "Login successful!";
+      statusBox.className = "success";
+
+      setTimeout(() => (window.location.href = "index.html"), 1000);
+    } catch {
+      statusBox.textContent = "Invalid email or password.";
+      statusBox.className = "error";
+    }
   });
 
   form.addEventListener("reset", () => {

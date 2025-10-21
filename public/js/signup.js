@@ -1,9 +1,11 @@
-// signup.js
+// signup.js — real API-ready signup form with local/production switching
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("signup-form");
   const statusBox = document.getElementById("form-status");
-
   const el = (id) => document.getElementById(id);
+
+  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const API_BASE = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
 
   function setError(input, msg, errId) {
     const err = el(errId);
@@ -16,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
     input.setAttribute("aria-invalid", !!msg);
     if (errId) input.setAttribute("aria-describedby", errId);
   }
-
   function clearError(input, errId) {
     setError(input, "", errId);
   }
@@ -81,14 +82,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
-  // Live validation
-  el("username").addEventListener("input", validateUsername);
-  el("email").addEventListener("input", validateEmail);
-  el("password").addEventListener("input", validatePassword);
-  el("confirm").addEventListener("input", validateConfirm);
+  ["username", "email", "password", "confirm"].forEach((id) => {
+    const input = el(id);
+    input.addEventListener("input", () => {
+      switch (id) {
+        case "username": validateUsername(); break;
+        case "email": validateEmail(); break;
+        case "password": validatePassword(); break;
+        case "confirm": validateConfirm(); break;
+      }
+    });
+  });
 
-  // Handle submit
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     statusBox.textContent = "";
     statusBox.className = "";
@@ -101,25 +107,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!(okUser && okEmail && okPass && okConfirm)) {
       statusBox.textContent = "Please correct the errors below.";
       statusBox.className = "error";
-      const firstInvalid = document.querySelector(".invalid");
-      if (firstInvalid) firstInvalid.focus();
       return;
     }
 
-    // ✅ Success: simulate account creation
-    statusBox.textContent = "Account created successfully!";
-    statusBox.className = "success";
+    try {
+      const res = await fetch(`${API_BASE}/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: el("username").value.trim(),
+          email: el("email").value.trim(),
+          password: el("password").value,
+        }),
+      });
+      const user = await res.json();
+      if (!res.ok) throw new Error(user.error || "Signup failed");
 
-    // Save login flag in localStorage
-    localStorage.setItem("playmaker:loggedIn", "true");
-
-    // Redirect to index.html after short delay
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 1000);
+      localStorage.setItem("pm_user", JSON.stringify(user));
+      statusBox.textContent = "Account created successfully!";
+      statusBox.className = "success";
+      setTimeout(() => (window.location.href = "index.html"), 1000);
+    } catch (err) {
+      statusBox.textContent = err.message || "Error creating account.";
+      statusBox.className = "error";
+    }
   });
 
-  // Handle reset
   form.addEventListener("reset", () => {
     statusBox.textContent = "";
     statusBox.className = "";

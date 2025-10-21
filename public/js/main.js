@@ -1,3 +1,4 @@
+// main.js — handle profile dropdown + logout
 document.addEventListener("DOMContentLoaded", () => {
   const profileBtn = document.getElementById("profile-btn");
   const dropdown = document.getElementById("profile-dropdown");
@@ -5,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!profileBtn || !dropdown) return;
 
-  // Toggle dropdown on profile click
+  // Toggle dropdown
   profileBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     dropdown.classList.toggle("show");
@@ -18,11 +19,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Logout clears localStorage
+  // Logout clears user data and redirects
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
-      localStorage.removeItem("playmaker:loggedIn");
-      window.location.href = "home.html";
+      try {
+        localStorage.removeItem("pm_user");
+        localStorage.removeItem("user");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("playmaker:loggedIn");
+      } catch {}
+      window.location.href = "login.html";
     });
   }
 });

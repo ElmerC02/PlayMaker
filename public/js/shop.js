@@ -1,6 +1,7 @@
 // /js/shop.js
 (function () {
-  const API_BASE = (window.API_BASE_DB || "https://api.eocyber.net");
+  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const API_BASE = IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net";
 
   function getUserId() {
     try {
@@ -9,7 +10,6 @@
     } catch {}
     const legacy = localStorage.getItem("user_id");
     if (legacy) return legacy;
-    // Also support your old "user" key
     try {
       const u2 = JSON.parse(localStorage.getItem("user") || "null");
       if (u2 && u2.id) return u2.id;
@@ -33,7 +33,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "purchase_failed");
-    return data; // { ok, purchase, user_pack }
+    return data;
   }
 
   async function openSealed(user_pack_id) {
@@ -46,7 +46,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "open_failed");
-    return data; // { ok, rewards, user_pack_id }
+    return data;
   }
 
   async function loadUserPacks(user_id) {

@@ -1,6 +1,7 @@
 // ===== CONFIG =====
-const API = ""; // proxy host-relative
-const APP_API = "https://api.eocyber.net/api";
+const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const API = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
+const APP_API = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
 
 // ===== USER =====
 function getUserId() {
@@ -71,7 +72,6 @@ async function loadGameHeader(game) {
 
 // ===== PROPS NORMALIZATION =====
 function normalizePlayerProps(raw) {
-  // Accept [] OR { Props: [...] } OR { PlayerProps: [...] }
   const arr = Array.isArray(raw)
     ? raw
     : Array.isArray(raw?.Props) ? raw.Props
@@ -93,9 +93,9 @@ function normalizePlayerProps(raw) {
     if (!pid) continue;
 
     const first = read(p, ["FirstName"]) || "";
-    const last  = read(p, ["LastName"]) || "";
-    const name  = read(p, ["Name"]) || `${first} ${last}`.trim() || "Unknown Player";
-    const team  = read(p, ["Team", "TeamAbbr"]) || "";
+    const last = read(p, ["LastName"]) || "";
+    const name = read(p, ["Name"]) || `${first} ${last}`.trim() || "Unknown Player";
+    const team = read(p, ["Team", "TeamAbbr"]) || "";
     const position = read(p, ["Position"]) || "";
 
     let t = String(read(p, ["StatType", "PropType", "Market"]) || "").toLowerCase();
@@ -124,7 +124,6 @@ function normalizePlayerProps(raw) {
     if (!rec.markets.some((x) => x.market === market)) rec.markets.push({ market, line });
   }
 
-  // Limit UI to PTS/REB/AST for now
   const out = [];
   for (const rec of outMap.values()) {
     rec.markets = rec.markets.filter((m) => ["points","rebounds","assists"].includes(m.market));
@@ -197,7 +196,6 @@ function renderPlayerLinesFromProps(playersWithProps) {
   $("#player-lines").innerHTML = "";
   $("#player-lines").appendChild(frag);
 
-  // wire market -> line
   playersWithProps.forEach((p) => {
     const sel = document.getElementById(`stat-${p.player_id}`);
     const lineEl = document.getElementById(`line-${p.player_id}`);
@@ -255,7 +253,7 @@ async function submitPicks(e) {
       direction: dir,
       line,
       value: line,
-      line_source: "oddsapi", // <= updated to reflect actual source
+      line_source: "oddsapi",
     };
 
     outgoing.push(body);
@@ -313,7 +311,6 @@ async function boot() {
   window.__GAME_ID__ = gameId;
 
   try {
-    // Header info from query params only (no more BoxScore calls)
     const home = qHome || "Home";
     const away = qAway || "Away";
 
@@ -324,14 +321,11 @@ async function boot() {
       status: "Scheduled",
     });
 
-
-    // Props (server guarantees 200 with [] if nothing)
     const propsRaw = await fetch(`${API}/player-props-or-fallback/${gameId}`, { cache: "no-store" })
       .then(r => r.json())
       .catch(() => []);
     const playersWithProps = normalizePlayerProps(propsRaw);
 
-    // Sort by team then name (team now populated from SDIO roster mapping)
     playersWithProps.sort((a, b) =>
       (a.team || "").localeCompare(b.team || "") ||
       (a.name || "").localeCompare(b.name || "")

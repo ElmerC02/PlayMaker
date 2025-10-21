@@ -1,21 +1,21 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
+  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const BASE_URL = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
 
   try {
-    // Ask backend for today's or next available game day
-    const res = await fetch("/games/today");
+    const res = await fetch(`${BASE_URL}/games/today`);
     if (!res.ok) throw new Error(`Failed to fetch games (HTTP ${res.status})`);
 
     const out = await res.json();
     const games = Array.isArray(out.games) ? out.games : [];
-    container.innerHTML = ""; // Clear section
+    container.innerHTML = "";
 
     if (!out.found || !games.length) {
       container.innerHTML = `<p>No scheduled games in the next 30 days.</p>`;
       return;
     }
 
-    // Use your original layout with logos and styles
     games.forEach((game) => {
       const article = document.createElement("article");
       article.className = "slate-card";

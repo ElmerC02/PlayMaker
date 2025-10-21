@@ -1,9 +1,38 @@
 // /js/locker.js
 (function () {
-  const API = window.Shop;
+  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const API_BASE = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
+
+  const API = {
+    getUserId() {
+      try {
+        const u = JSON.parse(localStorage.getItem("pm_user") || "null");
+        if (u && u.id) return u.id;
+      } catch {}
+      return localStorage.getItem("user_id") || null;
+    },
+    async loadUserPacks(uid) {
+      const res = await fetch(`${API_BASE}/packs/${encodeURIComponent(uid)}`);
+      return res.ok ? res.json() : [];
+    },
+    async loadUserCards(uid) {
+      const res = await fetch(`${API_BASE}/cards/${encodeURIComponent(uid)}`);
+      return res.ok ? res.json() : [];
+    },
+    async openSealed(packId) {
+      const res = await fetch(`${API_BASE}/packs/open/${encodeURIComponent(packId)}`, {
+        method: "POST",
+      });
+      return res.json();
+    },
+    async walletBalance() {
+      const res = await fetch(`${API_BASE}/wallet/balance`, { cache: "no-store" });
+      return res.ok ? res.json() : {};
+    },
+  };
+
   const $ = (sel, r = document) => r.querySelector(sel);
 
-  /* ---------------- Utils ---------------- */
   function toast(msg) {
     const t = $("#toast");
     if (!t) return;
@@ -23,7 +52,6 @@
     return Number.isFinite(n) && n > 0 ? n : d;
   };
 
-  /* ---------------- Pagination state ---------------- */
   const PAGE_SIZE = 50;
   let ALL_CARDS = [];
   let CURRENT_PAGE = 1;
@@ -42,7 +70,6 @@
     return Math.max(1, Math.ceil(ALL_CARDS.length / PAGE_SIZE));
   }
 
-  /* ---------------- UI builders ---------------- */
   function packTile(p) {
     const code = (p.code || "BASE").toUpperCase();
     const img = `/assets/img/pack_${code.toLowerCase()}.png`;
@@ -81,7 +108,6 @@
     `;
   }
 
-  /* ---------------- Packs ---------------- */
   async function renderPacks() {
     const uid = API.getUserId();
     const wrap = $("#packs");
@@ -100,7 +126,6 @@
         wrap.innerHTML = `<div class="empty-state">Nothing to open right now.</div>`;
       } else {
         wrap.innerHTML = sealed.map(packTile).join("");
-        // wire open buttons
         wrap.querySelectorAll("button[data-open]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const packId = Number(btn.getAttribute("data-open"));
@@ -111,7 +136,7 @@
               if (result?.ok) {
                 toast("🎉 Pack opened!");
                 await renderPacks();
-                await loadCards(); // refresh cards + pagination
+                await loadCards();
               } else {
                 toast(result?.error || "Open failed");
               }
@@ -131,7 +156,6 @@
     }
   }
 
-  /* ---------------- Cards + Pagination ---------------- */
   function renderPager(whereId) {
     const where = document.getElementById(whereId);
     if (!where) return;
@@ -219,14 +243,13 @@
       const cards = await API.loadUserCards(uid);
       ALL_CARDS = Array.isArray(cards) ? cards : [];
       renderCardsPage();
-    } catch (e) {
+    } catch {
       grid.innerHTML = `<div class="empty-state">Couldn't load your cards.</div>`;
     } finally {
       grid.removeAttribute("aria-busy");
     }
   }
 
-  /* ---------------- Wallet ---------------- */
   async function loadBalance() {
     const el = $("#locker-balance");
     try {
@@ -237,7 +260,6 @@
     }
   }
 
-  /* ---------------- Boot ---------------- */
   async function boot() {
     const uid = API.getUserId();
     if (!uid) {
