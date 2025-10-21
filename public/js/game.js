@@ -321,9 +321,13 @@ async function boot() {
       status: "Scheduled",
     });
 
-    const propsRaw = await fetch(`${API}/player-props-or-fallback/${gameId}`, { cache: "no-store" })
+    const propsRaw = await fetch(
+      `${API}/player-props-or-fallback/${gameId}?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`,
+      { cache: "no-store" }
+    )
       .then(r => r.json())
       .catch(() => []);
+
     const playersWithProps = normalizePlayerProps(propsRaw);
 
     playersWithProps.sort((a, b) =>
