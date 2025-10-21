@@ -17,7 +17,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Upload frontend files
-        run: zip -r site.zip public cards db -x "**/node_modules/**"
+        run: |
+          cd public
+          zip -r ../site.zip . ../cards ../db -x "**/node_modules/**"
 
       - uses: azure/webapps-deploy@v3
         with:
