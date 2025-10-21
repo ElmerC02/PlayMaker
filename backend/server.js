@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import fs from "fs";
 import cron from "node-cron";
-import { fetchAndCacheOdds, getCachedOdds } from "./oddsCache.js";
+import { cacheOddsForEvents, getCachedOdds} from "./oddsCache.js";
 
 
 
@@ -403,15 +403,10 @@ app.get("/players/:team", async (req, res) => {
   }
 });
 
-// ====== DAILY ODDS CACHE INTEGRATION ======
-
-// Fetch and cache all Bovada player points odds at startup
-await fetchAndCacheOdds();
-
-// Refresh every day at midnight (UTC)
+// Rebuild daily cache once per day at midnight Pacific
 cron.schedule("0 0 * * *", async () => {
-  console.log("[CRON] Refreshing daily odds cache...");
-  await fetchAndCacheOdds();
+  console.log("[CRON] Resetting daily odds cache flag for new day");
+  globalThis.__ODDS_CACHE_DONE = false;
 });
 
 // Endpoint to inspect cached data (for debugging)
