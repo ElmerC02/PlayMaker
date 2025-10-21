@@ -15,18 +15,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - run: |
+      # ✅ Install backend dependencies
+      - name: Install backend dependencies
+        run: |
           cd backend
-          npm install
-          npm prune --production
-          cd ..
+          npm ci --omit=dev
+
+      # ✅ Package deployable files
+      - name: Package proxy files
+        run: |
           zip -r proxy.zip backend routes server.js -x "**/node_modules/**"
 
-      - uses: azure/webapps-deploy@v3
+      # ✅ Deploy to Azure App Service
+      - name: Deploy to Azure
+        uses: azure/webapps-deploy@v3
         with:
           app-name: playmaker-proxy
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_PROXY }}
