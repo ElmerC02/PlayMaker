@@ -8,7 +8,9 @@ const API_KEY = process.env.ODDS_API_KEY;
 
 export async function fetchAndCacheOdds() {
   try {
-    const res = await fetch(`${API_URL}?apiKey=${API_KEY}`);
+    const res = await fetch(
+      `${API_URL}?apiKey=${API_KEY}&regions=us&markets=player_points&oddsFormat=american`
+    );
     const data = await res.json();
     fs.writeFileSync(CACHE_FILE, JSON.stringify({
       timestamp: Date.now(),
