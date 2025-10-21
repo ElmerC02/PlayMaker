@@ -474,21 +474,32 @@ function resolveOddsSportKey(req) {
 }
 
 async function mapScoresIdToOddsEventId(scoresId, req) {
-  // 1️⃣ Find the game in the daily cache
   const game = GAME_DAY_CACHE.games.find(g => g.GameID === Number(scoresId));
   if (!game) {
     console.warn(`[PROPS] Game ${scoresId} not found in cache`);
     return null;
   }
 
+  // ✅ NEW — if cache already contains this matchup, skip API
+  const cached = getCachedOdds();
+  if (cached && cached.length) {
+    const home = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
+    const away = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
+    const match = cached.find(ev =>
+      norm(ev.home_team) === norm(home) && norm(ev.away_team) === norm(away)
+    );
+    if (match?.id) {
+      console.log(`[CACHE MATCH] Found event ID for ${home} vs ${away} in cache`);
+      return match.id;
+    }
+  }
+
+  // 🧭 fallback to live Odds API search (only if cache doesn’t cover it)
   const homeName = TEAM_NAME_MAP[game.HomeTeam] || game.HomeTeam;
   const awayName = TEAM_NAME_MAP[game.AwayTeam] || game.AwayTeam;
   const gameDate = new Date(game.Day || game.DateTime || game.Date);
-
-  // 2️⃣ Fetch the Odds API events (once per sport)
   const { primary, fallback } = resolveOddsSportKey(req);
 
-  // Helper function to search for event in a sport key
   const searchSport = async (sportKey) => {
     const evRes = await oddsFetch(`/sports/${sportKey}/events`, {
       dateFormat: "iso",
@@ -497,52 +508,25 @@ async function mapScoresIdToOddsEventId(scoresId, req) {
     if (!evRes.ok) return null;
 
     const events = await evRes.json().catch(() => []);
-    if (!Array.isArray(events)) return null;
-
-    // ✅ Filter to only today's games (Pacific)
-    const todayPacific = new Date().toLocaleDateString("en-CA", {
-      timeZone: "America/Los_Angeles",
-    });
-
-    const todaysEvents = events.filter(
-      ev =>
-        new Date(ev.commence_time).toLocaleDateString("en-CA", {
-          timeZone: "America/Los_Angeles",
-        }) === todayPacific
-    );
-
-    // ✅ Cache once per day (safe outside loop)
-    if (!globalThis.__ODDS_CACHE_DONE && todaysEvents.length) {
-      console.log(`[SERVER] Caching ${todaysEvents.length} events for ${todayPacific}`);
-      await cacheOddsForEvents(todaysEvents);
-      globalThis.__ODDS_CACHE_DONE = true; // prevents re-caching same day
-    }
-
-    // Match event to this game
-    const cand = todaysEvents.find(ev => {
+    const cand = events.find(ev => {
       if (!ev) return false;
       if (norm(ev.home_team) !== norm(homeName)) return false;
       if (norm(ev.away_team) !== norm(awayName)) return false;
-
       const evDate = new Date(ev.commence_time);
       const diffDays = Math.abs(
         Math.floor((evDate - gameDate) / (1000 * 60 * 60 * 24))
       );
-
-      return diffDays <= 1; // same or next day
+      return diffDays <= 1;
     });
 
     return cand?.id || null;
   };
 
-  // 3️⃣ Try primary, fallback
   const eventId = (await searchSport(primary)) || (await searchSport(fallback));
-  if (!eventId) {
-    console.warn(`[PROPS] No OddsAPI event found for ${homeName} vs ${awayName}`);
-  }
-
+  if (!eventId) console.warn(`[PROPS] No OddsAPI event found for ${homeName} vs ${awayName}`);
   return eventId;
 }
+
 
 
 async function buildPlayerMap(homeAbbr, awayAbbr) {
