@@ -12,11 +12,11 @@
       return localStorage.getItem("user_id") || null;
     },
     async loadUserPacks(uid) {
-      const res = await fetch(`${API_BASE}/packs/${encodeURIComponent(uid)}`);
+      const res = await fetch(`${API_BASE}/user/packs/${encodeURIComponent(uid)}`);
       return res.ok ? res.json() : [];
     },
     async loadUserCards(uid) {
-      const res = await fetch(`${API_BASE}/cards/${encodeURIComponent(uid)}`);
+      const res = await fetch(`${API_BASE}/user/cards/${encodeURIComponent(uid)}`);
       return res.ok ? res.json() : [];
     },
     async openSealed(packId) {
