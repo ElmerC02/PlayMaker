@@ -1,8 +1,10 @@
 // /js/locker.js
 (function () {
-  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  const API_BASE = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
+  // ======= CONFIG =======
+  const { IS_LOCAL, API_BASE_DB, API_BASE_DATA, APP_API } = window.PlayMakerConfig;
+  const API_BASE = APP_API; // unified backend base (".../api")
 
+  // ======= API METHODS =======
   const API = {
     getUserId() {
       try {
@@ -11,14 +13,17 @@
       } catch {}
       return localStorage.getItem("user_id") || null;
     },
+
     async loadUserPacks(uid) {
       const res = await fetch(`${API_BASE}/user/packs/${encodeURIComponent(uid)}`);
       return res.ok ? res.json() : [];
     },
+
     async loadUserCards(uid) {
       const res = await fetch(`${API_BASE}/user/cards/${encodeURIComponent(uid)}`);
       return res.ok ? res.json() : [];
     },
+
     async openSealed(packId) {
       const uid = this.getUserId();
       if (!uid) throw new Error("No user logged in");
@@ -29,15 +34,16 @@
       });
       return res.json();
     },
+
     async walletBalance() {
       const uid = this.getUserId();
       if (!uid) return {};
       const res = await fetch(`${API_BASE}/wallet/balance/${encodeURIComponent(uid)}`, { cache: "no-store" });
       return res.ok ? res.json() : {};
     },
-
   };
 
+  // ======= HELPERS =======
   const $ = (sel, r = document) => r.querySelector(sel);
 
   function toast(msg) {
@@ -47,13 +53,12 @@
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 2200);
   }
+
   function rarityClass(r) {
     const v = String(r || "common").toLowerCase();
-    if (v === "legendary") return "legendary";
-    if (v === "epic") return "epic";
-    if (v === "rare") return "rare";
-    return "common";
+    return ["legendary", "epic", "rare"].includes(v) ? v : "common";
   }
+
   const getInt = (v, d = 1) => {
     const n = parseInt(v, 10);
     return Number.isFinite(n) && n > 0 ? n : d;
@@ -63,6 +68,7 @@
   let ALL_CARDS = [];
   let CURRENT_PAGE = 1;
 
+  // ======= PAGINATION =======
   function readPageFromURL() {
     const url = new URL(location.href);
     return getInt(url.searchParams.get("page"), 1);
@@ -77,6 +83,7 @@
     return Math.max(1, Math.ceil(ALL_CARDS.length / PAGE_SIZE));
   }
 
+  // ======= RENDER PACKS =======
   function packTile(p) {
     const code = (p.code || "BASE").toUpperCase();
     const img = `/assets/img/pack_${code.toLowerCase()}.png`;
@@ -92,8 +99,7 @@
           <div class="meta">Granted: ${timeStr || "—"} • Status: ${p.status}</div>
         </div>
         <button class="slate-primary" data-open="${p.id}" ${disabled ? "disabled" : ""}>Open</button>
-      </div>
-    `;
+      </div>`;
   }
 
   function cardTile(c) {
@@ -111,8 +117,7 @@
             ${team} • <span class="badge ${r}">${r[0].toUpperCase() + r.slice(1)}</span>${rookie}
           </div>
         </div>
-      </article>
-    `;
+      </article>`;
   }
 
   async function renderPacks() {
@@ -163,6 +168,7 @@
     }
   }
 
+  // ======= RENDER CARDS =======
   function renderPager(whereId) {
     const where = document.getElementById(whereId);
     if (!where) return;
@@ -176,16 +182,14 @@
 
     where.hidden = false;
     where.innerHTML = `
-      <button id="${whereId}-first" ${CURRENT_PAGE <= 1 ? "disabled" : ""} aria-label="First page">« First</button>
-      <button id="${whereId}-prev"  ${CURRENT_PAGE <= 1 ? "disabled" : ""} aria-label="Previous page">‹ Prev</button>
+      <button id="${whereId}-first" ${CURRENT_PAGE <= 1 ? "disabled" : ""}>« First</button>
+      <button id="${whereId}-prev"  ${CURRENT_PAGE <= 1 ? "disabled" : ""}>‹ Prev</button>
       <span class="pill">Page ${CURRENT_PAGE} / ${total}</span>
       <label class="muted" style="display:flex; align-items:center; gap:6px;">
-        Go to:
-        <input type="number" id="${whereId}-goto" min="1" max="${total}" value="${CURRENT_PAGE}" />
+        Go to: <input type="number" id="${whereId}-goto" min="1" max="${total}" value="${CURRENT_PAGE}" />
       </label>
-      <button id="${whereId}-next" ${CURRENT_PAGE >= total ? "disabled" : ""} aria-label="Next page">Next ›</button>
-      <button id="${whereId}-last" ${CURRENT_PAGE >= total ? "disabled" : ""} aria-label="Last page">Last »</button>
-    `;
+      <button id="${whereId}-next" ${CURRENT_PAGE >= total ? "disabled" : ""}>Next ›</button>
+      <button id="${whereId}-last" ${CURRENT_PAGE >= total ? "disabled" : ""}>Last »</button>`;
 
     const bind = (id, fn) => {
       const el = document.getElementById(id);
@@ -267,6 +271,7 @@
     }
   }
 
+  // ======= INIT =======
   async function boot() {
     const uid = API.getUserId();
     if (!uid) {

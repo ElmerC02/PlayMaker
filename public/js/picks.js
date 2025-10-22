@@ -6,38 +6,39 @@ console.log("[picks.js] LIVE (cards+tabs+24h-fallback) —", new Date().toISOStr
 // =====================
 // CONFIG
 // =====================
-const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-const DB = APP_API?.replace(/\/api$/, "") || (IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net");
-const DATA = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
+const { IS_LOCAL, API_BASE_DB, API_BASE_DATA, APP_API } = window.PlayMakerConfig;
+
+// Use the shared API endpoints from config.js
+const DB   = API_BASE_DB;   // Your backend (users, picks, etc.)
+const DATA = API_BASE_DATA; // Proxy for games/players
 
 // =====================
 /* DOM Nodes */
 // =====================
-const statusEl     = document.getElementById("status");
-const refreshBtn   = document.getElementById("refresh-btn");
+const statusEl   = document.getElementById("status");
+const refreshBtn = document.getElementById("refresh-btn");
 
 // Panels + wrappers
-const panelActive  = document.getElementById("active");
-const panelPast    = document.getElementById("past");
-const activeWrap   = document.getElementById("active-picks");
-const pastWrap     = document.getElementById("past-picks");
+const panelActive = document.getElementById("active");
+const panelPast   = document.getElementById("past");
+const activeWrap  = document.getElementById("active-picks");
+const pastWrap    = document.getElementById("past-picks");
 
 // Tabs
-const tabActive    = document.getElementById("tab-active");
-const tabPast      = document.getElementById("tab-past");
+const tabActive = document.getElementById("tab-active");
+const tabPast   = document.getElementById("tab-past");
 
 // (Legacy root if needed later — not used for rendering now but kept for parity)
-const legacyRoot   = document.getElementById("picks-root"); // cards
-const legacyList   = document.getElementById("user-picks"); // unused list
+const legacyRoot = document.getElementById("picks-root");
+const legacyList = document.getElementById("user-picks");
 
 // =====================
 // HELPERS
 // =====================
 const $  = (sel, r=document) => r.querySelector(sel);
 const $$ = (sel, r=document) => [...r.querySelectorAll(sel)];
-const fmtTS = (v) => v ? new Date(v).toLocaleString() : "";
+const fmtTS = (v) => (v ? new Date(v).toLocaleString() : "");
 
-/** Current user id from localStorage */
 function getUserId() {
   try {
     const u = JSON.parse(localStorage.getItem("pm_user") || "null");
@@ -47,7 +48,9 @@ function getUserId() {
   return s ? String(s) : null;
 }
 
-// Tolerant id readers (keep original flexibility)
+// =====================
+// ID extractors and normalizers
+// =====================
 const readPickGameExternalId = (p) =>
   p?.game_external_id ?? p?.gameExternalId ?? p?.external_game_id ?? p?.ExternalGameID ??
   (Number.isFinite(Number(p?.game_id)) ? Number(p.game_id) : null) ??
@@ -58,28 +61,21 @@ const readPickPlayerExternalId = (p) =>
   (Number.isFinite(Number(p?.player_id)) ? Number(p.player_id) : null) ??
   (Number.isFinite(Number(p?.playerId)) ? Number(p.playerId) : null) ?? null;
 
-// Tolerant roster readers
 const pId   = (pl) => pl?.PlayerID ?? pl?.playerID ?? pl?.player_id ?? pl?.id ?? pl?.ExternalPlayerID ?? null;
 const pName = (pl) => pl?.Name ?? pl?.name ?? [pl?.FirstName ?? pl?.first_name ?? "", pl?.LastName ?? pl?.last_name ?? ""].filter(Boolean).join(" ");
 const pTeam = (pl) => pl?.Team ?? pl?.team ?? pl?.TeamAbbr ?? pl?.abbrev ?? "";
 
-// Case-normalize utility
 const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 
 // =====================
 // CACHES
 // =====================
-const rosterByGame = new Map();  // gid -> array<player>
-const gameMetaById = new Map();  // gid -> { status, start }
+const rosterByGame = new Map();
+const gameMetaById = new Map();
 
 // =====================
 // DATA FETCHERS
 // =====================
-
-/**
- * Fetch roster for a given game id from your proxy.
- * Keeps original contract: GET /players?gameId=GID -> array
- */
 async function fetchRosterForGame(gid) {
   if (!gid) return [];
   if (rosterByGame.has(gid)) return rosterByGame.get(gid);
@@ -99,10 +95,6 @@ async function fetchRosterForGame(gid) {
   }
 }
 
-/**
- * Fetch BoxScore/Meta for game to determine status and start time.
- * Uses /boxscore-or-fallback first (same domain as game page).
- */
 async function fetchGameMeta(gid) {
   if (!gid) return { status: "", start: null };
   if (gameMetaById.has(gid)) return gameMetaById.get(gid);
@@ -124,22 +116,18 @@ async function fetchGameMeta(gid) {
   }
 }
 
-/**
- * Consider a game "past" if:
- *  1) Status includes "FINAL", OR
- *  2) We have a start and now > start + 4h, OR
- *  3) (Fallback) The pick itself is older than 24h (created_at)
- */
+// =====================
+// LOGIC HELPERS
+// =====================
 function isGamePast(meta, createdAt) {
   const s = (meta?.status || "").toLowerCase();
   if (s.includes("final")) return true;
 
   if (meta?.start instanceof Date && !isNaN(meta.start)) {
-    const endGuess = new Date(meta.start.getTime() + 4 * 60 * 60 * 1000); // 4 hours
+    const endGuess = new Date(meta.start.getTime() + 4 * 60 * 60 * 1000);
     if (Date.now() > endGuess.getTime()) return true;
   }
 
-  // 24h fallback by pick timestamp
   if (createdAt) {
     const created = new Date(createdAt);
     if (!isNaN(created)) {
@@ -154,16 +142,9 @@ function isGamePast(meta, createdAt) {
 // ENRICH PICKS
 // =====================
 async function enrichPicks(picks) {
-  // Gather all relevant game ids once
   const gids = [...new Set(picks.map(readPickGameExternalId).filter(Boolean))];
+  await Promise.all([...gids.map(fetchRosterForGame), ...gids.map(fetchGameMeta)]);
 
-  // Preload rosters + meta concurrently
-  await Promise.all([
-    ...gids.map(fetchRosterForGame),
-    ...gids.map(fetchGameMeta),
-  ]);
-
-  // Attach display fields
   return picks.map((p) => {
     const gid = readPickGameExternalId(p);
     const pid = readPickPlayerExternalId(p);
@@ -175,34 +156,21 @@ async function enrichPicks(picks) {
       if (hit) {
         name = pName(hit) || `Player ${pid}`;
         team = pTeam(hit) || "";
-      } else {
-        name = `Player ${pid}`;
-      }
+      } else name = `Player ${pid}`;
     }
 
     const stat = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
     const dir  = ((p.direction ?? p.over_under) || "").toString().toUpperCase();
     const line = ((p.value ?? p.line) ?? "").toString();
-
     const meta = gameMetaById.get(gid) || { status: "", start: null };
 
-    return {
-      raw: p,
-      gameId: gid || "",
-      playerId: pid ?? "",
-      name, team,
-      stat, dir, line,
-      created: p.created_at || null,
-      _meta: meta,
-    };
+    return { raw: p, gameId: gid || "", playerId: pid ?? "", name, team, stat, dir, line, created: p.created_at || null, _meta: meta };
   });
 }
 
 // =====================
 // RENDER
 // =====================
-
-/** Standard card used for both buckets (matches index cards styling) */
 function pickCard(it){
   return `
     <div class="card">
@@ -211,38 +179,24 @@ function pickCard(it){
       <p class="muted" style="margin-top:6px;">
         ${it.gameId ? `Game: ${it.gameId}` : "Game: —"}${it.created ? ` • Saved: ${fmtTS(it.created)}` : ""}
       </p>
-    </div>
-  `;
+    </div>`;
 }
 
-/** Generic empty card message */
 function emptyCard(text){
   return `
     <div class="card">
       <h3>${text}</h3>
       <p><a href="index.html">Make your next pick →</a></p>
-    </div>
-  `;
+    </div>`;
 }
 
-/** Render both buckets */
 function renderBuckets(activeItems, pastItems){
-  // Active
-  if (!activeItems.length) {
-    activeWrap.innerHTML = emptyCard("No active picks.");
-  } else {
-    activeWrap.innerHTML = activeItems.map(pickCard).join("");
-  }
-  // Past
-  if (!pastItems.length) {
-    pastWrap.innerHTML = emptyCard("No past picks yet.");
-  } else {
-    pastWrap.innerHTML = pastItems.map(pickCard).join("");
-  }
+  activeWrap.innerHTML = activeItems.length ? activeItems.map(pickCard).join("") : emptyCard("No active picks.");
+  pastWrap.innerHTML   = pastItems.length ? pastItems.map(pickCard).join("") : emptyCard("No past picks yet.");
 }
 
 // =====================
-/* LOAD FLOW */
+// LOAD FLOW
 // =====================
 async function loadPicks() {
   const uid = getUserId();
@@ -253,7 +207,6 @@ async function loadPicks() {
     return;
   }
 
-  // Busy state
   [activeWrap, pastWrap].forEach(el => el.setAttribute("aria-busy", "true"));
   if (statusEl) statusEl.textContent = "Loading…";
 
@@ -263,9 +216,8 @@ async function loadPicks() {
     const rows = await res.json();
 
     const enriched = Array.isArray(rows) && rows.length ? await enrichPicks(rows) : [];
+    const active = [], past = [];
 
-    const active = [];
-    const past   = [];
     for (const it of enriched) {
       if (isGamePast(it._meta, it.created)) past.push(it);
       else active.push(it);
@@ -284,17 +236,13 @@ async function loadPicks() {
 }
 
 // =====================
-// TABS (robust; honors hash and updates ARIA)
+// TABS
 // =====================
 function showPanel(targetId){
   const target = targetId || "#active";
   const isActive = target === "#active";
-
-  // Toggle hidden attribute (CSS must respect [hidden])
   panelActive.hidden = !isActive;
-  panelPast.hidden   =  isActive;
-
-  // Update tab appearance + ARIA
+  panelPast.hidden   = isActive;
   tabActive.classList.toggle("is-active", isActive);
   tabPast.classList.toggle("is-active", !isActive);
   tabActive.setAttribute("aria-selected", isActive ? "true" : "false");
@@ -302,24 +250,20 @@ function showPanel(targetId){
 }
 
 function setupTabs(){
-  // Clicks
   [tabActive, tabPast].forEach(tab => {
     tab?.addEventListener("click", (e) => {
       e.preventDefault();
       const href = tab.getAttribute("href") || "#active";
-      // Keep hash synced (optional)
       history.replaceState(null, "", href);
       showPanel(href);
     });
   });
 
-  // Hash routing (optional)
   window.addEventListener("hashchange", () => {
     const h = location.hash === "#past" ? "#past" : "#active";
     showPanel(h);
   });
 
-  // Initial panel based on hash
   const initial = location.hash === "#past" ? "#past" : "#active";
   showPanel(initial);
 }
@@ -332,7 +276,6 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") loadPicks();
 });
 
-// Kick off
 document.addEventListener("DOMContentLoaded", () => {
   setupTabs();
   loadPicks();

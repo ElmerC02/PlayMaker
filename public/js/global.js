@@ -1,13 +1,12 @@
 // global.js — inject shared header + handle nav highlight, dropdown, balance, logout
 
 async function loadBalance(userId) {
-  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  const BASE_API = IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net";
-
+  const { APP_API } = window.PlayMakerConfig;
   try {
-    const res = await fetch(`${BASE_API}/api/wallet/balance/${encodeURIComponent(userId)}`, {
+    const res = await fetch(`${APP_API}/wallet/balance/${encodeURIComponent(userId)}`, {
       cache: "no-store",
     });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data && typeof data.balance !== "undefined") {
       const el = document.querySelector("#user-balance");
@@ -38,10 +37,10 @@ async function injectHeader() {
   if (!mount) return;
 
   try {
-    const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-    const PROXY_BASE = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
+    const { IS_LOCAL, API_BASE_DATA } = window.PlayMakerConfig;
+    const PROXY_BASE = API_BASE_DATA; // proxy for partials and static assets
 
-    // load shared header from proxy (so it's served correctly in prod)
+    // Load shared header (served from proxy in prod)
     const res = await fetch(`${PROXY_BASE}/partials/header.html`, { cache: "no-store" });
     const html = await res.text();
     mount.innerHTML = html;
