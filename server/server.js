@@ -6,7 +6,6 @@ const bcrypt = require("bcryptjs");
 const app = express();
 const cron = require("node-cron");
 
-
 const ALLOWED_ORIGINS = new Set([
   "https://eocyber.net",           // main domain ✅
   "https://www.eocyber.net",       // if you ever use www
