@@ -104,4 +104,46 @@ async function injectHeader() {
   }
 }
 
+// ===== AUTO PACK COUNTDOWN =====
+function startPackCountdown() {
+  const el = document.getElementById("pack-timer-value");
+  if (!el) return;
+
+  function getNextReset() {
+    const now = new Date();
+    const utcHours = now.getUTCHours();
+
+    const next = new Date(now);
+    if (utcHours < 12) {
+      next.setUTCHours(12, 0, 0, 0);
+    } else {
+      next.setUTCDate(next.getUTCDate() + 1);
+      next.setUTCHours(0, 0, 0, 0);
+    }
+    return next;
+  }
+
+  function updateTimer() {
+    const now = new Date();
+    const nextReset = getNextReset();
+    const diff = nextReset - now;
+
+    if (diff <= 0) {
+      el.textContent = "Rewarding...";
+      setTimeout(updateTimer, 60_000);
+      return;
+    }
+
+    const totalMins = Math.floor(diff / 60000);
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    el.textContent = `${hrs.toString().padStart(2, "0")}:${mins
+      .toString()
+      .padStart(2, "0")}`;
+  }
+
+  updateTimer();
+  setInterval(updateTimer, 60_000); // update every minute
+}
+
 document.addEventListener("DOMContentLoaded", injectHeader);

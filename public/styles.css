@@ -396,3 +396,24 @@ nav > ul {
   justify-content: center;
   margin-top: 32px;
 }
+
+/* =========================
+   Auto Pack Timer (Header)
+========================= */
+.pack-timer {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-left: var(--space-3);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pack-timer span {
+  color: var(--green);
+  font-weight: 700;
+  min-width: 48px;
+  text-align: right;
+}
