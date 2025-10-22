@@ -26,9 +26,12 @@
       return res.json();
     },
     async walletBalance() {
-      const res = await fetch(`${API_BASE}/wallet/balance`, { cache: "no-store" });
+      const uid = this.getUserId();
+      if (!uid) return {};
+      const res = await fetch(`${API_BASE}/wallet/balance/${encodeURIComponent(uid)}`, { cache: "no-store" });
       return res.ok ? res.json() : {};
     },
+
   };
 
   const $ = (sel, r = document) => r.querySelector(sel);
