@@ -20,8 +20,12 @@
       return res.ok ? res.json() : [];
     },
     async openSealed(packId) {
-      const res = await fetch(`${API_BASE}/packs/open/${encodeURIComponent(packId)}`, {
+      const uid = this.getUserId();
+      if (!uid) throw new Error("No user logged in");
+      const res = await fetch(`${API_BASE}/packs/open-sealed`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: uid, user_pack_id: packId }),
       });
       return res.json();
     },
