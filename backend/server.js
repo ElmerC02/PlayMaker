@@ -406,9 +406,13 @@ app.get("/players/:team", async (req, res) => {
 
 // Rebuild daily cache once per day at midnight Pacific
 cron.schedule("0 0 * * *", async () => {
-  console.log("[CRON] Resetting daily odds cache flag for new day");
+  const nowPST = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" });
+  console.log(`[CRON] Resetting daily odds cache flag for new day (PST): ${nowPST}`);
   globalThis.__ODDS_CACHE_DONE = false;
+}, {
+  timezone: "America/Los_Angeles"
 });
+
 
 // Endpoint to inspect cached data (for debugging)
 app.get("/api/odds-cache", (_req, res) => {
@@ -733,14 +737,21 @@ async function findNextGameDay(startDate = ymd(new Date())) {
   }
 })();
 
-// schedule daily refresh at midnight
+// ===== schedule daily refresh at midnight Pacific =====
 setInterval(async () => {
   const now = new Date();
-  if (now.getHours() === 0 && now.getMinutes() < 5) {
-    console.log("[GAME DAY REFRESH] Midnight check triggered");
+
+  // Convert to Pacific time components
+  const pacific = new Date(now.toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+  const hour = pacific.getHours();
+  const minute = pacific.getMinutes();
+
+  if (hour === 0 && minute < 5) {
+    console.log("[GAME DAY REFRESH] Midnight (PST) check triggered");
     await findNextGameDay();
   }
-}, 60 * 1000); // check every minute to catch the midnight window
+}, 60 * 1000);
+
 
 // ===== START =====
 const PORT = process.env.PORT || 5000;
