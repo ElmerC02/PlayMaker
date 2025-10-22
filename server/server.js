@@ -4,8 +4,8 @@ const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
 const app = express();
+const cron = require("node-cron");
 
-import cron from "node-cron";
 
 const ALLOWED_ORIGINS = new Set([
   "https://eocyber.net",           // main domain ✅
