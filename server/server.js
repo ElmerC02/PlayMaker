@@ -3,8 +3,9 @@ const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
-
 const app = express();
+
+import cron from "node-cron";
 
 const ALLOWED_ORIGINS = new Set([
   "https://eocyber.net",           // main domain ✅
@@ -843,6 +844,76 @@ app.post("/api/packs/open-sealed", async (req, res) => {
     client.release();
   }
 });
+
+// Every 12 hours (00:00 and 12:00 UTC)
+cron.schedule("0 */12 * * *", async () => {
+  console.log("[AUTO PACKS] Checking users for base pack rewards...");
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // 1️⃣ Ensure all users exist in tracker
+    await client.query(`
+      INSERT INTO user_pack_rewards (user_id)
+      SELECT id FROM users
+      ON CONFLICT (user_id) DO NOTHING;
+    `);
+
+    // 2️⃣ Find users with <4 sealed base packs & last reward >12h ago
+    const { rows: eligible } = await client.query(`
+      SELECT u.id AS user_id
+      FROM users u
+      JOIN user_pack_rewards upr ON upr.user_id = u.id
+      LEFT JOIN user_packs up ON up.user_id = u.id AND up.status = 'sealed'
+      LEFT JOIN pack_types pt ON pt.id = up.pack_type_id
+      WHERE (pt.code IS NULL OR pt.code = 'base')
+      GROUP BY u.id, upr.last_granted_at
+      HAVING COUNT(up.id) < 4
+         AND (NOW() - MAX(upr.last_granted_at)) > INTERVAL '12 hours';
+    `);
+
+    if (!eligible.length) {
+      console.log("[AUTO PACKS] No users eligible at this time.");
+      await client.query("ROLLBACK");
+      client.release();
+      return;
+    }
+
+    console.log(`[AUTO PACKS] Granting 2 base packs to ${eligible.length} users...`);
+
+    // Get base pack type ID
+    const { rows: basePackRows } = await client.query(
+      `SELECT id FROM pack_types WHERE code = 'base' LIMIT 1`
+    );
+    if (!basePackRows.length) throw new Error("base_pack_type_missing");
+    const basePackId = basePackRows[0].id;
+
+    // 3️⃣ Grant packs
+    for (const u of eligible) {
+      await client.query(
+        `INSERT INTO user_packs (user_id, pack_type_id, granted_at, status, created_at)
+         VALUES ($1, $2, NOW(), 'sealed', NOW()), ($1, $2, NOW(), 'sealed', NOW());`,
+        [u.user_id, basePackId]
+      );
+
+      // Update last_granted_at
+      await client.query(
+        `UPDATE user_pack_rewards SET last_granted_at = NOW() WHERE user_id = $1;`,
+        [u.user_id]
+      );
+    }
+
+    await client.query("COMMIT");
+    console.log("[AUTO PACKS] ✅ Done giving base packs!");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error("[AUTO PACKS] Error:", err.message);
+  } finally {
+    client.release();
+  }
+});
+
 
 /* ================ START ================== */
 const PORT = process.env.PORT || 5000;
