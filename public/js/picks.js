@@ -7,7 +7,7 @@ console.log("[picks.js] LIVE (cards+tabs+24h-fallback) —", new Date().toISOStr
 // CONFIG
 // =====================
 const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-const DB   = IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net";
+const DB = APP_API?.replace(/\/api$/, "") || (IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net");
 const DATA = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
 
 // =====================
