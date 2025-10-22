@@ -315,16 +315,16 @@ nav > ul {
 ========================= */
 #player-lines {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* slightly wider */
+  gap: 20px;
   margin-top: var(--space-4);
   padding: 0 var(--space-4);
   justify-items: center;
   max-width: var(--container-max);
   margin-left: auto;
   margin-right: auto;
+  width: 100%;
 }
-
 
 .player-card {
   background: rgba(255,255,255,.04);
@@ -333,7 +333,7 @@ nav > ul {
   padding: var(--space-4);
   box-shadow: var(--shadow-1);
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
-  width: 200px;
+  width: 240px; /* slightly wider */
   text-align: center;
 }
 .player-card:hover {
@@ -385,6 +385,7 @@ nav > ul {
   color: var(--muted);
   font-weight: 700;
 }
+
 /* ===== Expand pick form on game page ===== */
 #pick-form {
   max-width: none;
@@ -394,11 +395,4 @@ nav > ul {
 #pick-form .actions {
   justify-content: center;
   margin-top: 32px;
-}
-
-#player-lines {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-left: auto;
-  margin-right: auto;
 }
