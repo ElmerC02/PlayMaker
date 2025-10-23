@@ -844,8 +844,9 @@ app.post("/api/packs/open-sealed", async (req, res) => {
   }
 });
 
-// Every 12 hours (00:00 and 12:00 UTC)
-cron.schedule("0 */12 * * *", async () => {
+// ============== AUTO PACKS (every 12 hours + manual trigger) ==============
+
+async function runAutoPacks() {
   console.log("[AUTO PACKS] Checking users for base pack rewards...");
 
   const client = await pool.connect();
@@ -866,10 +867,10 @@ cron.schedule("0 */12 * * *", async () => {
       JOIN user_pack_rewards upr ON upr.user_id = u.id
       LEFT JOIN user_packs up ON up.user_id = u.id AND up.status = 'sealed'
       LEFT JOIN pack_types pt ON pt.id = up.pack_type_id
-      WHERE (pt.code IS NULL OR pt.code = 'base')
+      WHERE pt.code = 'base' OR pt.code IS NULL
       GROUP BY u.id, upr.last_granted_at
       HAVING COUNT(up.id) < 4
-         AND (NOW() - MAX(upr.last_granted_at)) > INTERVAL '12 hours';
+         AND (NOW() - upr.last_granted_at) > INTERVAL '12 hours';
     `);
 
     if (!eligible.length) {
@@ -896,7 +897,6 @@ cron.schedule("0 */12 * * *", async () => {
         [u.user_id, basePackId]
       );
 
-      // Update last_granted_at
       await client.query(
         `UPDATE user_pack_rewards SET last_granted_at = NOW() WHERE user_id = $1;`,
         [u.user_id]
@@ -910,6 +910,25 @@ cron.schedule("0 */12 * * *", async () => {
     console.error("[AUTO PACKS] Error:", err.message);
   } finally {
     client.release();
+  }
+}
+
+// Schedule it to run every 12 hours automatically
+cron.schedule("0 */12 * * *", runAutoPacks);
+
+
+// ================== ADMIN: manual auto-pack run ==================
+app.post("/api/admin/run-auto-packs", async (req, res) => {
+  const key = req.header("x-admin-key") || req.query.key || "";
+  if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: "forbidden" });
+
+  try {
+    console.log("[ADMIN] Manual trigger: auto packs now");
+    await runAutoPacks(); // function defined below
+    res.json({ ok: true, message: "Auto pack job executed manually." });
+  } catch (e) {
+    console.error("Manual auto pack error:", e);
+    res.status(500).json({ error: e.message });
   }
 });
 
