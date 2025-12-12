@@ -19,7 +19,6 @@ async function loadBalance(userId) {
   }
 }
 
-
 function getCurrentUserId() {
   try {
     const pm = JSON.parse(localStorage.getItem("pm_user") || "null");
@@ -40,8 +39,13 @@ async function injectHeader() {
   if (!mount) return;
 
   try {
-    const { IS_LOCAL, API_BASE_DATA } = window.PlayMakerConfig;
-    const PROXY_BASE = API_BASE_DATA; // proxy for partials and static assets
+    const { API_BASE_DATA = "" } = window.PlayMakerConfig || {};
+    const PROXY_BASE = API_BASE_DATA || "";
+    if (!PROXY_BASE) {
+      console.error("PlayMakerConfig.API_BASE_DATA is missing; cannot load header partial.");
+      return;
+}
+
 
     // Load shared header (served from proxy in prod)
     const res = await fetch(`${PROXY_BASE}/partials/header.html`, { cache: "no-store" });
