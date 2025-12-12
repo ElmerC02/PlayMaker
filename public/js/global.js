@@ -1,7 +1,9 @@
 // global.js — inject shared header + handle nav highlight, dropdown, balance, logout
 
 async function loadBalance(userId) {
-  const { APP_API } = window.PlayMakerConfig;
+  const { APP_API = "" } = window.PlayMakerConfig || {};
+  if (!APP_API) return;
+
   try {
     const res = await fetch(`${APP_API}/wallet/balance/${encodeURIComponent(userId)}`, {
       cache: "no-store",
@@ -16,6 +18,7 @@ async function loadBalance(userId) {
     console.error("Failed to load balance:", err);
   }
 }
+
 
 function getCurrentUserId() {
   try {
