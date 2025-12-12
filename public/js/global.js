@@ -5,7 +5,7 @@ async function loadBalance(userId) {
   if (!APP_API) return;
 
   try {
-    const res = await fetch(`${APP_API}/wallet/balance/${encodeURIComponent(userId)}`, {
+    const res = await fetch(`${APP_API}/api/wallet/balance/${encodeURIComponent(userId)}`, {
       cache: "no-store",
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
