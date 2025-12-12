@@ -71,7 +71,7 @@ const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 app.use(express.static(PUBLIC_DIR));
 app.get("/", (_req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+  res.sendFile(path.join(PUBLIC_DIR, "home.html"));
 });
 // Silence favicon 404s
 app.get("/favicon.ico", (_req, res) => res.status(204).end());
