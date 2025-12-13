@@ -64,6 +64,8 @@
     return Number.isFinite(n) && n > 0 ? n : d;
   };
 
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
   const PAGE_SIZE = 50;
   let ALL_CARDS = [];
   let CURRENT_PAGE = 1;
@@ -82,6 +84,152 @@
   function totalPages() {
     return Math.max(1, Math.ceil(ALL_CARDS.length / PAGE_SIZE));
   }
+
+  // ======= OVERLAY (PACK OPEN) =======
+  const Overlay = {
+    el: null,
+    packArt: null,
+    burst: null,
+    row: null,
+    btnClose: null,
+    state: "idle",
+    revealed: 0,
+    rewards: [],
+
+    init() {
+      this.el = $("#pack-overlay");
+      this.packArt = $("#pm-pack-art");
+      this.burst = $("#pm-pack-burst");
+      this.row = $("#pm-reveal-row");
+      this.btnClose = $("#pm-close-overlay");
+
+      if (this.btnClose) {
+        this.btnClose.addEventListener("click", () => {
+          if (this.state !== "done") return;
+          this.hide();
+        });
+      }
+    },
+
+    show(packCode = "base") {
+      if (!this.el) return;
+      this.el.hidden = false;
+      this.el.setAttribute("aria-hidden", "false");
+      this.state = "opening";
+      this.revealed = 0;
+      this.rewards = [];
+      if (this.btnClose) this.btnClose.disabled = true;
+
+      // Choose pack image from code if you want (fallback base)
+      const img = `/assets/img/pack_${String(packCode).toLowerCase()}.png`;
+      if (this.packArt) this.packArt.src = img;
+      if (this.row) this.row.innerHTML = "";
+    },
+
+    hide() {
+      if (!this.el) return;
+      this.el.hidden = true;
+      this.el.setAttribute("aria-hidden", "true");
+      this.state = "idle";
+      if (this.row) this.row.innerHTML = "";
+      if (this.packArt) this.packArt.classList.remove("opening");
+      if (this.burst) this.burst.classList.remove("burst");
+    },
+
+    renderFacedown(rewards) {
+      this.rewards = rewards;
+      this.revealed = 0;
+
+      this.row.innerHTML = rewards
+        .map((c, i) => {
+          const r = rarityClass(c.rarity);
+          return `
+            <div class="pm-reveal-card ${r}" data-i="${i}" role="button" tabindex="0" aria-label="Reveal card ${i + 1}">
+              <div class="pm-reveal-inner">
+                <div class="pm-face back">
+                  <img
+                    src="/assets/img/card_back_base.png"
+                    alt="Card back"
+                    class="pm-card-back-img"
+                  />
+                </div>
+                <div class="pm-face front">
+                  <img alt="" />
+                </div>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      // enable clicks
+      this.row.querySelectorAll(".pm-reveal-card").forEach((cardEl) => {
+        const onActivate = async () => {
+          if (this.state !== "await_reveal") return;
+          if (cardEl.classList.contains("revealed")) return;
+
+          const idx = Number(cardEl.getAttribute("data-i"));
+          const reward = this.rewards[idx];
+          if (!reward) return;
+
+          // set front image right before flipping (prevents flash)
+          const frontImg = cardEl.querySelector(".pm-face.front img");
+          if (frontImg) {
+            frontImg.src = reward.image_url || reward.image || "/assets/img/card_placeholder.png";
+            frontImg.alt = reward.name ? `${reward.name} card` : "Card";
+          }
+
+          cardEl.classList.add("revealed");
+          cardEl.setAttribute("aria-disabled", "true");
+
+          this.revealed += 1;
+
+          if (this.revealed >= this.rewards.length) {
+            this.state = "done";
+            if (this.btnClose) this.btnClose.disabled = false;
+          }
+        };
+
+        cardEl.addEventListener("click", onActivate);
+        cardEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onActivate();
+          }
+        });
+      });
+    },
+
+    async runSequence({ packCode = "base", rewards = [] }) {
+      if (!this.el) return;
+
+      // Pack shake + burst
+      if (this.packArt) this.packArt.classList.add("opening");
+      await sleep(520);
+      if (this.burst) {
+        this.burst.classList.remove("burst");
+        void this.burst.offsetWidth; // restart animation
+        this.burst.classList.add("burst");
+      }
+      await sleep(280);
+
+      // Deal cards (stagger)
+      this.state = "dealing";
+      this.renderFacedown(rewards);
+      const nodes = Array.from(this.row.querySelectorAll(".pm-reveal-card"));
+      nodes.forEach((n) => (n.style.opacity = "0"));
+      for (const n of nodes) {
+        n.style.transition = "opacity 220ms ease, transform 220ms ease";
+        n.style.transform = "translateY(10px) scale(.98)";
+      }
+      for (const n of nodes) {
+        n.style.opacity = "1";
+        n.style.transform = "translateY(0) scale(1)";
+        await sleep(120);
+      }
+
+      this.state = "await_reveal";
+    },
+  };
 
   // ======= RENDER PACKS =======
   function packTile(p) {
@@ -142,17 +290,44 @@
           btn.addEventListener("click", async () => {
             const packId = Number(btn.getAttribute("data-open"));
             if (!Number.isFinite(packId)) return;
+
             btn.disabled = true;
             try {
+              // show overlay immediately for snappy feel
+              Overlay.show("base");
+
               const result = await API.openSealed(packId);
+
               if (result?.ok) {
-                toast("🎉 Pack opened!");
-                await renderPacks();
-                await loadCards();
+                const rewards = Array.isArray(result.cards) ? result.cards : Array.isArray(result.rewards) ? result.rewards : [];
+                if (!rewards.length) {
+                  Overlay.hide();
+                  toast("Opened, but no cards returned.");
+                  await renderPacks();
+                  await loadCards();
+                  return;
+                }
+
+                await Overlay.runSequence({ packCode: "base", rewards });
+
+                // do NOT refresh locker until user finishes reveal
+                // when overlay closes, refresh packs + cards
+                const onceClose = async () => {
+                  // wait until user clicked Continue
+                  while (Overlay.state !== "done") await sleep(80);
+                  // (Continue button will hide it)
+                  // refresh data
+                  toast("🎉 Pack opened!");
+                  await renderPacks();
+                  await loadCards();
+                };
+                onceClose();
               } else {
+                Overlay.hide();
                 toast(result?.error || "Open failed");
               }
             } catch (e) {
+              Overlay.hide();
               toast(e?.message || "Open failed");
             } finally {
               btn.disabled = false;
@@ -174,7 +349,7 @@
     if (!where) return;
 
     const total = totalPages();
-    if (ALL_CARDS.length <= PAGE_SIZE) {
+    if (ALL_CARDS.length <= 50) {
       where.hidden = true;
       where.innerHTML = "";
       return;
@@ -273,6 +448,8 @@
 
   // ======= INIT =======
   async function boot() {
+    Overlay.init();
+
     const uid = API.getUserId();
     if (!uid) {
       toast("Please log in to view your locker.");
