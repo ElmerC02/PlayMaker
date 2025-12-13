@@ -132,38 +132,41 @@ function normalizePlayerPropsFromOddsEvent(oddsEvent) {
 
 // ===== JOIN: odds props + SDIO players (by name) =====
 function joinPropsToPlayers(props, players) {
-  // players from /players?gameId=... look like:
-  // { player_id, name, position, team_id, team }
+  // players are SDIO objects: { PlayerID, FirstName, LastName, Team, Position, ... }
   const pMap = new Map();
+
   for (const pl of (players || [])) {
-    const k = normName(pl.name);
+    const fullName =
+      pl?.Name ||
+      `${pl?.FirstName || ""} ${pl?.LastName || ""}`.trim();
+
+    const k = normName(fullName);
     if (!k) continue;
-    if (!pMap.has(k)) pMap.set(k, pl);
+
+    if (!pMap.has(k)) {
+      pMap.set(k, {
+        player_external_id: Number(pl.PlayerID) || null,
+        name: fullName,
+        team: pl.Team || "",
+        position: pl.Position || "",
+      });
+    }
   }
 
-  const joined = [];
-  for (const pr of (props || [])) {
+  return (props || []).map((pr) => {
     const k = normName(pr.name);
-    const pl = pMap.get(k) || null;
-    joined.push({
+    const hit = pMap.get(k) || null;
+
+    return {
       ...pr,
-      player_external_id: pl ? Number(pl.player_id) : null,
-      team: pl?.team || "",
-      position: pl?.position || "",
-      displayName: pl?.name || pr.name, // prefer SDIO name if present
-    });
-  }
-
-  // Prefer mapped ones first
-  joined.sort((a, b) => {
-    const am = a.player_external_id ? 0 : 1;
-    const bm = b.player_external_id ? 0 : 1;
-    if (am !== bm) return am - bm;
-    return (a.displayName || "").localeCompare(b.displayName || "");
+      player_external_id: hit?.player_external_id || null,
+      team: hit?.team || "",
+      position: hit?.position || "",
+      displayName: hit?.name || pr.name,
+    };
   });
-
-  return joined;
 }
+
 
 // ===== RENDER .field ELEMENTS (back to old working structure) =====
 function renderFieldsFromJoined(joined) {
@@ -339,7 +342,12 @@ async function boot() {
     const props = normalizePlayerPropsFromOddsEvent(oddsEvent);
 
     // 2) SportsDataIO players for this game (from your proxy)
-    const players = await fetchJsonOk(`${API}/players?gameId=${gameId}`);
+    const box = await fetchJsonOk(`${API}/boxscore-or-fallback/${gameId}`);
+    const players = [
+      ...(box?.HomeRoster || []),
+      ...(box?.AwayRoster || []),
+    ];
+
 
     // 3) join by name, then render .field UI
     const joined = joinPropsToPlayers(props, players);
