@@ -3,7 +3,7 @@ const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127
 const API = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
 const APP_API = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
 
-// Match abbreviations to full team names
+// Match abbreviations to full team names (for display + odds cache lookup key)
 const TEAM_NAME_MAP = {
   ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Nets",
   CHA: "Charlotte Hornets", CHI: "Chicago Bulls", CLE: "Cleveland Cavaliers",
@@ -47,12 +47,23 @@ async function fetchJsonOk(url, opts = {}) {
   }
   return res.json();
 }
+const normName = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/\./g, "")
+    .replace(/'/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    // common suffix cleanup
+    .replace(/\b(jr|sr|ii|iii|iv|v)\b$/i, "")
+    .trim();
 
 // ===== TABS =====
 function setupTabs() {
   const tabs = $$(".tabs [role=tab]");
   const panels = $$("[role=tabpanel]");
   if (!tabs.length || !panels.length) return;
+
   tabs.forEach((tab) => {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
@@ -77,111 +88,144 @@ async function loadGameHeader(game) {
   title.textContent = `${game.away} @ ${game.home}`;
   subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${game.status || "Scheduled"}`;
 
-  if (scoreboardTeams[0]) {
-    scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
-  }
-  if (scoreboardTeams[1]) {
-    scoreboardTeams[1].querySelector("strong").textContent = `${game.away} (Away)`;
-  }
+  if (scoreboardTeams[0]) scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
+  if (scoreboardTeams[1]) scoreboardTeams[1].querySelector("strong").textContent = `${game.away} (Away)`;
 }
 
-// ===== NORMALIZE ODDSAPI PLAYER PROPS =====
-function normalizePlayerProps(oddsEvent) {
+// ===== NORMALIZE CACHED ODDSAPI EVENT -> [{name, line, over, under}] =====
+function normalizePlayerPropsFromOddsEvent(oddsEvent) {
   if (!oddsEvent || !oddsEvent.bookmakers) return [];
 
-  // Only use Bovada player_points
-  const bovada = oddsEvent.bookmakers.find(b => b.key === "bovada" || b.key === "draftkings");
-  if (!bovada) return [];
+  // Your backend currently returns event.odds (Odds API style) from cache
+  // It may include many books; you were using bovada/draftkings
+  const book = oddsEvent.bookmakers.find(b => b.key === "bovada" || b.key === "draftkings");
+  if (!book) return [];
 
-  const market = bovada.markets.find(m => m.key === "player_points");
+  const market = book.markets.find(m => m.key === "player_points");
   if (!market) return [];
 
-  const players = [];
+  const tmp = [];
   for (const o of market.outcomes) {
-    const name = o.description || o.player || o.name;
-    if (!name) continue;
-    players.push({
-      name,
-      statType: "Points",
-      line: o.point,
+    const playerName = o.description || o.player || o.name;
+    if (!playerName) continue;
+    tmp.push({
+      name: playerName,
+      line: Number(o.point),
       overPrice: o.name === "Over" ? o.price : null,
       underPrice: o.name === "Under" ? o.price : null,
     });
   }
 
-  // Combine “Over” and “Under” for each player into a single entry
-  const merged = [];
+  // merge over+under per player
   const map = new Map();
-  for (const p of players) {
-    const base = map.get(p.name) || { name: p.name, statType: p.statType, line: p.line, over: null, under: null };
-    if (p.overPrice !== null) base.over = p.overPrice;
-    if (p.underPrice !== null) base.under = p.underPrice;
-    map.set(p.name, base);
+  for (const p of tmp) {
+    const key = p.name;
+    const base = map.get(key) || { name: p.name, statType: "points", line: p.line, over: null, under: null };
+    if (p.overPrice != null) base.over = p.overPrice;
+    if (p.underPrice != null) base.under = p.underPrice;
+    // line sometimes repeats; keep first valid
+    if (!Number.isFinite(base.line) && Number.isFinite(p.line)) base.line = p.line;
+    map.set(key, base);
   }
-  map.forEach(v => merged.push(v));
-  return merged;
+  return [...map.values()].filter(x => x.name && Number.isFinite(x.line));
 }
 
-// ===== RENDER PLAYER CARDS =====
-function renderPlayerLinesFromProps(players) {
-  const wrap = document.getElementById("player-lines");
-  if (!players.length) {
-    wrap.innerHTML = `<p class="error">No player props available for this game.</p>`;
+// ===== JOIN: odds props + SDIO players (by name) =====
+function joinPropsToPlayers(props, players) {
+  // players from /players?gameId=... look like:
+  // { player_id, name, position, team_id, team }
+  const pMap = new Map();
+  for (const pl of (players || [])) {
+    const k = normName(pl.name);
+    if (!k) continue;
+    if (!pMap.has(k)) pMap.set(k, pl);
+  }
+
+  const joined = [];
+  for (const pr of (props || [])) {
+    const k = normName(pr.name);
+    const pl = pMap.get(k) || null;
+    joined.push({
+      ...pr,
+      player_external_id: pl ? Number(pl.player_id) : null,
+      team: pl?.team || "",
+      position: pl?.position || "",
+      displayName: pl?.name || pr.name, // prefer SDIO name if present
+    });
+  }
+
+  // Prefer mapped ones first
+  joined.sort((a, b) => {
+    const am = a.player_external_id ? 0 : 1;
+    const bm = b.player_external_id ? 0 : 1;
+    if (am !== bm) return am - bm;
+    return (a.displayName || "").localeCompare(b.displayName || "");
+  });
+
+  return joined;
+}
+
+// ===== RENDER .field ELEMENTS (back to old working structure) =====
+function renderFieldsFromJoined(joined) {
+  const wrap = $("#player-lines");
+  if (!joined.length) {
+    wrap.innerHTML = `<p class="error">No player lines available for this game.</p>`;
     return;
   }
 
   const frag = document.createDocumentFragment();
 
-  players.forEach((p) => {
-    const card = document.createElement("div");
-    card.className = "player-card";
-    card.dataset.player = p.name;
+  joined.forEach((p, idx) => {
+    const fs = document.createElement("fieldset");
+    fs.className = "field";
 
-    card.innerHTML = `
-      <h4 class="player-name">${p.name}</h4>
-      <p class="player-line">${p.statType}: <strong>${p.line}</strong></p>
+    // IMPORTANT: this is what your submit used to read
+    if (p.player_external_id) fs.dataset.playerId = String(p.player_external_id);
 
-      <div class="btn-group">
-        <button type="button" class="btn-prop over-btn" data-choice="over">
-          Over <span class="price">${p.over ?? "—"}</span>
-        </button>
+    const safeId = p.player_external_id || `x${idx}`;
+    const statId = `stat-${safeId}`;
+    const overId = `over-${safeId}`;
+    const underId = `under-${safeId}`;
 
-        <button type="button" class="btn-prop under-btn" data-choice="under">
-          Under <span class="price">${p.under ?? "—"}</span>
-        </button>
+    fs.innerHTML = `
+      <legend>
+        ${p.displayName}
+        ${p.team ? `<span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span>` : ""}
+        ${p.player_external_id ? "" : `<span class="muted" style="margin-left:8px">[no ID match]</span>`}
+      </legend>
+
+      <div class="field-row">
+        <label for="${statId}">Stat</label>
+        <select id="${statId}">
+          <option value="points" data-line="${p.line}">Points</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <span>Line</span>
+        <strong class="locked-line">${p.line}</strong>
+      </div>
+
+      <div class="field-row">
+        <span>Pick</span>
+        <label><input type="radio" name="ou-${safeId}" id="${overId}" value="over" /> Over</label>
+        <label><input type="radio" name="ou-${safeId}" id="${underId}" value="under" /> Under</label>
       </div>
     `;
 
-
-
-
-    // Add toggle logic: only one button active per player
-    const overBtn = card.querySelector(".over-btn");
-    const underBtn = card.querySelector(".under-btn");
-
-    [overBtn, underBtn].forEach((btn) => {
-      btn.addEventListener("click", () => {
-        overBtn.classList.toggle("selected", btn === overBtn);
-        underBtn.classList.toggle("selected", btn === underBtn);
-        card.dataset.selected = btn.dataset.choice;
-      });
-    });
-
-    frag.appendChild(card);
+    frag.appendChild(fs);
   });
 
   wrap.innerHTML = "";
   wrap.appendChild(frag);
 }
 
-
-// ===== SUBMIT =====
+// ===== SUBMIT (your old logic, unchanged) =====
 function isUUID(s){
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s||""));
 }
 
 async function submitPicks(e) {
-  console.log("[submit] fired");
   e.preventDefault();
 
   const userId = getUserId();
@@ -191,43 +235,33 @@ async function submitPicks(e) {
     return;
   }
 
-  const cards = [...document.querySelectorAll("#player-lines .player-card")];
-  console.log("[submit] cards found:", cards.length);
+  const fieldsets = [...document.querySelectorAll("#player-lines .field")];
+  if (!fieldsets.length) return;
 
-  if (!cards.length) {
-    console.warn("[submit] NO player cards found");
-    return;
-}
   const outgoing = [];
 
-  for (const card of cards) {
-    const playerIdAttr = card.dataset.playerId;
-    const selected = card.dataset.selected; // "over" or "under"
-    const statType = card.dataset.statType || "points";
-    const line = parseFloat(card.dataset.line || "NaN");
+  for (const fs of fieldsets) {
+    const playerIdAttr = fs.dataset.playerId; // SportsDataIO external player id
+    const statSel = fs.querySelector("select[id^=stat-]");
+    const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
+    if (!ouRadio || !statSel) continue;
 
-    console.log("[submit] card:", {
-      playerIdAttr,
-      selected,
-      statType,
-     line,
-   });
-
-   if (!playerIdAttr || !selected || !Number.isFinite(line)) continue;
-
-   const dir = selected.toLowerCase();
-   const market = statType.toLowerCase();
+    const dir = String(ouRadio.value).toLowerCase();
+    const market = (statSel.value || "points").toLowerCase();
+    const line = parseFloat(statSel.selectedOptions[0]?.getAttribute("data-line") || "NaN");
     if (!Number.isFinite(line)) continue;
 
-    const gameExternal = window.__GAME_ID__;
+    // If we don't have a player id, skip (otherwise DB gets 0 / null)
     const playerExternal = Number(playerIdAttr || 0);
+    if (!playerExternal) continue;
+
+    const gameExternal = window.__GAME_ID__;
 
     const body = {
       user_id: userId,
       game_external_id: Number(gameExternal),
-      player_external_id: Number(playerExternal),
+      player_external_id: playerExternal,
       ...(isUUID(gameExternal) ? { game_id: gameExternal } : {}),
-      ...(isUUID(playerExternal) ? { player_id: playerExternal } : {}),
       stat_type: market,
       over_under: dir,
       market,
@@ -236,12 +270,11 @@ async function submitPicks(e) {
       value: line,
       line_source: "oddsapi",
     };
-    console.log("[submit] PUSHING pick:", body);
+
     outgoing.push(body);
   }
-  console.log("[submit] outgoing picks:", outgoing.length);
+
   if (!outgoing.length) {
-    
     alert("Pick at least one player (choose Over or Under), then submit.");
     return;
   }
@@ -252,7 +285,6 @@ async function submitPicks(e) {
   let saved = 0;
   try {
     for (const body of outgoing) {
-      console.log("[submit] POST /picks", body);
       const r = await fetch(`${APP_API}/picks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -275,7 +307,7 @@ async function submitPicks(e) {
     alert(`✅ Saved ${saved} pick${saved > 1 ? "s" : ""}!`);
     if (confirm("View your picks now?")) location.href = "picks.html";
   } else {
-    alert("Nothing was saved. If this persists, we’ll verify the props endpoint in the proxy.");
+    alert("Nothing was saved. If this persists, we’ll verify the picks endpoint in the API.");
   }
 }
 
@@ -295,38 +327,38 @@ async function boot() {
   window.__GAME_ID__ = gameId;
 
   try {
-    // convert abbreviations to full team names
     const home = TEAM_NAME_MAP[qHome?.toUpperCase()] || qHome || "Home";
     const away = TEAM_NAME_MAP[qAway?.toUpperCase()] || qAway || "Away";
 
-    await loadGameHeader({
-      home,
-      away,
-      start_time: null,
-      status: "Scheduled",
-    });
+    await loadGameHeader({ home, away, start_time: null, status: "Scheduled" });
 
-    const propsRaw = await fetch(
-      `${API}/player-props-or-fallback/${gameId}?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`,
-      { cache: "no-store" }
-    )
-      .then(r => r.json())
-      .catch(() => []);
-
-    const playersWithProps = normalizePlayerProps(propsRaw);
-
-    playersWithProps.sort((a, b) =>
-      (a.team || "").localeCompare(b.team || "") ||
-      (a.name || "").localeCompare(b.name || "")
+    // 1) cached odds event (Odds API event object)
+    const oddsEvent = await fetchJsonOk(
+      `${API}/player-props-or-fallback/${gameId}?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`
     );
+    const props = normalizePlayerPropsFromOddsEvent(oddsEvent);
 
-    renderPlayerLinesFromProps(playersWithProps);
-    console.log("[boot] after render, wiring submit");
-    $("#pick-form").addEventListener("submit", submitPicks);
-    console.log("[boot] submit wired");
+    // 2) SportsDataIO players for this game (from your proxy)
+    const players = await fetchJsonOk(`${API}/players?gameId=${gameId}`);
+
+    // 3) join by name, then render .field UI
+    const joined = joinPropsToPlayers(props, players);
+    renderFieldsFromJoined(joined);
+
+    // wire submit once
+    const form = $("#pick-form");
+    form.removeEventListener("submit", submitPicks);
+    form.addEventListener("submit", submitPicks);
+
+    console.log("[boot] ready", {
+      props: props.length,
+      players: Array.isArray(players) ? players.length : 0,
+      joined: joined.length,
+      mapped: joined.filter(x => x.player_external_id).length,
+    });
   } catch (err) {
-    $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
     console.error("Error loading game:", err);
+    $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
   }
 }
 
