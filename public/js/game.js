@@ -150,7 +150,8 @@ function renderPlayerLinesFromProps(players) {
           Under <span class="price">${p.under ?? "—"}</span>
         </button>
       </div>
-`;
+    `;
+
 
 
 
@@ -190,25 +191,32 @@ async function submitPicks(e) {
     return;
   }
 
-  const fieldsets = [...document.querySelectorAll("#player-lines .field")];
-  console.log("[submit] fieldsets found:", fieldsets.length);
-  if (!fieldsets.length) return;
-  console.warn("[submit] NO fieldsets found");
+  const cards = [...document.querySelectorAll("#player-lines .player-card")];
+  console.log("[submit] cards found:", cards.length);
+
+  if (!cards.length) {
+    console.warn("[submit] NO player cards found");
+    return;
+}
   const outgoing = [];
 
-  for (const fs of fieldsets) {
-    console.log("[submit] field dataset:", fs.dataset);
-    const playerIdAttr = fs.dataset.playerId;
-    const statSel = fs.querySelector("select[id^=stat-]");
-    const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
-    console.log("[submit] playerId:", playerIdAttr);
-    console.log("[submit] stat select exists:", !!statSel);
-    console.log("[submit] radio selected:", ouRadio?.value);
-    if (!ouRadio || !statSel) continue;
+  for (const card of cards) {
+    const playerIdAttr = card.dataset.playerId;
+    const selected = card.dataset.selected; // "over" or "under"
+    const statType = card.dataset.statType || "points";
+    const line = parseFloat(card.dataset.line || "NaN");
 
-    const dir = String(ouRadio.value).toLowerCase();
-    const market = (statSel.value || "points").toLowerCase();
-    const line = parseFloat(statSel.selectedOptions[0]?.getAttribute("data-line") || "NaN");
+    console.log("[submit] card:", {
+      playerIdAttr,
+      selected,
+      statType,
+     line,
+   });
+
+   if (!playerIdAttr || !selected || !Number.isFinite(line)) continue;
+
+   const dir = selected.toLowerCase();
+   const market = statType.toLowerCase();
     if (!Number.isFinite(line)) continue;
 
     const gameExternal = window.__GAME_ID__;
@@ -323,10 +331,3 @@ async function boot() {
 }
 
 document.addEventListener("DOMContentLoaded", boot);
-window.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("pick-form");
-  if (!form) return console.error("pick-form not found");
-  console.log("[wire] attaching submitPicks");
-  form.addEventListener("submit", submitPicks);
-});
-
