@@ -498,3 +498,42 @@ nav > ul {
   color: #001627;
   border-color: var(--blue);
 }
+/* ===== Game page Over / Under buttons fixes ===== */
+.page-game .slate-actions {
+  display: flex;
+  justify-content: center;   /* center the buttons */
+  gap: 12px;
+}
+
+.page-game .slate-btn {
+  width: 110px;              /* force equal size */
+  min-height: 64px;
+
+  color: #ffffff;            /* WHITE text */
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Over / Under label */
+.page-game .slate-btn .btn-top {
+  color: #ffffff;            /* white text */
+  font-weight: 700;
+}
+
+/* Odds / price */
+.page-game .slate-btn .btn-bottom {
+  color: #ffffff;            /* white text */
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* Selected state (keep contrast strong) */
+.page-game .slate-btn.is-selected {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
