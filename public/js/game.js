@@ -263,6 +263,7 @@ async function submitPicks(e) {
 
 // ===== BOOT =====
 async function boot() {
+  console.log("[boot] start");
   setupTabs();
 
   const gameId = Number(getQueryParam("id"));
@@ -302,7 +303,9 @@ async function boot() {
     );
 
     renderPlayerLinesFromProps(playersWithProps);
+    console.log("[boot] after render, wiring submit");
     $("#pick-form").addEventListener("submit", submitPicks);
+    console.log("[boot] submit wired");
   } catch (err) {
     $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
     console.error("Error loading game:", err);
