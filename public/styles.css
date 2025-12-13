@@ -417,3 +417,74 @@ nav > ul {
   min-width: 48px;
   text-align: right;
 }
+
+/* Make your existing .field look like a slate card */
+.field.slate-card {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 14px;
+  background: rgba(255,255,255,0.03);
+  margin-bottom: 12px;
+}
+
+.field.slate-card legend {
+  padding: 0;
+  margin: 0;
+}
+
+.slate-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.slate-title {
+  font-weight: 700;
+}
+
+.slate-sub {
+  opacity: 0.85;
+}
+
+.slate-warn {
+  margin-left: 8px;
+  opacity: 0.7;
+}
+
+/* Slate “buttons” */
+.slate-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* label styled as button */
+.slate-btn {
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+/* hide the radio but keep it functional */
+.slate-btn input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slate-btn:hover {
+  background: rgba(255,255,255,0.07);
+}
+
+.slate-btn.is-selected {
+  border-color: rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.12);
+}
