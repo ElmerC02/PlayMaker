@@ -195,11 +195,11 @@ function renderSlateFields(joined) {
 
     fs.innerHTML = `
       <div class="slate-head">
-        <legend class="slate-title">
-          ${p.displayName}
-          ${p.team ? `<span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span>` : ""}
-          ${p.player_external_id ? "" : `<span class="muted slate-warn">[no ID match]</span>`}
-        </legend>
+      <legend class="slate-title">
+        <span class="player-name">${p.displayName}</span>
+        ${p.team ? `<span class="muted player-meta">${p.team}${p.position ? " · " + p.position : ""}</span>` : ""}
+        ${p.player_external_id ? "" : `<span class="muted slate-warn">[no ID match]</span>`}
+      </legend>
         <div class="slate-sub">Points: <strong class="locked-line">${p.line}</strong></div>
       </div>
 
@@ -211,17 +211,17 @@ function renderSlateFields(joined) {
       </div>
 
       <div class="slate-actions">
-        <label class="slate-btn pick-btn" data-choice="over" for="${overId}">
-          <input type="radio" name="ou-${safeId}" id="${overId}" value="over" />
-          <span>Over</span>
-          <span class="price">${p.over ?? "—"}</span>
-        </label>
+      <label class="slate-btn pick-btn" data-choice="over" for="${overId}">
+        <input type="radio" name="ou-${safeId}" id="${overId}" value="over" />
+        <span class="btn-top">Over</span>
+        <span class="btn-bottom price">${p.over ?? "—"}</span>
+      </label>
 
-        <label class="slate-btn pick-btn" data-choice="under" for="${underId}">
-          <input type="radio" name="ou-${safeId}" id="${underId}" value="under" />
-          <span>Under</span>
-          <span class="price">${p.under ?? "—"}</span>
-        </label>
+      <label class="slate-btn pick-btn" data-choice="under" for="${underId}">
+        <input type="radio" name="ou-${safeId}" id="${underId}" value="under" />
+        <span class="btn-top">Under</span>
+        <span class="btn-bottom price">${p.under ?? "—"}</span>
+      </label>
       </div>
     `;
 
