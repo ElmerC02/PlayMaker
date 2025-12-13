@@ -3,7 +3,7 @@ const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127
 const API = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
 const APP_API = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
 
-// Match abbreviations to full team names (for display + odds cache lookup key)
+// Match abbreviations to full team names (display + odds cache lookup key)
 const TEAM_NAME_MAP = {
   ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Nets",
   CHA: "Charlotte Hornets", CHI: "Chicago Bulls", CLE: "Cleveland Cavaliers",
@@ -54,9 +54,12 @@ const normName = (s) =>
     .replace(/'/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    // common suffix cleanup
     .replace(/\b(jr|sr|ii|iii|iv|v)\b$/i, "")
     .trim();
+
+function isUUID(s) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s || ""));
+}
 
 // ===== TABS =====
 function setupTabs() {
@@ -85,70 +88,69 @@ async function loadGameHeader(game) {
   const subtitle = $(".page-header .subtitle");
   const scoreboardTeams = $$(".scoreboard .team");
 
-  title.textContent = `${game.away} @ ${game.home}`;
-  subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${game.status || "Scheduled"}`;
+  if (title) title.textContent = `${game.away} @ ${game.home}`;
+  if (subtitle) subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${game.status || "Scheduled"}`;
 
   if (scoreboardTeams[0]) scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
   if (scoreboardTeams[1]) scoreboardTeams[1].querySelector("strong").textContent = `${game.away} (Away)`;
 }
 
-// ===== NORMALIZE CACHED ODDSAPI EVENT -> [{name, line, over, under}] =====
+// ===== ODDS NORMALIZE (cached OddsAPI event object -> merged player props) =====
 function normalizePlayerPropsFromOddsEvent(oddsEvent) {
-  if (!oddsEvent || !oddsEvent.bookmakers) return [];
+  if (!oddsEvent) return [];
 
-  // Your backend currently returns event.odds (Odds API style) from cache
-  // It may include many books; you were using bovada/draftkings
-  const book = oddsEvent.bookmakers.find(b => b.key === "bovada" || b.key === "draftkings");
+  // Some responses might already be odds-style {bookmakers:[]}
+  const ev = oddsEvent?.bookmakers ? oddsEvent : oddsEvent?.odds?.bookmakers ? oddsEvent.odds : null;
+  if (!ev || !ev.bookmakers) return [];
+
+  const book = ev.bookmakers.find((b) => b.key === "bovada" || b.key === "draftkings");
   if (!book) return [];
 
-  const market = book.markets.find(m => m.key === "player_points");
-  if (!market) return [];
+  const market = book.markets?.find((m) => m.key === "player_points");
+  if (!market || !Array.isArray(market.outcomes)) return [];
 
   const tmp = [];
   for (const o of market.outcomes) {
     const playerName = o.description || o.player || o.name;
     if (!playerName) continue;
+
     tmp.push({
       name: playerName,
+      statType: "points",
       line: Number(o.point),
       overPrice: o.name === "Over" ? o.price : null,
       underPrice: o.name === "Under" ? o.price : null,
     });
   }
 
-  // merge over+under per player
   const map = new Map();
   for (const p of tmp) {
     const key = p.name;
     const base = map.get(key) || { name: p.name, statType: "points", line: p.line, over: null, under: null };
     if (p.overPrice != null) base.over = p.overPrice;
     if (p.underPrice != null) base.under = p.underPrice;
-    // line sometimes repeats; keep first valid
     if (!Number.isFinite(base.line) && Number.isFinite(p.line)) base.line = p.line;
     map.set(key, base);
   }
-  return [...map.values()].filter(x => x.name && Number.isFinite(x.line));
+
+  return [...map.values()].filter((x) => x.name && Number.isFinite(x.line));
 }
 
-// ===== JOIN: odds props + SDIO players (by name) =====
+// ===== JOIN props -> /players?gameId= (gives external player id) =====
 function joinPropsToPlayers(props, players) {
-  // players are SDIO objects: { PlayerID, FirstName, LastName, Team, Position, ... }
   const pMap = new Map();
 
-  for (const pl of (players || [])) {
-    const fullName =
-      pl?.Name ||
-      `${pl?.FirstName || ""} ${pl?.LastName || ""}`.trim();
-
+  for (const pl of players || []) {
+    const fullName = pl?.name || pl?.Name || `${pl?.FirstName || ""} ${pl?.LastName || ""}`.trim();
     const k = normName(fullName);
     if (!k) continue;
 
     if (!pMap.has(k)) {
       pMap.set(k, {
-        player_external_id: Number(pl.PlayerID) || null,
+        player_external_id: Number(pl.player_external_id ?? pl.PlayerID ?? pl.PlayerId ?? pl.playerId) || null,
         name: fullName,
-        team: pl.Team || "",
-        position: pl.Position || "",
+        team: pl.team || pl.Team || "",
+        position: pl.position || pl.Position || "",
       });
     }
   }
@@ -167,10 +169,11 @@ function joinPropsToPlayers(props, players) {
   });
 }
 
-
-// ===== RENDER .field ELEMENTS (back to old working structure) =====
-function renderFieldsFromJoined(joined) {
+// ===== RENDER (.field but styled as slate) =====
+function renderSlateFields(joined) {
   const wrap = $("#player-lines");
+  if (!wrap) return;
+
   if (!joined.length) {
     wrap.innerHTML = `<p class="error">No player lines available for this game.</p>`;
     return;
@@ -180,9 +183,9 @@ function renderFieldsFromJoined(joined) {
 
   joined.forEach((p, idx) => {
     const fs = document.createElement("fieldset");
-    fs.className = "field";
+    fs.className = "field slate-card";
 
-    // IMPORTANT: this is what your submit used to read
+    // IMPORTANT for submit
     if (p.player_external_id) fs.dataset.playerId = String(p.player_external_id);
 
     const safeId = p.player_external_id || `x${idx}`;
@@ -191,28 +194,34 @@ function renderFieldsFromJoined(joined) {
     const underId = `under-${safeId}`;
 
     fs.innerHTML = `
-      <legend>
-        ${p.displayName}
-        ${p.team ? `<span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span>` : ""}
-        ${p.player_external_id ? "" : `<span class="muted" style="margin-left:8px">[no ID match]</span>`}
-      </legend>
+      <div class="slate-head">
+        <legend class="slate-title">
+          ${p.displayName}
+          ${p.team ? `<span class="muted">(${p.team}${p.position ? " · " + p.position : ""})</span>` : ""}
+          ${p.player_external_id ? "" : `<span class="muted slate-warn">[no ID match]</span>`}
+        </legend>
+        <div class="slate-sub">Points: <strong class="locked-line">${p.line}</strong></div>
+      </div>
 
-      <div class="field-row">
+      <div class="field-row" style="display:none">
         <label for="${statId}">Stat</label>
         <select id="${statId}">
           <option value="points" data-line="${p.line}">Points</option>
         </select>
       </div>
 
-      <div class="field-row">
-        <span>Line</span>
-        <strong class="locked-line">${p.line}</strong>
-      </div>
+      <div class="slate-actions">
+        <label class="slate-btn pick-btn" data-choice="over" for="${overId}">
+          <input type="radio" name="ou-${safeId}" id="${overId}" value="over" />
+          <span>Over</span>
+          <span class="price">${p.over ?? "—"}</span>
+        </label>
 
-      <div class="field-row">
-        <span>Pick</span>
-        <label><input type="radio" name="ou-${safeId}" id="${overId}" value="over" /> Over</label>
-        <label><input type="radio" name="ou-${safeId}" id="${underId}" value="under" /> Under</label>
+        <label class="slate-btn pick-btn" data-choice="under" for="${underId}">
+          <input type="radio" name="ou-${safeId}" id="${underId}" value="under" />
+          <span>Under</span>
+          <span class="price">${p.under ?? "—"}</span>
+        </label>
       </div>
     `;
 
@@ -221,13 +230,35 @@ function renderFieldsFromJoined(joined) {
 
   wrap.innerHTML = "";
   wrap.appendChild(frag);
+
+  // toggle behavior: click once selects, click same again unselects
+  $$(".field.slate-card").forEach((fs) => {
+    const btns = $$(".pick-btn", fs);
+    btns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const choice = btn.dataset.choice;
+        const input = btn.querySelector('input[type="radio"]');
+        if (!input) return;
+
+        // If already selected -> unselect
+        if (btn.classList.contains("is-selected")) {
+          e.preventDefault();
+          input.checked = false;
+          btn.classList.remove("is-selected");
+          fs.dataset.selected = "";
+          return;
+        }
+
+        // select this, unselect other
+        btns.forEach((b) => b.classList.toggle("is-selected", b === btn));
+        input.checked = true;
+        fs.dataset.selected = choice;
+      });
+    });
+  });
 }
 
-// ===== SUBMIT (your old logic, unchanged) =====
-function isUUID(s){
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s||""));
-}
-
+// ===== SUBMIT =====
 async function submitPicks(e) {
   e.preventDefault();
 
@@ -244,23 +275,22 @@ async function submitPicks(e) {
   const outgoing = [];
 
   for (const fs of fieldsets) {
-    const playerIdAttr = fs.dataset.playerId; // SportsDataIO external player id
+    const playerIdAttr = fs.dataset.playerId;
     const statSel = fs.querySelector("select[id^=stat-]");
-    const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
-    if (!ouRadio || !statSel) continue;
+    const checked = fs.querySelector('input[type="radio"]:checked');
+    if (!checked || !statSel) continue;
 
-    const dir = String(ouRadio.value).toLowerCase();
+    const dir = String(checked.value).toLowerCase();
     const market = (statSel.value || "points").toLowerCase();
     const line = parseFloat(statSel.selectedOptions[0]?.getAttribute("data-line") || "NaN");
     if (!Number.isFinite(line)) continue;
 
-    // If we don't have a player id, skip (otherwise DB gets 0 / null)
     const playerExternal = Number(playerIdAttr || 0);
     if (!playerExternal) continue;
 
     const gameExternal = window.__GAME_ID__;
 
-    const body = {
+    outgoing.push({
       user_id: userId,
       game_external_id: Number(gameExternal),
       player_external_id: playerExternal,
@@ -272,9 +302,7 @@ async function submitPicks(e) {
       line,
       value: line,
       line_source: "oddsapi",
-    };
-
-    outgoing.push(body);
+    });
   }
 
   if (!outgoing.length) {
@@ -316,7 +344,6 @@ async function submitPicks(e) {
 
 // ===== BOOT =====
 async function boot() {
-  console.log("[boot] start");
   setupTabs();
 
   const gameId = Number(getQueryParam("id"));
@@ -324,7 +351,8 @@ async function boot() {
   const qAway = getQueryParam("away");
 
   if (!gameId) {
-    $("#player-lines").textContent = "No game selected.";
+    const el = $("#player-lines");
+    if (el) el.textContent = "No game selected.";
     return;
   }
   window.__GAME_ID__ = gameId;
@@ -335,38 +363,29 @@ async function boot() {
 
     await loadGameHeader({ home, away, start_time: null, status: "Scheduled" });
 
-    // 1) cached odds event (Odds API event object)
+    // 1) cached odds event
     const oddsEvent = await fetchJsonOk(
       `${API}/player-props-or-fallback/${gameId}?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`
     );
     const props = normalizePlayerPropsFromOddsEvent(oddsEvent);
 
-    // 2) SportsDataIO players for this game (from your proxy)
-    const box = await fetchJsonOk(`${API}/boxscore-or-fallback/${gameId}`);
-    const players = [
-      ...(box?.HomeRoster || []),
-      ...(box?.AwayRoster || []),
-    ];
+    // 2) players (external IDs) from your proxy route you showed working:
+    //    GET https://proxy.eocyber.net/players?gameId=21369
+    const players = await fetchJsonOk(`${API}/players?gameId=${encodeURIComponent(gameId)}`);
 
-
-    // 3) join by name, then render .field UI
+    // 3) join -> render .field slate
     const joined = joinPropsToPlayers(props, players);
-    renderFieldsFromJoined(joined);
+    renderSlateFields(joined);
 
-    // wire submit once
     const form = $("#pick-form");
-    form.removeEventListener("submit", submitPicks);
-    form.addEventListener("submit", submitPicks);
-
-    console.log("[boot] ready", {
-      props: props.length,
-      players: Array.isArray(players) ? players.length : 0,
-      joined: joined.length,
-      mapped: joined.filter(x => x.player_external_id).length,
-    });
+    if (form) {
+      form.removeEventListener("submit", submitPicks);
+      form.addEventListener("submit", submitPicks);
+    }
   } catch (err) {
     console.error("Error loading game:", err);
-    $("#player-lines").innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
+    const el = $("#player-lines");
+    if (el) el.innerHTML = `<p class="error">Error loading game: ${err.message}</p>`;
   }
 }
 
