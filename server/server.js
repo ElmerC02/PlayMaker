@@ -599,14 +599,16 @@ app.post("/api/picks", async (req, res) => {
     value,
   } = req.body || {};
 
-  const stat = stat_type || market;
-  const dir  = String(over_under || direction || "").toLowerCase();
+  const stat = (stat_type || market || "").toLowerCase();
+  const dir = String(over_under || direction || "").toLowerCase();
+
   const numLine = asNumberOrNull(line ?? value);
 
-  const gameExt   = asNumberOrNull(game_external_id ?? game_id);
+  // external ids (your DB saves these)
+  const gameExt = asNumberOrNull(game_external_id ?? game_id);
   const playerExt = asNumberOrNull(player_external_id ?? player_id);
 
-  if (!user_id || !gameExt || !playerExt || !stat || !dir) {
+  if (!user_id || !gameExt || !playerExt || !stat || !dir || numLine === null) {
     return res.status(400).json({ error: "Missing required fields" });
   }
   if (!["over", "under"].includes(dir)) {
@@ -616,7 +618,7 @@ app.post("/api/picks", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
-    INSERT INTO picks (
+      INSERT INTO picks (
         user_id,
         game_id,
         player_id,
@@ -645,11 +647,15 @@ app.post("/api/picks", async (req, res) => {
       RETURNING id
       `,
       [
-        user_id,
-        gameExt,
-        playerExt,
-        stat, dir, numLine,
-        stat, dir, numLine,
+        user_id,   // $1
+        stat,      // $2 market
+        numLine,   // $3 value
+        dir,       // $4 direction
+        stat,      // $5 stat_type
+        dir,       // $6 over_under
+        gameExt,   // $7 game_external_id
+        playerExt, // $8 player_external_id
+        numLine,   // $9 line
       ]
     );
 
@@ -658,9 +664,11 @@ app.post("/api/picks", async (req, res) => {
     if (e.code === "23505") {
       return res.status(409).json({ error: "Pick already exists for this selection" });
     }
+    console.error("picks insert error:", e);
     res.status(500).json({ error: e.message });
   }
 });
+
 
 // GET /api/picks/:user_id
 app.get("/api/picks/:user_id", async (req, res) => {
