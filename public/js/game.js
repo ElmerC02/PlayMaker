@@ -178,6 +178,7 @@ function isUUID(s){
 }
 
 async function submitPicks(e) {
+  console.log("[submit] fired");
   e.preventDefault();
 
   const userId = getUserId();
