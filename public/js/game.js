@@ -142,10 +142,15 @@ function renderPlayerLinesFromProps(players) {
       <p class="player-line">${p.statType}: <strong>${p.line}</strong></p>
 
       <div class="btn-group">
-        <button class="btn-prop over-btn" data-choice="over">Over <span class="price">${p.over ?? "—"}</span></button>
-        <button class="btn-prop under-btn" data-choice="under">Under <span class="price">${p.under ?? "—"}</span></button>
-      </div>
-    `;
+        <button type="button" class="btn-prop over-btn" data-choice="over">
+          Over <span class="price">${p.over ?? "—"}</span>
+      </button>
+      <button type="button" class="btn-prop under-btn" data-choice="under">
+      Under <span class="price">${p.under ?? "—"}</span>
+    </button>
+  </div>
+`;
+
 
     // Add toggle logic: only one button active per player
     const overBtn = card.querySelector(".over-btn");
