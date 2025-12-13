@@ -310,3 +310,10 @@ async function boot() {
 }
 
 document.addEventListener("DOMContentLoaded", boot);
+window.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("pick-form");
+  if (!form) return console.error("pick-form not found");
+  console.log("[wire] attaching submitPicks");
+  form.addEventListener("submit", submitPicks);
+});
+
