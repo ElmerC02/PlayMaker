@@ -1,4 +1,4 @@
-// global.js — inject shared header + handle nav highlight, dropdown, balance, logout
+// global.js inject shared header + handle nav highlight, dropdown, balance, logout
 
 
 async function fetchBalance(APP_API, userId) {
