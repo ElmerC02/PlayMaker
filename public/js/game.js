@@ -47,6 +47,7 @@ async function fetchJsonOk(url, opts = {}) {
   }
   return res.json();
 }
+
 const normName = (s) =>
   String(s || "")
     .toLowerCase()
@@ -58,7 +59,9 @@ const normName = (s) =>
     .trim();
 
 function isUUID(s) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s || ""));
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(s || "")
+  );
 }
 
 // ===== TABS =====
@@ -89,10 +92,15 @@ async function loadGameHeader(game) {
   const scoreboardTeams = $$(".scoreboard .team");
 
   if (title) title.textContent = `${game.away} @ ${game.home}`;
-  if (subtitle) subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${game.status || "Scheduled"}`;
+  if (subtitle)
+    subtitle.textContent = `Tipoff: ${fmtTime(game.start_time)} • Status: ${
+      game.status || "Scheduled"
+    }`;
 
-  if (scoreboardTeams[0]) scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
-  if (scoreboardTeams[1]) scoreboardTeams[1].querySelector("strong").textContent = `${game.away} (Away)`;
+  if (scoreboardTeams[0])
+    scoreboardTeams[0].querySelector("strong").textContent = `${game.home} (Home)`;
+  if (scoreboardTeams[1])
+    scoreboardTeams[1].querySelector("strong").textContent = `${game.away} (Away)`;
 }
 
 // ===== ODDS NORMALIZE (cached OddsAPI event object -> merged player props) =====
@@ -100,7 +108,11 @@ function normalizePlayerPropsFromOddsEvent(oddsEvent) {
   if (!oddsEvent) return [];
 
   // Some responses might already be odds-style {bookmakers:[]}
-  const ev = oddsEvent?.bookmakers ? oddsEvent : oddsEvent?.odds?.bookmakers ? oddsEvent.odds : null;
+  const ev = oddsEvent?.bookmakers
+    ? oddsEvent
+    : oddsEvent?.odds?.bookmakers
+    ? oddsEvent.odds
+    : null;
   if (!ev || !ev.bookmakers) return [];
 
   const book = ev.bookmakers.find((b) => b.key === "bovada" || b.key === "draftkings");
@@ -126,7 +138,13 @@ function normalizePlayerPropsFromOddsEvent(oddsEvent) {
   const map = new Map();
   for (const p of tmp) {
     const key = p.name;
-    const base = map.get(key) || { name: p.name, statType: "points", line: p.line, over: null, under: null };
+    const base = map.get(key) || {
+      name: p.name,
+      statType: "points",
+      line: p.line,
+      over: null,
+      under: null,
+    };
     if (p.overPrice != null) base.over = p.overPrice;
     if (p.underPrice != null) base.under = p.underPrice;
     if (!Number.isFinite(base.line) && Number.isFinite(p.line)) base.line = p.line;
@@ -141,13 +159,15 @@ function joinPropsToPlayers(props, players) {
   const pMap = new Map();
 
   for (const pl of players || []) {
-    const fullName = pl?.name || pl?.Name || `${pl?.FirstName || ""} ${pl?.LastName || ""}`.trim();
+    const fullName =
+      pl?.name || pl?.Name || `${pl?.FirstName || ""} ${pl?.LastName || ""}`.trim();
     const k = normName(fullName);
     if (!k) continue;
 
     if (!pMap.has(k)) {
       pMap.set(k, {
-        player_external_id: Number(pl.player_external_id ?? pl.PlayerID ?? pl.PlayerId ?? pl.playerId) || null,
+        player_external_id:
+          Number(pl.player_external_id ?? pl.PlayerID ?? pl.PlayerId ?? pl.playerId) || null,
         name: fullName,
         team: pl.team || pl.Team || "",
         position: pl.position || pl.Position || "",
@@ -169,7 +189,7 @@ function joinPropsToPlayers(props, players) {
   });
 }
 
-// ===== RENDER (.field but styled as slate) =====
+// ===== RENDER (.field but styled as slate + toggle buttons) =====
 function renderSlateFields(joined) {
   const wrap = $("#player-lines");
   if (!wrap) return;
@@ -190,16 +210,26 @@ function renderSlateFields(joined) {
 
     const safeId = p.player_external_id || `x${idx}`;
     const statId = `stat-${safeId}`;
-    const overId = `over-${safeId}`;
-    const underId = `under-${safeId}`;
+
+    // store these for submit without relying on radio UI
+    fs.dataset.statType = "points";
+    fs.dataset.line = String(p.line || "");
+    fs.dataset.selected = ""; // "over" | "under" | ""
 
     fs.innerHTML = `
       <div class="slate-head">
-      <legend class="slate-title">
-        <span class="player-name">${p.displayName}</span>
-        ${p.team ? `<span class="muted player-meta">${p.team}${p.position ? " · " + p.position : ""}</span>` : ""}
-        ${p.player_external_id ? "" : `<span class="muted slate-warn">[no ID match]</span>`}
-      </legend>
+        <legend class="slate-title">
+          <span class="player-name">${p.displayName}</span>
+          ${
+            p.team
+              ? `<span class="muted player-meta">${p.team}${
+                  p.position ? " · " + p.position : ""
+                }</span>`
+              : ""
+          }
+          ${p.player_external_id ? "" : `<span class="muted slate-warn">[no ID match]</span>`}
+        </legend>
+
         <div class="slate-sub">Points: <strong class="locked-line">${p.line}</strong></div>
       </div>
 
@@ -210,18 +240,16 @@ function renderSlateFields(joined) {
         </select>
       </div>
 
-      <div class="slate-actions">
-      <label class="slate-btn pick-btn" data-choice="over" for="${overId}">
-        <input type="radio" name="ou-${safeId}" id="${overId}" value="over" />
-        <span class="btn-top">Over</span>
-        <span class="btn-bottom price">${p.over ?? "—"}</span>
-      </label>
+      <div class="slate-actions" role="group" aria-label="Pick over or under">
+        <button type="button" class="slate-btn pick-btn" data-choice="over">
+          <span class="btn-top">Over</span>
+          <span class="btn-bottom price">${p.over ?? "—"}</span>
+        </button>
 
-      <label class="slate-btn pick-btn" data-choice="under" for="${underId}">
-        <input type="radio" name="ou-${safeId}" id="${underId}" value="under" />
-        <span class="btn-top">Under</span>
-        <span class="btn-bottom price">${p.under ?? "—"}</span>
-      </label>
+        <button type="button" class="slate-btn pick-btn" data-choice="under">
+          <span class="btn-top">Under</span>
+          <span class="btn-bottom price">${p.under ?? "—"}</span>
+        </button>
       </div>
     `;
 
@@ -231,19 +259,16 @@ function renderSlateFields(joined) {
   wrap.innerHTML = "";
   wrap.appendChild(frag);
 
-  // toggle behavior: click once selects, click same again unselects
-  $$(".field.slate-card").forEach((fs) => {
+  // Toggle behavior: click once selects, click same again unselects
+  $$("#player-lines .field.slate-card").forEach((fs) => {
     const btns = $$(".pick-btn", fs);
     btns.forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        const choice = btn.dataset.choice;
-        const input = btn.querySelector('input[type="radio"]');
-        if (!input) return;
+      btn.addEventListener("click", () => {
+        const choice = btn.dataset.choice; // over/under
+        const already = btn.classList.contains("is-selected");
 
-        // If already selected -> unselect
-        if (btn.classList.contains("is-selected")) {
-          e.preventDefault();
-          input.checked = false;
+        // unselect if clicking same again
+        if (already) {
           btn.classList.remove("is-selected");
           fs.dataset.selected = "";
           return;
@@ -251,7 +276,6 @@ function renderSlateFields(joined) {
 
         // select this, unselect other
         btns.forEach((b) => b.classList.toggle("is-selected", b === btn));
-        input.checked = true;
         fs.dataset.selected = choice;
       });
     });
@@ -276,13 +300,16 @@ async function submitPicks(e) {
 
   for (const fs of fieldsets) {
     const playerIdAttr = fs.dataset.playerId;
-    const statSel = fs.querySelector("select[id^=stat-]");
-    const checked = fs.querySelector('input[type="radio"]:checked');
-    if (!checked || !statSel) continue;
+    const selected = (fs.dataset.selected || "").toLowerCase(); // over/under
+    if (!selected) continue;
 
-    const dir = String(checked.value).toLowerCase();
-    const market = (statSel.value || "points").toLowerCase();
-    const line = parseFloat(statSel.selectedOptions[0]?.getAttribute("data-line") || "NaN");
+    const statSel = fs.querySelector("select[id^=stat-]");
+    const market = (statSel?.value || fs.dataset.statType || "points").toLowerCase();
+
+    // pull line from the hidden select option (same as before)
+    const line = parseFloat(
+      statSel?.selectedOptions?.[0]?.getAttribute("data-line") || fs.dataset.line || "NaN"
+    );
     if (!Number.isFinite(line)) continue;
 
     const playerExternal = Number(playerIdAttr || 0);
@@ -296,9 +323,9 @@ async function submitPicks(e) {
       player_external_id: playerExternal,
       ...(isUUID(gameExternal) ? { game_id: gameExternal } : {}),
       stat_type: market,
-      over_under: dir,
+      over_under: selected,
       market,
-      direction: dir,
+      direction: selected,
       line,
       value: line,
       line_source: "oddsapi",
@@ -369,11 +396,10 @@ async function boot() {
     );
     const props = normalizePlayerPropsFromOddsEvent(oddsEvent);
 
-    // 2) players (external IDs) from your proxy route you showed working:
-    //    GET https://proxy.eocyber.net/players?gameId=21369
+    // 2) players (external IDs) from proxy
     const players = await fetchJsonOk(`${API}/players?gameId=${encodeURIComponent(gameId)}`);
 
-    // 3) join -> render .field slate
+    // 3) join -> render slate
     const joined = joinPropsToPlayers(props, players);
     renderSlateFields(joined);
 

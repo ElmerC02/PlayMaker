@@ -491,3 +491,10 @@ nav > ul {
   border-color: var(--blue);
   color: #001627;
 }
+
+
+.page-game .pick-btn.is-selected{
+  background: var(--blue);
+  color: #001627;
+  border-color: var(--blue);
+}
