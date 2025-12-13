@@ -48,6 +48,18 @@ async function fetchJsonOk(url, opts = {}) {
   return res.json();
 }
 
+async function fetchRoster(gameId) {
+  try {
+    const res = await fetch(`${APP_API}/players?gameId=${encodeURIComponent(gameId)}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const arr = await res.json();
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    console.warn("[game] roster fetch failed", e.message);
+    return [];
+  }
+}
+
 // ===== TABS =====
 function setupTabs() {
   const tabs = $$(".tabs [role=tab]");
@@ -86,40 +98,69 @@ async function loadGameHeader(game) {
 }
 
 // ===== NORMALIZE ODDSAPI PLAYER PROPS =====
-function normalizePlayerProps(oddsEvent) {
-  if (!oddsEvent || !oddsEvent.bookmakers) return [];
+const normName = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 
-  // Only use Bovada player_points
-  const bovada = oddsEvent.bookmakers.find(b => b.key === "bovada" || b.key === "draftkings");
-  if (!bovada) return [];
+function normalizePlayerProps(raw, roster = []) {
+  // 1) Build a lookup from the roster so we can attach player IDs for picks
+  const rosterIndex = new Map();
+  roster.forEach((p) => {
+    const name = normName(p.name || `${p.first_name || ""} ${p.last_name || ""}`);
+    if (name) rosterIndex.set(name, { id: p.player_id || p.id, team: p.team });
+  });
 
-  const market = bovada.markets.find(m => m.key === "player_points");
-  if (!market) return [];
+  // 2) Normalize OddsAPI event payloads (bookmakers/markets/outcomes)
+  if (raw && raw.bookmakers) {
+    const book = raw.bookmakers.find((b) => b.key === "draftkings" || b.key === "bovada");
+    const market = book?.markets?.find((m) => m.key === "player_points");
+    if (!market) return [];
 
-  const players = [];
-  for (const o of market.outcomes) {
-    const name = o.description || o.player || o.name;
-    if (!name) continue;
-    players.push({
-      name,
-      statType: "Points",
-      line: o.point,
-      overPrice: o.name === "Over" ? o.price : null,
-      underPrice: o.name === "Under" ? o.price : null,
-    });
+    const merged = new Map();
+    for (const o of market.outcomes || []) {
+      const name = o.description || o.player || o.name;
+      if (!name) continue;
+      const key = normName(name);
+      const base = merged.get(key) || {
+        name,
+        statType: "points",
+        line: o.point,
+        over: null,
+        under: null,
+        playerId: rosterIndex.get(key)?.id || null,
+        team: rosterIndex.get(key)?.team || "",
+      };
+      if (o.name === "Over") base.over = o.price;
+      if (o.name === "Under") base.under = o.price;
+      merged.set(key, base);
+    }
+    return [...merged.values()];
   }
 
-  // Combine “Over” and “Under” for each player into a single entry
-  const merged = [];
-  const map = new Map();
-  for (const p of players) {
-    const base = map.get(p.name) || { name: p.name, statType: p.statType, line: p.line, over: null, under: null };
-    if (p.overPrice !== null) base.over = p.overPrice;
-    if (p.underPrice !== null) base.under = p.underPrice;
-    map.set(p.name, base);
+  // 3) Normalize already-flattened arrays from the backend
+  if (Array.isArray(raw)) {
+    const merged = new Map();
+    for (const p of raw) {
+      const name = p.Name || p.name;
+      if (!name) continue;
+      const key = normName(name);
+      const stat = (p.StatType || p.statType || "points").toString().toLowerCase();
+      const dir = (p.OverUnder || p.direction || p.Dir || p.name)?.toString().toLowerCase();
+      const base = merged.get(key) || {
+        name,
+        statType: stat,
+        line: Number(p.Line ?? p.line),
+        over: null,
+        under: null,
+        playerId: p.PlayerID ?? p.player_id ?? p.playerId ?? rosterIndex.get(key)?.id ?? null,
+        team: rosterIndex.get(key)?.team || "",
+      };
+      if (dir === "over") base.over = p.Price ?? p.price ?? p.Odds ?? p.odds ?? null;
+      if (dir === "under") base.under = p.Price ?? p.price ?? p.Odds ?? p.odds ?? null;
+      merged.set(key, base);
+    }
+    return [...merged.values()];
   }
-  map.forEach(v => merged.push(v));
-  return merged;
+
+  return [];
 }
 
 // ===== RENDER PLAYER CARDS =====
@@ -136,6 +177,9 @@ function renderPlayerLinesFromProps(players) {
     const card = document.createElement("div");
     card.className = "player-card";
     card.dataset.player = p.name;
+    card.dataset.playerId = p.playerId || "";
+    card.dataset.line = p.line;
+    card.dataset.statType = p.statType || "points";
 
     card.innerHTML = `
       <h4 class="player-name">${p.name}</h4>
@@ -182,21 +226,20 @@ async function submitPicks(e) {
     return;
   }
 
-  const fieldsets = [...document.querySelectorAll("#player-lines .field")];
-  if (!fieldsets.length) return;
+  const cards = [...document.querySelectorAll("#player-lines .player-card")];
+  if (!cards.length) return;
 
   const outgoing = [];
 
-  for (const fs of fieldsets) {
-    const playerIdAttr = fs.dataset.playerId;
-    const statSel = fs.querySelector("select[id^=stat-]");
-    const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
-    if (!ouRadio || !statSel) continue;
+  for (const card of cards) {
+    const selection = card.dataset.selected;
+    if (!selection) continue;
 
-    const dir = String(ouRadio.value).toLowerCase();
-    const market = (statSel.value || "points").toLowerCase();
-    const line = parseFloat(statSel.selectedOptions[0]?.getAttribute("data-line") || "NaN");
-    if (!Number.isFinite(line)) continue;
+    const dir = String(selection).toLowerCase();
+    const market = (card.dataset.statType || "points").toLowerCase();
+    const line = parseFloat(card.dataset.line || "NaN");
+    const playerIdAttr = card.dataset.playerId;
+    if (!Number.isFinite(line) || !playerIdAttr) continue;
 
     const gameExternal = window.__GAME_ID__;
     const playerExternal = Number(playerIdAttr || 0);
@@ -282,14 +325,17 @@ async function boot() {
       status: "Scheduled",
     });
 
-    const propsRaw = await fetch(
-      `${API}/player-props-or-fallback/${gameId}?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`,
-      { cache: "no-store" }
-    )
-      .then(r => r.json())
-      .catch(() => []);
+    const [propsRaw, roster] = await Promise.all([
+      fetch(
+        `${API}/player-props-or-fallback/${gameId}?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`,
+        { cache: "no-store" }
+      )
+        .then(r => r.json())
+        .catch(() => []),
+      fetchRoster(gameId),
+    ]);
 
-    const playersWithProps = normalizePlayerProps(propsRaw);
+    const playersWithProps = normalizePlayerProps(propsRaw, roster);
 
     playersWithProps.sort((a, b) =>
       (a.team || "").localeCompare(b.team || "") ||
