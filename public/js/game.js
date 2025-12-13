@@ -144,12 +144,14 @@ function renderPlayerLinesFromProps(players) {
       <div class="btn-group">
         <button type="button" class="btn-prop over-btn" data-choice="over">
           Over <span class="price">${p.over ?? "—"}</span>
-      </button>
-      <button type="button" class="btn-prop under-btn" data-choice="under">
-      Under <span class="price">${p.under ?? "—"}</span>
-    </button>
-  </div>
+        </button>
+
+        <button type="button" class="btn-prop under-btn" data-choice="under">
+          Under <span class="price">${p.under ?? "—"}</span>
+        </button>
+      </div>
 `;
+
 
 
     // Add toggle logic: only one button active per player
@@ -189,14 +191,19 @@ async function submitPicks(e) {
   }
 
   const fieldsets = [...document.querySelectorAll("#player-lines .field")];
+  console.log("[submit] fieldsets found:", fieldsets.length);
   if (!fieldsets.length) return;
-
+  console.warn("[submit] NO fieldsets found");
   const outgoing = [];
 
   for (const fs of fieldsets) {
+    console.log("[submit] field dataset:", fs.dataset);
     const playerIdAttr = fs.dataset.playerId;
     const statSel = fs.querySelector("select[id^=stat-]");
     const ouRadio = [...fs.querySelectorAll('input[type="radio"]')].find(r => r.checked);
+    console.log("[submit] playerId:", playerIdAttr);
+    console.log("[submit] stat select exists:", !!statSel);
+    console.log("[submit] radio selected:", ouRadio?.value);
     if (!ouRadio || !statSel) continue;
 
     const dir = String(ouRadio.value).toLowerCase();
@@ -221,11 +228,12 @@ async function submitPicks(e) {
       value: line,
       line_source: "oddsapi",
     };
-
+    console.log("[submit] PUSHING pick:", body);
     outgoing.push(body);
   }
-
+  console.log("[submit] outgoing picks:", outgoing.length);
   if (!outgoing.length) {
+    
     alert("Pick at least one player (choose Over or Under), then submit.");
     return;
   }
@@ -236,6 +244,7 @@ async function submitPicks(e) {
   let saved = 0;
   try {
     for (const body of outgoing) {
+      console.log("[submit] POST /picks", body);
       const r = await fetch(`${APP_API}/picks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
