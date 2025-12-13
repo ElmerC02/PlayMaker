@@ -616,14 +616,32 @@ app.post("/api/picks", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
-      INSERT INTO picks (
+    INSERT INTO picks (
         user_id,
-        game_id, player_id,
-        game_external_id, player_external_id,
-        market, direction, value,
-        stat_type, over_under, line
+        game_id,
+        player_id,
+        market,
+        value,
+        direction,
+        stat_type,
+        over_under,
+        game_external_id,
+        player_external_id,
+        line
       )
-      VALUES ($1, NULL, NULL, $2, $3, $4, $5, $6, $7, $8)
+      VALUES (
+        $1,
+        NULL,
+        NULL,
+        $2,
+        $3,
+        $4,
+        $5,
+        $6,
+        $7,
+        $8,
+        $9
+      )
       RETURNING id
       `,
       [
