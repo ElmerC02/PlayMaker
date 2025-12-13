@@ -488,19 +488,18 @@ nav > ul {
   border-color: rgba(255,255,255,0.35);
   background: rgba(255,255,255,0.12);
 }
-/* player name line + meta line */
-.slate-title {
+/* ONLY game.html */
+.page-game .slate-title {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.player-meta {
+.page-game .player-meta {
   display: block;
 }
 
-/* slate “buttons” centered + stacked */
-.slate-btn {
+.page-game .slate-btn {
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(255,255,255,0.04);
   border-radius: 12px;
