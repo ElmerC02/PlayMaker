@@ -67,6 +67,10 @@ async function fetchRoster(gameId) {
       }
     }
     return [];
+    const res = await fetch(`${APP_API}/players?gameId=${encodeURIComponent(gameId)}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const arr = await res.json();
+    return Array.isArray(arr) ? arr : [];
   } catch (e) {
     console.warn("[game] roster fetch failed", e.message);
     return [];
