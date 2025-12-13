@@ -51,10 +51,22 @@ async function fetchJsonOk(url, opts = {}) {
 
 async function fetchRoster(gameId) {
   try {
-    const res = await fetch(`${API}/players?gameId=${encodeURIComponent(gameId)}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const arr = await res.json();
-    return Array.isArray(arr) ? arr : [];
+    const endpoints = [
+      `${API}/players?gameId=${encodeURIComponent(gameId)}`,
+      `${APP_API}/players?gameId=${encodeURIComponent(gameId)}`,
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const arr = await res.json();
+        if (Array.isArray(arr)) return arr;
+      } catch (err) {
+        console.warn(`[game] roster fetch failed for ${url}`, err.message);
+      }
+    }
+    return [];
   } catch (e) {
     console.warn("[game] roster fetch failed", e.message);
     return [];
