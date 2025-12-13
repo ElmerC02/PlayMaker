@@ -1,23 +1,49 @@
 // global.js — inject shared header + handle nav highlight, dropdown, balance, logout
 
+
+async function fetchBalance(APP_API, userId) {
+  const base = String(APP_API || "").replace(/\/+$/, "");
+
+  const urls = [
+    `${base}/api/wallet/balance/${encodeURIComponent(userId)}`,
+    `${base}/wallet/balance/${encodeURIComponent(userId)}`
+  ];
+
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+
+      if (res.ok) return await res.json();
+
+      // 404 means “try the other path”
+      if (res.status === 404) continue;
+
+      // other errors should stop
+      throw new Error(`HTTP ${res.status}`);
+    } catch {
+      // try next url
+    }
+  }
+
+  throw new Error("No wallet balance endpoint found");
+}
+
 async function loadBalance(userId) {
   const { APP_API = "" } = window.PlayMakerConfig || {};
   if (!APP_API) return;
 
   try {
-    const res = await fetch(`${APP_API}/api/wallet/balance/${encodeURIComponent(userId)}`, {
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchBalance(APP_API, userId);
+
     if (data && typeof data.balance !== "undefined") {
       const el = document.querySelector("#user-balance");
       if (el) el.textContent = `${data.balance} PC`;
     }
   } catch (err) {
-    console.error("Failed to load balance:", err);
+    console.warn("Balance endpoint unavailable");
   }
 }
+
 
 function getCurrentUserId() {
   try {
