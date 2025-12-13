@@ -3,11 +3,16 @@
 
 async function fetchBalance(APP_API, userId) {
   const base = String(APP_API || "").replace(/\/+$/, "");
+  const baseNoApi = base.replace(/\/api$/, "");
 
-  const urls = [
-    `${base}/api/wallet/balance/${encodeURIComponent(userId)}`,
-    `${base}/wallet/balance/${encodeURIComponent(userId)}`
-  ];
+  const urls = Array.from(new Set([
+    // If APP_API already includes "/api" (e.g., https://api.eocyber.net/api)
+    `${base}/wallet/balance/${encodeURIComponent(userId)}`,
+    // Try without the trailing /api in case APP_API is the bare host
+    `${baseNoApi}/wallet/balance/${encodeURIComponent(userId)}`,
+    // As a last resort, add /api if APP_API was already the bare host
+    `${baseNoApi}/api/wallet/balance/${encodeURIComponent(userId)}`,
+  ].filter(Boolean)));
 
   for (const url of urls) {
     try {

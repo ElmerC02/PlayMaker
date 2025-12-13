@@ -99,21 +99,34 @@ async function fetchGameMeta(gid) {
   if (!gid) return { status: "", start: null };
   if (gameMetaById.has(gid)) return gameMetaById.get(gid);
 
-  try {
-    const res = await fetch(`${DATA}/boxscore-or-fallback/${encodeURIComponent(gid)}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const box = await res.json();
-    const status = String(box?.Game?.Status || "").trim();
-    const start  = box?.Game?.DateTime ? new Date(box.Game.DateTime) : null;
-    const meta   = { status, start };
-    gameMetaById.set(gid, meta);
-    return meta;
-  } catch (e) {
-    console.warn("[picks] game meta fetch failed", gid, e.message);
-    const meta = { status: "", start: null };
-    gameMetaById.set(gid, meta);
-    return meta;
+  const endpoints = [];
+  if (DATA) endpoints.push(`${DATA}/boxscore-or-fallback/${encodeURIComponent(gid)}`);
+  if (APP_API) endpoints.push(`${APP_API.replace(/\/+$/, "")}/boxscore-or-fallback/${encodeURIComponent(gid)}`);
+  if (API_BASE_DB) endpoints.push(`${API_BASE_DB.replace(/\/+$/, "")}/boxscore-or-fallback/${encodeURIComponent(gid)}`);
+
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) {
+        // allow a 404 to try the next endpoint
+        if (res.status === 404) continue;
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const box = await res.json();
+      const status = String(box?.Game?.Status || "").trim();
+      const start  = box?.Game?.DateTime ? new Date(box.Game.DateTime) : null;
+      const meta   = { status, start };
+      gameMetaById.set(gid, meta);
+      return meta;
+    } catch (e) {
+      console.warn("[picks] game meta fetch failed", gid, url, e.message);
+    }
   }
+
+  const meta = { status: "", start: null };
+  gameMetaById.set(gid, meta);
+  return meta;
 }
 
 // =====================
