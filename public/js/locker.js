@@ -462,6 +462,7 @@
   document.addEventListener("DOMContentLoaded", boot);
 })();
 
+// ===== Coin drop popup (every 12 hours) =====
 async function checkCoinDropPopup() {
   const userId =
     (JSON.parse(localStorage.getItem("pm_user") || "null")?.id) ||
@@ -479,59 +480,55 @@ async function checkCoinDropPopup() {
   const claimBtn = document.getElementById("coin-drop-claim");
   const closeBtn = document.getElementById("coin-drop-close");
 
+  if (!modal || !claimBtn || !closeBtn || !txt || !sub) return;
+
   try {
     const r = await fetch(statusUrl, { cache: "no-store" });
-    const s = await r.json();
+    const s = await r.json().catch(() => null);
 
-    if (!s?.ok || !s.eligible) return;
+    if (!r.ok || !s?.ok || !s.eligible) return;
 
-    txt.textContent = `You have 200 coins available to claim.`;
+    txt.textContent = "You have 200 coins available to claim.";
     sub.textContent = `Next drop: ${new Date(s.nextDropAt).toLocaleString()}`;
 
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-
-    closeBtn.onclick = () => {
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    };
+    modal.classList.remove("hidden"); // CSS handles display
+    closeBtn.onclick = () => modal.classList.add("hidden");
 
     claimBtn.onclick = async () => {
       claimBtn.disabled = true;
+      const oldText = claimBtn.textContent;
       claimBtn.textContent = "Claiming...";
       sub.textContent = "";
 
       try {
         const claimUrl = `${base}/rewards/coins/claim/${encodeURIComponent(userId)}`;
         const cr = await fetch(claimUrl, { method: "POST", cache: "no-store" });
-
         const out = await cr.json().catch(() => null);
 
-        if (!cr.ok || !out?.ok) {
-          throw new Error(out?.error || `HTTP ${cr.status}`);
-        }
+        if (!cr.ok || !out?.ok) throw new Error(out?.error || `HTTP ${cr.status}`);
 
         if (out.claimed === 200) {
           const balEl = document.querySelector("#user-balance");
           if (balEl && out.newBalance != null) balEl.textContent = `${out.newBalance} PC`;
-
-          // hide modal correctly
           modal.classList.add("hidden");
           return;
         }
 
-        sub.textContent = out.reason === "already_claimed"
-          ? "Already claimed for this drop."
-          : "Nothing to claim right now.";
+        sub.textContent =
+          out.reason === "already_claimed" ? "Already claimed for this drop." : "Nothing to claim right now.";
       } catch (e) {
         sub.textContent = `Claim failed: ${e.message}`;
       } finally {
         claimBtn.disabled = false;
-        claimBtn.textContent = "Claim";
+        claimBtn.textContent = oldText;
       }
     };
-
+  } catch {
+    // ignore
+  }
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  checkCoinDropPopup();
+  // only run on locker page
+  if (document.getElementById("coin-drop-modal")) checkCoinDropPopup();
 });
