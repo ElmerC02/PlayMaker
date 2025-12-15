@@ -48,6 +48,22 @@ function getUserId() {
   return s ? String(s) : null;
 }
 
+function statusBadge(p) {
+  const s = String(p?.raw?.status || p?.raw?.result || "").toLowerCase().trim();
+
+  if (s === "win" || s === "won") {
+    return `<span class="pick-badge pick-win">WIN</span>`;
+  }
+  if (s === "loss" || s === "lost") {
+    return `<span class="pick-badge pick-loss">LOSS</span>`;
+  }
+  if (s === "push" || s === "void") {
+    return `<span class="pick-badge pick-push">PUSH</span>`;
+  }
+  return `<span class="pick-badge pick-pending">PENDING</span>`;
+}
+
+
 // =====================
 // ID extractors and normalizers
 // =====================
@@ -172,15 +188,22 @@ async function enrichPicks(picks) {
 // RENDER
 // =====================
 function pickCard(it){
+  const badge = statusBadge(it);
+
   return `
     <div class="card">
-      <h3>${it.stat || "—"} • ${it.dir || "—"} ${it.line || ""}</h3>
+      <div class="pick-head">
+        <h3>${it.stat || "—"} • ${it.dir || "—"} ${it.line || ""}</h3>
+        ${badge}
+      </div>
+
       <p>${it.name || "—"}${it.team ? ` <span class="badge">${it.team}</span>` : ""}</p>
       <p class="muted" style="margin-top:6px;">
         ${it.gameId ? `Game: ${it.gameId}` : "Game: —"}${it.created ? ` • Saved: ${fmtTS(it.created)}` : ""}
       </p>
     </div>`;
 }
+
 
 function emptyCard(text){
   return `

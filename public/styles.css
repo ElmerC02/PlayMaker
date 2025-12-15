@@ -563,3 +563,47 @@ nav > ul {
 .pick-win{ background: rgba(0,214,143,.12); border:1px solid rgba(0,214,143,.35); color:#A6F4D0; }
 .pick-loss{ background: rgba(255,60,65,.12); border:1px solid rgba(255,60,65,.35); color:#FFB3B6; }
 .pick-pending{ background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color: var(--muted); }
+
+.pick-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.pick-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 10px;
+  border-radius:999px;
+  font-weight:800;
+  font-size:.85rem;
+  letter-spacing:.4px;
+  border:1px solid rgba(255,255,255,.15);
+  white-space:nowrap;
+}
+
+.pick-win{
+  background: rgba(0,214,143,.16);
+  border-color: rgba(0,214,143,.40);
+  color: #A6F4D0;
+}
+
+.pick-loss{
+  background: rgba(255,60,65,.14);
+  border-color: rgba(255,60,65,.35);
+  color: #FFB3B6;
+}
+
+.pick-push{
+  background: rgba(255,176,32,.14);
+  border-color: rgba(255,176,32,.35);
+  color: #FFD8A1;
+}
+
+.pick-pending{
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.14);
+  color: var(--muted);
+}

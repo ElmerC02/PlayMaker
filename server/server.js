@@ -1081,6 +1081,8 @@ app.get("/api/picks/:user_id", async (req, res) => {
         COALESCE(stat_type,  '')         AS market,
         COALESCE(over_under, '')         AS direction,
         COALESCE(line::text, '')         AS value,
+        COALESCE(status, '')             AS status,
+        COALESCE(result, '')             AS result,
         created_at
       FROM picks
       WHERE user_id = $1
