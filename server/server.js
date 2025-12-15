@@ -76,6 +76,121 @@ async function applyWalletDelta({ user_id, amount, reason, meta = {} }) {
   return rows[0]?.new_balance ?? null;
 }
 
+app.get("/api/rewards/coins/status/:userId", async (req, res) => {
+  const userId = String(req.params.userId);
+  const drop = currentDropUtc();
+  const nextDrop = new Date(drop.getTime() + 12 * 60 * 60 * 1000);
+
+  const client = await pool.connect();
+  try {
+    await client.query(
+      `INSERT INTO user_coin_rewards (user_id)
+       VALUES ($1)
+       ON CONFLICT (user_id) DO NOTHING`,
+      [userId]
+    );
+
+    const r = await client.query(
+      `SELECT last_claimed_drop_at FROM user_coin_rewards WHERE user_id=$1`,
+      [userId]
+    );
+
+    const last = r.rows[0]?.last_claimed_drop_at ? new Date(r.rows[0].last_claimed_drop_at) : null;
+    const eligible = !(last && last.getTime() >= drop.getTime());
+
+    res.json({
+      ok: true,
+      eligible,
+      amount: eligible ? 200 : 0,
+      dropAt: drop.toISOString(),
+      nextDropAt: nextDrop.toISOString(),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e) });
+  } finally {
+    client.release();
+  }
+});
+
+app.post("/api/rewards/coins/claim/:userId", async (req, res) => {
+  const userId = String(req.params.userId);
+  const drop = currentDropUtc();
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    await client.query(
+      `INSERT INTO user_coin_rewards (user_id)
+       VALUES ($1)
+       ON CONFLICT (user_id) DO NOTHING`,
+      [userId]
+    );
+
+    const tr = await client.query(
+      `SELECT last_claimed_drop_at
+       FROM user_coin_rewards
+       WHERE user_id=$1
+       FOR UPDATE`,
+      [userId]
+    );
+
+    const last = tr.rows[0]?.last_claimed_drop_at ? new Date(tr.rows[0].last_claimed_drop_at) : null;
+    if (last && last.getTime() >= drop.getTime()) {
+      await client.query("ROLLBACK");
+      return res.json({ ok: true, claimed: 0, reason: "already_claimed" });
+    }
+
+    // ensure wallet row exists
+    await client.query(
+      `INSERT INTO user_wallets (user_id, balance, updated_at)
+       VALUES ($1, 0, now())
+       ON CONFLICT (user_id) DO NOTHING`,
+      [userId]
+    );
+
+    // add 200 coins
+    const up = await client.query(
+      `UPDATE user_wallets
+       SET balance = balance + 200,
+           updated_at = now()
+       WHERE user_id = $1
+       RETURNING balance`,
+      [userId]
+    );
+
+    // mark claimed for this drop window
+    await client.query(
+      `UPDATE user_coin_rewards
+       SET last_claimed_drop_at = $2,
+           updated_at = now()
+       WHERE user_id = $1`,
+      [userId, drop.toISOString()]
+    );
+
+    await client.query("COMMIT");
+    res.json({ ok: true, claimed: 200, newBalance: up.rows[0]?.balance ?? null });
+  } catch (e) {
+    await client.query("ROLLBACK");
+    res.status(500).json({ ok: false, error: String(e) });
+  } finally {
+    client.release();
+  }
+});
+
+
+function currentDropUtc() {
+  const now = new Date();
+  return new Date(Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+    now.getUTCHours() < 12 ? 0 : 12,
+    0, 0, 0
+  ));
+}
+
+
 // GET /api/wallet?user_id=UUID
 app.get("/api/wallet", async (req, res) => {
   const user_id = (req.query.user_id || "").trim();

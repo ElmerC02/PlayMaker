@@ -461,3 +461,68 @@
 
   document.addEventListener("DOMContentLoaded", boot);
 })();
+
+async function checkCoinDropPopup() {
+  const userId =
+    (JSON.parse(localStorage.getItem("pm_user") || "null")?.id) ||
+    (JSON.parse(localStorage.getItem("user") || "null")?.id) ||
+    localStorage.getItem("user_id");
+
+  if (!userId) return;
+
+  const base = String(window.PlayMakerConfig?.APP_API || "https://api.eocyber.net/api").replace(/\/+$/, "");
+  const statusUrl = `${base}/rewards/coins/status/${encodeURIComponent(userId)}`;
+
+  const modal = document.getElementById("coin-drop-modal");
+  const txt = document.getElementById("coin-drop-text");
+  const sub = document.getElementById("coin-drop-sub");
+  const claimBtn = document.getElementById("coin-drop-claim");
+  const closeBtn = document.getElementById("coin-drop-close");
+
+  try {
+    const r = await fetch(statusUrl, { cache: "no-store" });
+    const s = await r.json();
+
+    if (!s?.ok || !s.eligible) return;
+
+    txt.textContent = `You have 200 coins available to claim.`;
+    sub.textContent = `Next drop: ${new Date(s.nextDropAt).toLocaleString()}`;
+
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+
+    closeBtn.onclick = () => {
+      modal.classList.add("hidden");
+      modal.style.display = "none";
+    };
+
+    claimBtn.onclick = async () => {
+      claimBtn.disabled = true;
+      claimBtn.textContent = "Claiming...";
+
+      const claimUrl = `${base}/rewards/coins/claim/${encodeURIComponent(userId)}`;
+      const cr = await fetch(claimUrl, { method: "POST" });
+      const out = await cr.json();
+
+      claimBtn.disabled = false;
+      claimBtn.textContent = "Claim";
+
+      if (out?.ok && out.claimed === 200) {
+        // update header balance if present
+        const balEl = document.querySelector("#user-balance");
+        if (balEl && out.newBalance != null) balEl.textContent = `${out.newBalance} PC`;
+
+        modal.classList.add("hidden");
+        modal.style.display = "none";
+      } else {
+        sub.textContent = "Nothing to claim right now.";
+      }
+    };
+  } catch {
+    // ignore
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkCoinDropPopup();
+});
