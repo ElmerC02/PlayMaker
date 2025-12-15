@@ -499,29 +499,38 @@ async function checkCoinDropPopup() {
     claimBtn.onclick = async () => {
       claimBtn.disabled = true;
       claimBtn.textContent = "Claiming...";
+      sub.textContent = "";
 
-      const claimUrl = `${base}/rewards/coins/claim/${encodeURIComponent(userId)}`;
-      const cr = await fetch(claimUrl, { method: "POST" });
-      const out = await cr.json();
+      try {
+        const claimUrl = `${base}/rewards/coins/claim/${encodeURIComponent(userId)}`;
+        const cr = await fetch(claimUrl, { method: "POST", cache: "no-store" });
 
-      claimBtn.disabled = false;
-      claimBtn.textContent = "Claim";
+        const out = await cr.json().catch(() => null);
 
-      if (out?.ok && out.claimed === 200) {
-        // update header balance if present
-        const balEl = document.querySelector("#user-balance");
-        if (balEl && out.newBalance != null) balEl.textContent = `${out.newBalance} PC`;
+        if (!cr.ok || !out?.ok) {
+          throw new Error(out?.error || `HTTP ${cr.status}`);
+        }
 
-        modal.classList.add("hidden");
-        modal.style.display = "none";
-      } else {
-        sub.textContent = "Nothing to claim right now.";
+        if (out.claimed === 200) {
+          const balEl = document.querySelector("#user-balance");
+          if (balEl && out.newBalance != null) balEl.textContent = `${out.newBalance} PC`;
+
+          // hide modal correctly
+          modal.classList.add("hidden");
+          return;
+        }
+
+        sub.textContent = out.reason === "already_claimed"
+          ? "Already claimed for this drop."
+          : "Nothing to claim right now.";
+      } catch (e) {
+        sub.textContent = `Claim failed: ${e.message}`;
+      } finally {
+        claimBtn.disabled = false;
+        claimBtn.textContent = "Claim";
       }
     };
-  } catch {
-    // ignore
-  }
-}
+
 
 document.addEventListener("DOMContentLoaded", () => {
   checkCoinDropPopup();
