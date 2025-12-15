@@ -1096,6 +1096,104 @@ app.get("/api/picks/:user_id", async (req, res) => {
   }
 });
 
+async function settleFinishedPicks() {
+  console.log("[SETTLE] Checking pending picks...");
+
+  const client = await pool.connect();
+  try {
+    const { rows: picks } = await client.query(`
+      SELECT *
+      FROM picks
+      WHERE status IS NULL OR status = 'pending'
+    `);
+
+    if (!picks.length) {
+      console.log("[SETTLE] No pending picks");
+      return;
+    }
+
+    for (const pick of picks) {
+      const gameId   = pick.game_external_id;
+      const playerId = pick.player_external_id;
+
+      // Pull final box score
+      const resp = await fetch(
+        `https://api.sportsdata.io/v3/nba/stats/json/BoxScoreFinal/${gameId}`,
+        { headers: { "Ocp-Apim-Subscription-Key": process.env.SPORTSDATA_API_KEY } }
+      );
+
+      if (!resp.ok) continue;
+
+      const box = await resp.json();
+      if (!box?.Game || box.Game.Status !== "Final") continue;
+
+      // Find player
+      const players = [
+        ...(box.HomeTeamPlayers || []),
+        ...(box.AwayTeamPlayers || [])
+      ];
+
+      const pl = players.find(p => Number(p.PlayerID) === Number(playerId));
+      if (!pl) continue;
+
+      // Extract stat
+      let finalValue = null;
+      if (pick.stat_type === "points")   finalValue = pl.Points;
+      if (pick.stat_type === "rebounds") finalValue = pl.Rebounds;
+      if (pick.stat_type === "assists")  finalValue = pl.Assists;
+
+      if (finalValue === null) continue;
+
+      const won =
+        pick.over_under === "over"
+          ? finalValue > pick.line
+          : finalValue < pick.line;
+
+      const status = won ? "win" : "loss";
+
+      await client.query(
+        `UPDATE picks
+         SET status = $1,
+             result = $1
+         WHERE id = $2`,
+        [status, pick.id]
+      );
+
+      // Credit coins for wins
+      if (won) {
+        await applyWalletDelta({
+          user_id: pick.user_id,
+          amount: 200,
+          reason: "pick_win",
+          meta: {
+            pick_id: pick.id,
+            game_external_id: gameId,
+            player_external_id: playerId
+          }
+        });
+      }
+
+      console.log(`[SETTLE] Pick ${pick.id} → ${status.toUpperCase()}`);
+    }
+  } catch (e) {
+    console.error("[SETTLE] Error:", e);
+  } finally {
+    client.release();
+  }
+}
+cron.schedule("*/10 * * * *", settleFinishedPicks);
+
+app.post("/api/admin/settle-picks", async (req, res) => {
+  const key = req.header("x-admin-key") || "";
+  if (key !== process.env.ADMIN_KEY) {
+    return res.status(403).json({ error: "forbidden" });
+  }
+
+  await settleFinishedPicks();
+  res.json({ ok: true });
+});
+
+
 /* =============== CARDS (NEW) =============== */
 
 // GET /api/cards
