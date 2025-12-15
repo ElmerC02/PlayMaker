@@ -204,36 +204,35 @@ async function ensureWallet(client, userId) {
   );
 }
 
-async function settleGame(gameId) {
-  const box = await sdioFinalBoxScore(gameId);
+async function settleGame(gameExternalId) {
+  const box = await sdioBoxScoreFinal(gameExternalId); // or sdioFinalBoxScore, but it must return JSON
 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
 
-    // Lock pending picks for this game so we can’t double settle
     const { rows: picks } = await client.query(
       `
-      SELECT id, user_id, player_id, line, over_under, direction
+      SELECT id, user_id, player_external_id, line, over_under, direction
       FROM picks
-      WHERE game_id = $1
+      WHERE game_external_id = $1
         AND (status IS NULL OR status = 'pending')
       FOR UPDATE
       `,
-      [gameId]
+      [gameExternalId]
     );
 
     if (picks.length === 0) {
       await client.query("COMMIT");
-      return { gameId, settled: 0, paid: 0 };
+      return { gameId: gameExternalId, settled: 0, paid: 0 };
     }
 
     let settled = 0;
     let paid = 0;
 
     for (const p of picks) {
-      const pts = pointsFromBoxScore(box, p.player_id);
-      if (pts == null) continue; // leave pending so it can retry
+      const pts = pointsFromFinalBox(box, p.player_external_id); // or your box-score points function
+      if (pts == null) continue;
 
       const sideRaw = (p.over_under || p.direction || "").toString().toLowerCase();
       const side = sideRaw.includes("under") ? "under" : "over";
@@ -244,12 +243,7 @@ async function settleGame(gameId) {
       const newStatus = win ? "win" : "loss";
 
       await client.query(
-        `
-        UPDATE picks
-        SET status = $2,
-            result = $3
-        WHERE id = $1
-        `,
+        `UPDATE picks SET status=$2, result=$3 WHERE id=$1`,
         [p.id, newStatus, String(pts)]
       );
 
@@ -258,10 +252,7 @@ async function settleGame(gameId) {
       if (win) {
         await ensureWallet(client, p.user_id);
         await client.query(
-          `UPDATE user_wallets
-           SET balance = balance + 200,
-               updated_at = now()
-           WHERE user_id = $1`,
+          `UPDATE user_wallets SET balance = balance + 200, updated_at = now() WHERE user_id = $1`,
           [p.user_id]
         );
         paid += 200;
@@ -269,7 +260,7 @@ async function settleGame(gameId) {
     }
 
     await client.query("COMMIT");
-    return { gameId, settled, paid };
+    return { gameId: gameExternalId, settled, paid };
   } catch (e) {
     await client.query("ROLLBACK");
     throw e;
@@ -277,22 +268,6 @@ async function settleGame(gameId) {
     client.release();
   }
 }
-
-
-    const results = [];
-    for (const r of rows) {
-      try {
-        results.push(await settleGame(Number(r.game_id)));
-      } catch (e) {
-        results.push({ gameId: Number(r.game_id), error: String(e) });
-      }
-    }
-
-    res.json({ ok: true, results });
-  } finally {
-    client.release();
-  }
-});
 
 // ===== SDIO FINAL BOX SCORE (stats) =====
 const SD_STATS_BASE = "https://api.sportsdata.io/v3/nba/stats/json";
