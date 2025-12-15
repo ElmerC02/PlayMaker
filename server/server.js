@@ -303,6 +303,159 @@ app.post("/api/admin/settle-picks", async (_req, res) => {
   }
 });
 
+// ===== SDIO FINAL BOX SCORE (stats) =====
+const SD_STATS_BASE = "https://api.sportsdata.io/v3/nba/stats/json";
+const SDIO_KEY = process.env.SPORTSDATA_API_KEY || "";
+
+async function sdioBoxScoreFinal(gameId) {
+  if (!SDIO_KEY) throw new Error("SPORTSDATA_API_KEY is not set");
+
+  const url = `${SD_STATS_BASE}/BoxScoreFinal/${gameId}`;
+  const r = await fetch(url, {
+    headers: { "Ocp-Apim-Subscription-Key": SDIO_KEY },
+  });
+
+  // If game isn't final yet, SDIO may return non-200 or incomplete
+  if (!r.ok) throw new Error(`BoxScoreFinal ${gameId} failed HTTP ${r.status}`);
+  return await r.json();
+}
+
+function pointsFromFinalBox(box, playerId) {
+  const list =
+    box?.PlayerGames ||
+    box?.Players ||
+    (Array.isArray(box?.HomeTeamPlayers) ? box.HomeTeamPlayers : []).concat(box?.AwayTeamPlayers || []) ||
+    [];
+
+  const row = (list || []).find(p =>
+    Number(p?.PlayerID) === Number(playerId) ||
+    Number(p?.StatsPlayerID) === Number(playerId)
+  );
+
+  const pts = row?.Points ?? row?.PointsTotal;
+  return pts == null ? null : Number(pts);
+}
+
+// POST /api/admin/settle-picks-backfill?user_id=...&limit=200
+app.post("/api/admin/settle-picks-backfill", async (req, res) => {
+  const key = req.header("x-admin-key") || req.query.key || "";
+  if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: "forbidden" });
+
+  const userId = (req.query.user_id || "").trim() || null;
+  const limit = Math.min(500, Math.max(1, parseInt(req.query.limit || "200", 10)));
+
+  const client = await pool.connect();
+  try {
+    // Pull pending picks that have SDIO ids stored
+    const { rows: picks } = await client.query(
+      `
+      SELECT id, user_id, game_external_id, player_external_id, line, over_under, direction, status
+      FROM picks
+      WHERE (status IS NULL OR status = 'pending')
+        AND game_external_id IS NOT NULL
+        AND player_external_id IS NOT NULL
+        ${userId ? "AND user_id = $1" : ""}
+      ORDER BY created_at ASC
+      LIMIT ${userId ? "$2" : "$1"}
+      `,
+      userId ? [userId, limit] : [limit]
+    );
+
+    if (!picks.length) return res.json({ ok: true, message: "No pending picks found", updated: 0 });
+
+    // Group by gameId to avoid refetching the same box score repeatedly
+    const byGame = new Map();
+    for (const p of picks) {
+      const gid = Number(p.game_external_id);
+      if (!byGame.has(gid)) byGame.set(gid, []);
+      byGame.get(gid).push(p);
+    }
+
+    let updated = 0;
+    let wins = 0;
+    let losses = 0;
+    let paid = 0;
+    const errors = [];
+
+    for (const [gameId, gamePicks] of byGame.entries()) {
+      let box;
+      try {
+        box = await sdioBoxScoreFinal(gameId);
+      } catch (e) {
+        // If not final yet, skip quietly
+        errors.push({ gameId, error: String(e.message || e) });
+        continue;
+      }
+
+      for (const p of gamePicks) {
+        const pts = pointsFromFinalBox(box, p.player_external_id);
+        if (pts == null) continue; // still skip if player not found
+
+        const dirRaw = String(p.over_under || p.direction || "").toLowerCase();
+        const dir = dirRaw.includes("under") ? "under" : "over";
+        const line = Number(p.line);
+
+        const win = dir === "over" ? pts > line : pts < line;
+        const newStatus = win ? "win" : "loss";
+
+        // transaction per pick keeps it safe and prevents double-paying
+        await client.query("BEGIN");
+
+        // lock the pick row; only settle if still pending
+        const lock = await client.query(
+          `SELECT status FROM picks WHERE id=$1 FOR UPDATE`,
+          [p.id]
+        );
+        const curr = lock.rows[0]?.status || null;
+        if (curr && curr !== "pending") {
+          await client.query("ROLLBACK");
+          continue;
+        }
+
+        await client.query(
+          `UPDATE picks
+           SET status=$2, result=$3
+           WHERE id=$1`,
+          [p.id, newStatus, String(pts)]
+        );
+
+        if (win) {
+          // ensure wallet row exists
+          await client.query(
+            `INSERT INTO user_wallets (user_id, balance, updated_at)
+             VALUES ($1, 0, now())
+             ON CONFLICT (user_id) DO NOTHING`,
+            [p.user_id]
+          );
+
+          await client.query(
+            `UPDATE user_wallets
+             SET balance = balance + 200,
+                 updated_at = now()
+             WHERE user_id = $1`,
+            [p.user_id]
+          );
+
+          wins++;
+          paid += 200;
+        } else {
+          losses++;
+        }
+
+        await client.query("COMMIT");
+        updated++;
+      }
+    }
+
+    res.json({ ok: true, updated, wins, losses, paid, errors });
+  } catch (e) {
+    try { await client.query("ROLLBACK"); } catch {}
+    res.status(500).json({ ok: false, error: String(e.message || e) });
+  } finally {
+    client.release();
+  }
+});
+
 
 function currentDropUtc() {
   const now = new Date();
