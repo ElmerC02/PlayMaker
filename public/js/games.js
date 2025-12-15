@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const BASE_URL = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
 
   try {
-    const res = await fetch(`${BASE_URL}/games/today`);
+    const res = await fetch(`${BASE_URL}/games/tomorrow`);
     if (!res.ok) throw new Error(`Failed to fetch games (HTTP ${res.status})`);
 
     const out = await res.json();

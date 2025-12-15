@@ -215,6 +215,24 @@ app.get("/games/today", async (req, res) => {
   }
 });
 
+app.get("/games/tomorrow", async (req, res) => {
+  try {
+    const pacificNow = new Date(
+      new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })
+    );
+
+    pacificNow.setDate(pacificNow.getDate() + 1);
+    const tomorrow = pacificNow.toISOString().slice(0, 10);
+
+    console.log(`[SCAN] Finding next game day from ${tomorrow} (PST)`);
+    const result = await findNearestGames("forward", tomorrow, 30);
+
+    res.json(result);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ found: false, date: null, games: [], error: String(e) });
+  }
+});
 
 
 app.get("/games/:date", async (req, res) => {
