@@ -215,7 +215,7 @@ app.get("/games/today", async (req, res) => {
   }
 });
 
-app.get("/games/tomorrow", async (req, res) => {
+app.get("/games/today", async (req, res) => {
   try {
     const pacificNow = new Date(
       new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })
