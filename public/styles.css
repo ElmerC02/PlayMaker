@@ -537,3 +537,24 @@ nav > ul {
   border-color: var(--blue);
   color: #ffffff;
 }
+
+#coin-drop-modal { display: flex; }
+.hidden { display: none; }
+
+/* Coin drop modal */
+#coin-drop-modal{
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0,0,0,.6);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px; /* keeps it off edges on small screens */
+}
+
+#coin-drop-modal.hidden{
+  display: none;
+}
