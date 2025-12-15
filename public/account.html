@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account • PlayMaker</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+
+  <body class="page-account">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header>
+      <h1>PlayMaker</h1>
+      <nav>
+        <ul>
+          <li><a href="/home.html">Home</a></li>
+          <li><a href="/picks.html">Picks</a></li>
+          <li><a href="/locker.html">Locker</a></li>
+          <li><a href="/account.html" aria-current="page">Account</a></li>
+
+          <li class="profile-menu">
+            <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+              <img src="/assets/profile/default.png" alt="Profile" />
+            </button>
+            <ul class="dropdown hidden" id="profileDropdown" role="menu" aria-label="Profile menu">
+              <li><a href="/account.html" role="menuitem">Account</a></li>
+              <li><button id="logoutBtn" role="menuitem">Logout</button></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="container">
+      <section class="section stack">
+        <div class="cards">
+          <!-- Profile summary -->
+          <article class="card">
+            <h2>Account</h2>
+            <p class="lead">Manage your profile, security, and preferences.</p>
+
+            <div class="stack" style="margin-top:16px;">
+              <div>
+                <small>Username</small>
+                <h3 id="acct-username">Loading…</h3>
+              </div>
+
+              <div class="cluster" style="flex-wrap:wrap;">
+                <div class="badge" id="acct-role">User</div>
+                <div class="badge" id="acct-member-since">Member since: —</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Basic info -->
+          <article class="card">
+            <h3>Profile</h3>
+            <p>Update basic info shown in your account.</p>
+
+            <form id="profileForm" class="stack" novalidate>
+              <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="Your username" required />
+                <div class="hint">This is how you’ll appear on PlayMaker.</div>
+                <div class="error" id="usernameError" aria-live="polite"></div>
+              </div>
+
+              <div class="field">
+                <label for="displayName">Display name</label>
+                <input id="displayName" name="displayName" type="text" placeholder="Optional" />
+                <div class="hint">Optional name shown in some places.</div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn">Save changes</button>
+                <button type="button" class="btn-link" id="resetProfile">Reset</button>
+              </div>
+
+              <p id="profileStatus" class="lead" aria-live="polite"></p>
+            </form>
+          </article>
+
+          <!-- Security -->
+          <article class="card">
+            <h3>Security</h3>
+            <p>Update password and manage your session.</p>
+
+            <form id="passwordForm" class="stack" novalidate>
+              <div class="field">
+                <label for="currentPassword">Current password</label>
+                <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" />
+              </div>
+
+              <div class="field">
+                <label for="newPassword">New password</label>
+                <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" />
+                <div class="hint">Use at least 8 characters.</div>
+              </div>
+
+              <div class="field">
+                <label for="confirmPassword">Confirm new password</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" />
+                <div class="error" id="passwordError" aria-live="polite"></div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn">Update password</button>
+                <button type="button" class="btn-link" id="logoutAllBtn">Logout all devices</button>
+              </div>
+
+              <p id="passwordStatus" class="lead" aria-live="polite"></p>
+            </form>
+          </article>
+
+          <!-- Preferences -->
+          <article class="card">
+            <h3>Preferences</h3>
+            <p>Simple settings for your account.</p>
+
+            <form id="prefsForm" class="stack">
+              <div class="field">
+                <label for="timezone">Timezone</label>
+                <select id="timezone" name="timezone">
+                  <option value="America/Los_Angeles">America/Los_Angeles</option>
+                  <option value="America/Denver">America/Denver</option>
+                  <option value="America/Chicago">America/Chicago</option>
+                  <option value="America/New_York">America/New_York</option>
+                </select>
+                <div class="hint">Used for game-day and notifications.</div>
+              </div>
+
+              <div class="field">
+                <label for="emailOptIn">Email updates</label>
+                <select id="emailOptIn" name="emailOptIn">
+                  <option value="off">Off</option>
+                  <option value="on">On</option>
+                </select>
+                <div class="hint">Turn on to receive updates and announcements.</div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn">Save preferences</button>
+              </div>
+
+              <p id="prefsStatus" class="lead" aria-live="polite"></p>
+            </form>
+          </article>
+
+          <!-- Danger zone -->
+          <article class="card">
+            <h3>Danger zone</h3>
+            <p>Actions that affect your account permanently.</p>
+
+            <div class="actions">
+              <button type="button" class="btn-link" id="exportBtn">Export my data</button>
+              <button type="button" class="btn" id="deleteBtn" style="background: var(--danger); color: #fff;">
+                Delete account
+              </button>
+            </div>
+
+            <p class="lead" id="dangerStatus" aria-live="polite"></p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>© PlayMaker</footer>
+
+    <script src="/js/account.js" type="module"></script>
+  </body>
+</html>
