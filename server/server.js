@@ -178,6 +178,131 @@ app.post("/api/rewards/coins/claim/:userId", async (req, res) => {
   }
 });
 
+function pointsFromBoxScore(box, playerId) {
+  const list =
+    box?.PlayerGames ||
+    box?.Players ||
+    (Array.isArray(box?.HomeTeamPlayers) ? box.HomeTeamPlayers : []).concat(box?.AwayTeamPlayers || []) ||
+    [];
+
+  const row = list.find(p =>
+    Number(p?.PlayerID) === Number(playerId) ||
+    Number(p?.StatsPlayerID) === Number(playerId)
+  );
+
+  const pts = row?.Points ?? row?.PointsTotal;
+  return pts == null ? null : Number(pts);
+}
+
+async function ensureWallet(client, userId) {
+  // requires UNIQUE(user_id) on user_wallets.user_id
+  await client.query(
+    `INSERT INTO user_wallets (user_id, balance, updated_at)
+     VALUES ($1, 0, now())
+     ON CONFLICT (user_id) DO NOTHING`,
+    [userId]
+  );
+}
+
+async function settleGame(gameId) {
+  const box = await sdioFinalBoxScore(gameId);
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // Lock pending picks for this game so we can’t double settle
+    const { rows: picks } = await client.query(
+      `
+      SELECT id, user_id, player_id, line, over_under, direction
+      FROM picks
+      WHERE game_id = $1
+        AND (status IS NULL OR status = 'pending')
+      FOR UPDATE
+      `,
+      [gameId]
+    );
+
+    if (picks.length === 0) {
+      await client.query("COMMIT");
+      return { gameId, settled: 0, paid: 0 };
+    }
+
+    let settled = 0;
+    let paid = 0;
+
+    for (const p of picks) {
+      const pts = pointsFromBoxScore(box, p.player_id);
+      if (pts == null) continue; // leave pending so it can retry
+
+      const sideRaw = (p.over_under || p.direction || "").toString().toLowerCase();
+      const side = sideRaw.includes("under") ? "under" : "over";
+
+      const line = Number(p.line);
+      const win = side === "over" ? pts > line : pts < line;
+
+      const newStatus = win ? "win" : "loss";
+
+      await client.query(
+        `
+        UPDATE picks
+        SET status = $2,
+            result = $3
+        WHERE id = $1
+        `,
+        [p.id, newStatus, String(pts)]
+      );
+
+      settled++;
+
+      if (win) {
+        await ensureWallet(client, p.user_id);
+        await client.query(
+          `UPDATE user_wallets
+           SET balance = balance + 200,
+               updated_at = now()
+           WHERE user_id = $1`,
+          [p.user_id]
+        );
+        paid += 200;
+      }
+    }
+
+    await client.query("COMMIT");
+    return { gameId, settled, paid };
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+app.post("/api/admin/settle-picks", async (_req, res) => {
+  const client = await pool.connect();
+  try {
+    const { rows } = await client.query(
+      `SELECT DISTINCT game_id
+       FROM picks
+       WHERE (status IS NULL OR status = 'pending')
+       LIMIT 50`
+    );
+
+    const results = [];
+    for (const r of rows) {
+      try {
+        results.push(await settleGame(Number(r.game_id)));
+      } catch (e) {
+        results.push({ gameId: Number(r.game_id), error: String(e) });
+      }
+    }
+
+    res.json({ ok: true, results });
+  } finally {
+    client.release();
+  }
+});
+
 
 function currentDropUtc() {
   const now = new Date();

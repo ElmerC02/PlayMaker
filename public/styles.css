@@ -558,3 +558,8 @@ nav > ul {
 #coin-drop-modal.hidden{
   display: none;
 }
+
+.pick-badge{ padding:4px 10px; border-radius:999px; font-weight:800; }
+.pick-win{ background: rgba(0,214,143,.12); border:1px solid rgba(0,214,143,.35); color:#A6F4D0; }
+.pick-loss{ background: rgba(255,60,65,.12); border:1px solid rgba(255,60,65,.35); color:#FFB3B6; }
+.pick-pending{ background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color: var(--muted); }
