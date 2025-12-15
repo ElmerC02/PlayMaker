@@ -28,9 +28,9 @@ export async function cacheOddsForEvents() {
   }
 
   const events = await res.json();
-  const todayPacific = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Los_Angeles",
-  });
+const tomorrowPacific = new Date().toLocaleDateString("en-CA", {
+  timeZone: "America/Los_Angeles",
+});
 
   // 🧭 Filter only today’s events (Pacific)
   const todaysEvents = events.filter((ev) => {
