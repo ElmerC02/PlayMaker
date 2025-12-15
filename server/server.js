@@ -278,15 +278,6 @@ async function settleGame(gameId) {
   }
 }
 
-app.post("/api/admin/settle-picks", async (_req, res) => {
-  const client = await pool.connect();
-  try {
-    const { rows } = await client.query(
-      `SELECT DISTINCT game_id
-       FROM picks
-       WHERE (status IS NULL OR status = 'pending')
-       LIMIT 50`
-    );
 
     const results = [];
     for (const r of rows) {
@@ -1181,18 +1172,75 @@ async function settleFinishedPicks() {
     client.release();
   }
 }
-cron.schedule("*/10 * * * *", settleFinishedPicks);
+// cron.schedule("*/10 * * * *", settleFinishedPicks);
 
-app.post("/api/admin/settle-picks", async (req, res) => {
-  const key = req.header("x-admin-key") || "";
-  if (key !== process.env.ADMIN_KEY) {
-    return res.status(403).json({ error: "forbidden" });
+
+
+function gradePick({ actual, dirUpper, lineNum }) {
+  if (!Number.isFinite(actual) || !Number.isFinite(lineNum)) return { status: "pending" };
+
+  if (dirUpper === "OVER")  return { status: actual > lineNum ? "win" : "loss" };
+  if (dirUpper === "UNDER") return { status: actual < lineNum ? "win" : "loss" };
+
+  return { status: "pending" };
+}
+
+async function settleGameFinal(gameId, pool) {
+  const gid = Number(gameId);
+  if (!Number.isFinite(gid) || gid <= 0) return { gameId, updated: 0, skipped: "bad_game_id" };
+
+  const resp = await sdioFinalBoxScore(gid);
+  if (!resp.ok) return { gameId: gid, updated: 0, error: `BoxScoreFinal HTTP ${resp.status}` };
+
+  const box = await resp.json();
+  const status = String(box?.Game?.Status || "").toLowerCase();
+  if (!status.includes("final")) return { gameId: gid, updated: 0, skipped: "not_final" };
+
+  const playerGames = Array.isArray(box?.PlayerGames) ? box.PlayerGames : [];
+
+  // Pull only pending picks for this game that have player + line + direction + market
+  const { rows: picks } = await pool.query(
+    `
+    SELECT id, player_external_id, market, direction, value
+    FROM picks
+    WHERE status = 'pending'
+      AND game_external_id = $1
+      AND player_external_id IS NOT NULL
+    `,
+    [gid]
+  );
+
+  let updated = 0;
+
+  for (const p of picks) {
+    const pid = Number(p.player_external_id);
+    const pg = playerGames.find(x => Number(x.PlayerID) === pid);
+    if (!pg) continue;
+
+    const marketUpper = String(p.market || "").toUpperCase().trim();
+    const dirUpper = String(p.direction || "").toUpperCase().trim();
+    const lineNum = Number(p.value);
+
+    const actual = statFromPlayerGame(pg, marketUpper);
+    const { status: newStatus } = gradePick({ actual, dirUpper, lineNum });
+
+    if (newStatus === "win" || newStatus === "loss") {
+      await pool.query(
+        `
+        UPDATE picks
+        SET status = $1,
+            actual_value = $2,
+            settled_at = NOW()
+        WHERE id = $3
+        `,
+        [newStatus, actual, p.id]
+      );
+      updated++;
+    }
   }
 
-  await settleFinishedPicks();
-  res.json({ ok: true });
-});
-
+  return { gameId: gid, updated };
+}
 
 /* =============== CARDS (NEW) =============== */
 

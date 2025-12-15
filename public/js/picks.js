@@ -1,7 +1,8 @@
 // js/picks.js — render picks in Active/Past tabs as CARDS, enriched with player name & team
 // Adds 24h fallback: if a pick is older than 24h (by created_at), it goes to Past.
+// Also: if a pick is already graded (WIN/LOSS/PUSH/VOID), it always goes to Past.
 
-console.log("[picks.js] LIVE (cards+tabs+24h-fallback) —", new Date().toISOString());
+console.log("[picks.js] LIVE (cards+tabs+24h-fallback+graded->past) —", new Date().toISOString());
 
 // =====================
 // CONFIG
@@ -13,7 +14,7 @@ const DB   = API_BASE_DB;   // Your backend (users, picks, etc.)
 const DATA = API_BASE_DATA; // Proxy for games/players
 
 // =====================
-/* DOM Nodes */
+// DOM Nodes
 // =====================
 const statusEl   = document.getElementById("status");
 const refreshBtn = document.getElementById("refresh-btn");
@@ -48,8 +49,17 @@ function getUserId() {
   return s ? String(s) : null;
 }
 
+function getPickStatusLower(p) {
+  // Prefer explicit status; fall back to result if you ever stored it there.
+  return String(p?.raw?.status ?? p?.raw?.result ?? "").toLowerCase().trim();
+}
+
+function isGradedStatus(sLower) {
+  return ["win", "won", "loss", "lost", "push", "void"].includes(sLower);
+}
+
 function statusBadge(p) {
-  const s = String(p?.raw?.status || p?.raw?.result || "").toLowerCase().trim();
+  const s = getPickStatusLower(p);
 
   if (s === "win" || s === "won") {
     return `<span class="pick-badge pick-win">WIN</span>`;
@@ -62,7 +72,6 @@ function statusBadge(p) {
   }
   return `<span class="pick-badge pick-pending">PENDING</span>`;
 }
-
 
 // =====================
 // ID extractors and normalizers
@@ -159,6 +168,8 @@ function isGamePast(meta, createdAt) {
 // =====================
 async function enrichPicks(picks) {
   const gids = [...new Set(picks.map(readPickGameExternalId).filter(Boolean))];
+
+  // Fetch caches in parallel (roster + meta)
   await Promise.all([...gids.map(fetchRosterForGame), ...gids.map(fetchGameMeta)]);
 
   return picks.map((p) => {
@@ -172,7 +183,9 @@ async function enrichPicks(picks) {
       if (hit) {
         name = pName(hit) || `Player ${pid}`;
         team = pTeam(hit) || "";
-      } else name = `Player ${pid}`;
+      } else {
+        name = `Player ${pid}`;
+      }
     }
 
     const stat = ((p.market ?? p.stat_type) || "").toString().toUpperCase();
@@ -180,7 +193,18 @@ async function enrichPicks(picks) {
     const line = ((p.value ?? p.line) ?? "").toString();
     const meta = gameMetaById.get(gid) || { status: "", start: null };
 
-    return { raw: p, gameId: gid || "", playerId: pid ?? "", name, team, stat, dir, line, created: p.created_at || null, _meta: meta };
+    return {
+      raw: p,
+      gameId: gid || "",
+      playerId: pid ?? "",
+      name,
+      team,
+      stat,
+      dir,
+      line,
+      created: p.created_at || null,
+      _meta: meta
+    };
   });
 }
 
@@ -203,7 +227,6 @@ function pickCard(it){
       </p>
     </div>`;
 }
-
 
 function emptyCard(text){
   return `
@@ -242,6 +265,15 @@ async function loadPicks() {
     const active = [], past = [];
 
     for (const it of enriched) {
+      const sLower = getPickStatusLower(it);
+
+      // ✅ Any graded pick always goes to Past
+      if (isGradedStatus(sLower)) {
+        past.push(it);
+        continue;
+      }
+
+      // Otherwise decide by game meta / time fallbacks
       if (isGamePast(it._meta, it.created)) past.push(it);
       else active.push(it);
     }
@@ -295,6 +327,7 @@ function setupTabs(){
 // EVENTS
 // =====================
 if (refreshBtn) refreshBtn.addEventListener("click", loadPicks);
+
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") loadPicks();
 });
