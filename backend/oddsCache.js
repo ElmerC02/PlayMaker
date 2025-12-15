@@ -28,7 +28,7 @@ export async function cacheOddsForEvents() {
   }
 
   const events = await res.json();
-const tomorrowPacific = new Date().toLocaleDateString("en-CA", {
+const todayPacific = new Date().toLocaleDateString("en-CA", {
   timeZone: "America/Los_Angeles",
 });
 

@@ -222,10 +222,10 @@ app.get("/games/today", async (req, res) => {
     );
 
     pacificNow.setDate(pacificNow.getDate() + 1);
-    const tomorrow = pacificNow.toISOString().slice(0, 10);
+    const today = pacificNow.toISOString().slice(0, 10);
 
-    console.log(`[SCAN] Finding next game day from ${tomorrow} (PST)`);
-    const result = await findNearestGames("forward", tomorrow, 30);
+    console.log(`[SCAN] Finding next game day from ${today} (PST)`);
+    const result = await findNearestGames("forward", today, 30);
 
     res.json(result);
   } catch (e) {
