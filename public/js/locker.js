@@ -471,7 +471,7 @@ async function checkCoinDropPopup() {
 
   if (!userId) return;
 
-  const base = String(window.PlayMakerConfig?.APP_API || "https://api.eocyber.net/api").replace(/\/+$/, "");
+  const base = String(window.PlayMakerConfig?.APP_API || "http://localhost:5000/api").replace(/\/+$/, "");
   const statusUrl = `${base}/rewards/coins/status/${encodeURIComponent(userId)}`;
 
   const modal = document.getElementById("coin-drop-modal");

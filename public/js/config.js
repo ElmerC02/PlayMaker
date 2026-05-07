@@ -5,14 +5,23 @@
 // ========================================
 
 window.PlayMakerConfig = (() => {
+  const params = new URLSearchParams(location.search);
   const IS_LOCAL =
-    location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.protocol === "file:";
 
-  const API_BASE_DB = IS_LOCAL
+  const FORCE_LOCAL =
+    params.get("env") === "local" ||
+    localStorage.getItem("playmaker:env") === "local";
+
+  const USE_LOCAL = IS_LOCAL || FORCE_LOCAL;
+
+  const API_BASE_DB = USE_LOCAL
     ? "http://localhost:5000"
     : "https://api.eocyber.net";
 
-  const API_BASE_DATA = IS_LOCAL
+  const API_BASE_DATA = USE_LOCAL
     ? "http://localhost:8080"
     : "https://proxy.eocyber.net";
 
@@ -21,6 +30,7 @@ window.PlayMakerConfig = (() => {
 
   return {
     IS_LOCAL,
+    USE_LOCAL,
     API_BASE_DB,
     API_BASE_DATA,
     APP_API,

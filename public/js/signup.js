@@ -4,8 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const statusBox = document.getElementById("form-status");
   const el = (id) => document.getElementById(id);
 
-  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  const API_BASE = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
+  const API_BASE = window.PlayMakerConfig?.APP_API || "http://localhost:5000/api";
 
   function setError(input, msg, errId) {
     const err = el(errId);
@@ -111,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/signup`, {
+      const res = await fetch(`${API_BASE}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

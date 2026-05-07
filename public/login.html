@@ -6,7 +6,7 @@
   <title>PlayMaker | Log In</title>
   <link rel="stylesheet" href="styles.css" />
   <!-- Load API base FIRST -->
-  <script src="/js/config.js"></script>
+  <script src="js/config.js"></script>
 </head>
 <body>
   <header>
@@ -89,7 +89,7 @@
       const password = passwordEl.value;
 
       // Safe base: prefer config.js, fallback to direct API
-      const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "https://api.eocyber.net";
+      const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "http://localhost:5000";
 
       try {
         const rsp = await fetch(`${API}/api/login`, {

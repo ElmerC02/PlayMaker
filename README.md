@@ -170,6 +170,19 @@ Each workflow packaged the relevant service and deployed it to Azure App Service
 
 The app is no longer actively hosted, but the repository preserves the source code, deployment workflows, and service structure used for the Azure-hosted version.
 
+## Local Development Restore
+
+This branch includes a local-first restore path for running the project without the old Azure services.
+
+See `LOCAL_DEV.md` for setup instructions. The restored local mode uses:
+
+- VS Code Live Server for the frontend
+- `http://localhost:5000` for the main PlayMaker API
+- `http://localhost:8080` for the sports data proxy
+- Local PostgreSQL for database-backed features
+
+Live sports data still requires valid SportsDataIO and Odds API keys.
+
 ## Security-Relevant Features
 
 This project includes several implementation details relevant to networking and cybersecurity:

@@ -1,7 +1,6 @@
 // /js/shop.js
 (function () {
-  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  const API_BASE = IS_LOCAL ? "http://localhost:5000" : "https://api.eocyber.net";
+  const API_BASE = window.PlayMakerConfig?.API_BASE_DB || "http://localhost:5000";
 
   function getUserId() {
     try {

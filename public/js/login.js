@@ -58,9 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // In production you would POST to API
-    const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-    const API_BASE = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
+    const API_BASE = window.PlayMakerConfig?.APP_API || "http://localhost:5000/api";
 
     try {
       const res = await fetch(`${API_BASE}/login`, {

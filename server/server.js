@@ -1,10 +1,25 @@
 // server/server.js
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
 const app = express();
 const cron = require("node-cron");
+
+const envPath = path.join(__dirname, ".env");
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    const value = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, "");
+    if (key && process.env[key] === undefined) process.env[key] = value;
+  }
+}
 
 const ALLOWED_ORIGINS = new Set([
   "https://eocyber.net",           // main domain ✅
@@ -13,7 +28,14 @@ const ALLOWED_ORIGINS = new Set([
   "https://api.eocyber.net",
   "https://playmaker.eocyber.net",
   "http://localhost:5173",
-  "http://localhost:3000"
+  "http://localhost:3000",
+  "http://localhost:5500",
+  "http://localhost:5501",
+  "http://localhost:5502",
+  "http://127.0.0.1:5500",
+  "http://127.0.0.1:5501",
+  "http://127.0.0.1:5502",
+  "http://127.0.0.1:8080"
 ]);
 
 app.use(
@@ -38,9 +60,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 /* ================ POSTGRES ================ */
+const DATABASE_URL = process.env.DATABASE_URL || "";
+const DB_REQUIRES_SSL = DATABASE_URL && !/localhost|127\.0\.0\.1/i.test(DATABASE_URL);
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }, // Azure PG
+  connectionString: DATABASE_URL,
+  ssl: DB_REQUIRES_SSL ? { rejectUnauthorized: false } : false,
 });
 
 // optional: connection test on boot
