@@ -30,7 +30,14 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.eocyber.net",      // optional www
   "https://proxy.eocyber.net",    // proxy itself
   "https://api.eocyber.net",      // internal API
-  "http://localhost:5173"         // local dev
+  "http://localhost:5173",        // local dev
+  "http://localhost:3000",
+  "http://localhost:5500",
+  "http://localhost:5501",
+  "http://localhost:5502",
+  "http://127.0.0.1:5500",
+  "http://127.0.0.1:5501",
+  "http://127.0.0.1:5502"
 ]);
 
 app.use(cors({
@@ -783,7 +790,7 @@ setInterval(async () => {
 
 
 // ===== START =====
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8080;
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
     `Proxy + static site (../public) running on :${PORT}  build=${BUILD_TAG}\n` +

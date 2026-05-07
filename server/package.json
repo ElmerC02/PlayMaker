@@ -4,7 +4,8 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "db:seed-cards": "node seed_cards_from_csv.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

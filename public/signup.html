@@ -6,7 +6,7 @@
   <title>PlayMaker | Sign Up</title>
   <link rel="stylesheet" href="styles.css" />
   <!-- Load API base FIRST -->
-  <script src="/js/config.js"></script>
+  <script src="js/config.js"></script>
 </head>
 <body>
   <header>
@@ -119,7 +119,7 @@
       const password = passwordEl.value;
       const display_name = displayNameEl.value.trim() || null;
 
-      const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "https://api.eocyber.net";
+      const API = (typeof window !== "undefined" && window.API_BASE) ? window.API_BASE : "http://localhost:5000";
 
       statusEl.textContent = "Creating your account…";
       statusEl.className = "muted";

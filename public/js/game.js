@@ -1,7 +1,7 @@
 // ===== CONFIG =====
-const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-const API = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
-const APP_API = IS_LOCAL ? "http://localhost:5000/api" : "https://api.eocyber.net/api";
+const { API_BASE_DATA = "http://localhost:8080", APP_API = "http://localhost:5000/api" } =
+  window.PlayMakerConfig || {};
+const API = API_BASE_DATA;
 
 // Match abbreviations to full team names (display + odds cache lookup key)
 const TEAM_NAME_MAP = {

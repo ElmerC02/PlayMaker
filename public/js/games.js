@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("games");
-  const IS_LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  const BASE_URL = IS_LOCAL ? "http://localhost:8080" : "https://proxy.eocyber.net";
+  const BASE_URL = window.PlayMakerConfig?.API_BASE_DATA || "http://localhost:8080";
 
   try {
     const res = await fetch(`${BASE_URL}/games/today`);
