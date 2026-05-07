@@ -21,14 +21,6 @@ Although PlayMaker is presented as a sports game, the project was built around c
 - Secret handling through deployment profiles and environment variables
 - Operational troubleshooting across frontend, API, proxy, database, and external API layers
 
-## Resume Positioning
-
-This project is best presented as a cloud-hosted, multi-service web application with security-aware architecture. It demonstrates practical experience with API design, service separation, cloud deployment, secret handling, authentication, and troubleshooting distributed application components.
-
-Example resume summary:
-
-> Built and deployed PlayMaker, a full-stack NBA stats and digital collectibles web application using Node.js, Express, PostgreSQL, Azure App Service, and GitHub Actions; implemented separate frontend, API, and proxy services with CORS controls, rate limiting, password hashing, environment-based secrets, and third-party API integration.
-
 ## Project Overview
 
 PlayMaker combines fantasy-style sports predictions with a card-collecting reward system.
